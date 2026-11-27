@@ -184,7 +184,7 @@ Recall from Lecture~1 that generating symbol $t+1$ requires the last row of the 
 \begin{itemize}
 \item Recomputing $X^{(t)} W_K$ from scratch at every step $t = 1, \dots, n$ would cost $O(n^2 d d_k)$ floating-point operations
 \vfill
-\item Instead, engines append the newly computed row $\bk_t^T, \bv_t^T \in \IR^{d_k}$ to a pre-allocated \defword{prefix matrix buffer} (called the \emph{KV-cache} in local parlance) across all $L$ layers and $H$ heads
+\item Instead, engines append the newly computed row $\bk_t^T, \bv_t^T \in \IR^{d_k}$ to a pre-allocated \defword{prefix matrix buffer} (\emph{KV-cache} in ML parlance) across all $L$ layers and $H$ heads
 \end{itemize}
 \vfill
 In $16$-bit precision ($2$ bytes per entry), storing both $K_{\le t}$ and $V_{\le t}$ requires
@@ -248,7 +248,7 @@ In machine-learning parlance, continuing gradient optimisation of a pre-trained 
 \end{frame}
 
 
-\begin{frame}{The linear-algebraic idea: freeze the big matrix, learn a thin correction}
+\begin{frame}{Freeze the big matrix, learn a thin correction}
 Suppose a layer inside the pre-trained model multiplies by a frozen matrix $W_0 \in \M_{4096, 4096}(\IR)$ ($1.67 \times 10^7$ entries)
 \vfill
 \begin{itemize}
@@ -603,7 +603,7 @@ Let $\phi : \A^* \to \IR^d$ be a trained text encoder (e.g., \code{nomic-embed-t
 Stacking $\bhat{u}_1^T, \dots, \bhat{u}_M^T$ into $U \in \M_{M,d}(\IR)$, select the indices of the $k$ largest entries of $\bs = U \bhat{q} \in \IR^M$
 \end{importantdefinition}
 \vfill
-Since $\|\bhat{u}_i - \bhat{q}\|_2^2 = 2(1 - \langle \bhat{u}_i, \bhat{q}\rangle)$ on $\mathbb{S}^{d-1}$, maximising inner products is identical to Euclidean nearest-neighbour search (called \emph{RAG}, retrieval-augmented generation, when the top-$k$ passages are prepended to the prompt)
+Since $\|\bhat{u}_i - \bhat{q}\|_2^2 = 2(1 - \langle \bhat{u}_i, \bhat{q}\rangle)$ on $\mathbb{S}^{d-1}$, maximising inner products is identical to Euclidean nearest-neighbour search (\emph{RAG}, retrieval-augmented generation, in ML parlance when the top-$k$ passages are prepended to the prompt)
 \end{frame}
 
 
@@ -631,7 +631,7 @@ print(build_plot_L02_rag_heatmap(use_title = TRUE))
 \begin{frame}{Delegating deterministic evaluation (``tool calling'')}
 Never ask an autoregressive sequence model to invert a $4 \times 4$ next-generation matrix or integrate an ODE in prose
 \vfill
-Instead, use \defword{delegated deterministic evaluation} (called \emph{tool calling} or \emph{function calling})
+Instead, use \defword{delegated deterministic evaluation} (\emph{tool calling} or \emph{function calling} in ML parlance)
 \begin{enumerate}
 \item Provide the language model with the formal argument schema of a deterministic routine, such as \code{compute\_sir\_r0(beta, gamma)} or \code{solve\_siwr\_ode(params)}
 \item Use automaton-masked JSON output so the model emits only the structured parameter tuple

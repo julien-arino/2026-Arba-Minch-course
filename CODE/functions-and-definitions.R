@@ -210,7 +210,7 @@ train_two_layer_mlp_gd <- function(x_train, y_train, hidden_width = 16L, step_si
   )
 }
 
-# Numerically stable Boltzmann-Gibbs map (called softmax with temperature in ML):
+# Numerically stable Boltzmann-Gibbs map (softmax with temperature in ML parlance):
 # maps any vector z in R^V onto the open probability simplex Delta_{V-1}.
 boltzmann_gibbs <- function(z, temperature = 1.0) {
   scaled <- z / temperature
