@@ -15,6 +15,8 @@
   \InputIfFileExists{#1.thmcount}{}{}%
 }
 
+\AtEndDocument{\savetheoremcount}
+
 \newcommand{\setupLecture}[1]{%
   \ifnum#1=2\relax
     \reffile{L01-NN-LLM-theory}%

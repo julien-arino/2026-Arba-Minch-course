@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "According to the World Bank Open Data & UN World Population Prospects (2024), Ethiopia's 2024 crude birth rate is 31.47 live births per 1,000 population per year.\n\nTo convert this rate to a daily per-capita ODE rate, we need to divide by 365 (days per year):\n\n31.47 live births per 1,000 population per year ÷ 365 days per year = 8.62e-5 live births per person per day\n\nNote that the physical unit is live births per person per day.",
+  "wall_seconds": 47.2958,
+  "prompt_tokens": 548,
+  "output_tokens": 116,
+  "prefill_tok_per_sec": 22.09,
+  "decode_tok_per_sec": 5.32,
+  "cache_key": "b46454621d09b6d8",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "According to [GamoEntomology-ChanoMille2022], the dominant Anopheles mosquito vector near Arba Minch is Anopheles arabiensis.\n\nThe daily mortality rate (mu_M) of An. arabiensis is between 0.09 and 0.13 per day, and the extrinsic sporogonic incubation period (tau_M) is between 10 to 12 days for P. falciparum.",
+  "wall_seconds": 47.5085,
+  "prompt_tokens": 629,
+  "output_tokens": 94,
+  "prefill_tok_per_sec": 21.45,
+  "decode_tok_per_sec": 5.2,
+  "cache_key": "c8f6c5fa19f72f17",
+  "from_cache": false
+}

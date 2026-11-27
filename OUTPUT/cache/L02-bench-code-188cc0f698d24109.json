@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:0.5b",
+  "content": "```r\nsir_rhs <- function(t, state, parms) {\n  beta <- parms$beta\n  gamma <- parms$gamma\n  N <- parms$N\n  S <- state$S\n  I <- state$I\n  R <- state$R\n\n  dS_dt <- -beta * S * I / N\n  dI_dt <- (beta * S * I / N - gamma * I) / N\n  dR_dt <- gamma * I\n\n  list(dS_dt, dI_dt, dR_dt)\n}\n```",
+  "wall_seconds": 5.6712,
+  "prompt_tokens": 81,
+  "output_tokens": 117,
+  "prefill_tok_per_sec": 97.34,
+  "decode_tok_per_sec": 24.24,
+  "cache_key": "188cc0f698d24109",
+  "from_cache": false
+}

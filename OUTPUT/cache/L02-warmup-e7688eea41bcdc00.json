@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "OK",
+  "wall_seconds": 12.9548,
+  "prompt_tokens": 40,
+  "output_tokens": 2,
+  "prefill_tok_per_sec": 17.45,
+  "decode_tok_per_sec": 12.53,
+  "cache_key": "e7688eea41bcdc00",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"sigma_M\",\n  \"reported_value\": 11,\n  \"reported_units\": \"days\",\n  \"source_doc_id\": \"PMC11769955-SouthEthiopiaSeasonality2025\",\n  \"verbatim_quote\": \"Extrinsic sporogonic incubation period in days of Plasmodium falciparum in Anopheles arabiensis (midpoint 11 days).\"\n}",
+  "wall_seconds": 15.5489,
+  "prompt_tokens": 258,
+  "output_tokens": 107,
+  "prefill_tok_per_sec": 44.44,
+  "decode_tok_per_sec": 11.02,
+  "cache_key": "77af20d543063cfc",
+  "from_cache": false
+}

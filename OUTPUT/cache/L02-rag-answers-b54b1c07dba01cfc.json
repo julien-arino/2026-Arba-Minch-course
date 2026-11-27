@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "According to the provided source passages, the aquatic decay rate delta_W and human recovery rate gamma_C for Vibrio cholerae in water-borne SIWR models for Ethiopia are:\n\n- delta_W: 0.20 to 0.50 per day (in units of per day)\n- gamma_C: 0.14 to 0.25 per day (in units of per day)\n\nNote that these values are given in the same units, which are per day.",
+  "wall_seconds": 45.013,
+  "prompt_tokens": 544,
+  "output_tokens": 97,
+  "prefill_tok_per_sec": 21.56,
+  "decode_tok_per_sec": 4.93,
+  "cache_key": "b54b1c07dba01cfc",
+  "from_cache": false
+}

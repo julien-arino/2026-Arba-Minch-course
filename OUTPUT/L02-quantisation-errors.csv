@@ -1,0 +1,11 @@
+nominal_bits,effective_bits_per_weight,scheme,rel_frobenius_error,rel_matvec_error
+2,2.0,Global single scale,0.956642,0.953272
+2,2.5,Blockwise scale (B = 32),0.577863,0.577697
+3,3.0,Global single scale,0.82193,0.816695
+3,3.5,Blockwise scale (B = 32),0.294263,0.291308
+4,4.0,Global single scale,0.765631,0.764242
+4,4.5,Blockwise scale (B = 32),0.152214,0.149782
+6,6.0,Global single scale,0.229471,0.229057
+6,6.5,Blockwise scale (B = 32),0.035055,0.034624
+8,8.0,Global single scale,0.056051,0.055694
+8,8.5,Blockwise scale (B = 32),0.008567,0.008453

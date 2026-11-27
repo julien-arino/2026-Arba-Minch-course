@@ -1,0 +1,17 @@
+{
+  "S_star_latex": "\\frac{\\Lambda \\left(\\mu + \\omega\\right)}{\\mu \\left(\\mu + \\nu + \\omega\\right)}",
+  "V_star_latex": "\\frac{\\Lambda \\nu}{\\mu \\left(\\mu + \\nu + \\omega\\right)}",
+  "chi_nu_latex": "\\frac{\\mu - \\nu \\varepsilon + \\nu + \\omega}{\\mu + \\nu + \\omega}",
+  "F_matrix_latex": "\\left[\\begin{matrix}\\frac{\\beta_{D} \\left(\\mu - \\nu \\varepsilon + \\nu + \\omega\\right)}{\\mu + \\nu + \\omega} & \\frac{\\Lambda \\beta_{W} \\left(\\mu - \\nu \\varepsilon + \\nu + \\omega\\right)}{\\kappa \\mu \\left(\\mu + \\nu + \\omega\\right)}\\\\0 & 0\\end{matrix}\\right]",
+  "V_matrix_latex": "\\left[\\begin{matrix}\\alpha + \\gamma + \\mu & 0\\\\- \\xi & \\delta\\end{matrix}\\right]",
+  "R_c_latex": "\\frac{\\left(\\Lambda \\beta_{W} \\xi + \\beta_{D} \\delta \\kappa \\mu\\right) \\left(\\mu - \\nu \\varepsilon + \\nu + \\omega\\right)}{\\delta \\kappa \\mu \\left(\\alpha + \\gamma + \\mu\\right) \\left(\\mu + \\nu + \\omega\\right)}",
+  "boundary_checks": {
+    "dS_at_S0": "Lambda + V*omega",
+    "dV_at_V0": "S*nu",
+    "dI_at_IW0": "0",
+    "dR_at_R0": "I*gamma",
+    "dW_at_W0": "I*xi"
+  },
+  "R0_no_vaccination_delta_033": 3.3942,
+  "Rc_with_ocv_005_and_wash_045": 1.1963
+}

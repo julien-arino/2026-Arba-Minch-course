@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"b_ETH\",\n  \"reported_value\": 31.47,\n  \"reported_units\": \"per 1,000 population per year\",\n  \"source_doc_id\": \"WorldBank-ETH-Demography2024\",\n  \"verbatim_quote\": \"crude birth rate is 31.47 live births per 1,000 population per year\"\n}",
+  "wall_seconds": 15.2149,
+  "prompt_tokens": 290,
+  "output_tokens": 97,
+  "prefill_tok_per_sec": 44.25,
+  "decode_tok_per_sec": 11.23,
+  "cache_key": "ef0432f0f2d10b1d",
+  "from_cache": false
+}

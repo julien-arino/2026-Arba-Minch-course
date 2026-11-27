@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "content": "{\n  \"location\": \"Arba Minch Town\",\n  \"confirmed_cases\": 518,\n  \"pf_cases\": 371,\n  \"pv_cases\": 147\n}",
+  "wall_seconds": 19.7399,
+  "prompt_tokens": 88,
+  "output_tokens": 48,
+  "prefill_tok_per_sec": 18.98,
+  "decode_tok_per_sec": 6.57,
+  "cache_key": "a473eea655604c52",
+  "from_cache": false
+}

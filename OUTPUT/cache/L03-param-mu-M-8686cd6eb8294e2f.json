@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"mu_M\",\n  \"reported_value\": 0.12,\n  \"reported_units\": \"per day\",\n  \"source_doc_id\": \"GamoEntomology-ChanoMille2022\",\n  \"verbatim_quote\": \"An. arabiensis exhibits a human-biting rate a between 0.25 and 0.45 bites per mosquito per night, an extrinsic sporogonic incubation period tau_M of 10 to 12 days for P. falciparum (progression rate sigma_M = 1/11 per day) and a daily adult female mortality rate mu_M between 0.09 and 0.13 per day (mean lifespan 8 to 11 days).\"\n}",
+  "wall_seconds": 23.3627,
+  "prompt_tokens": 329,
+  "output_tokens": 173,
+  "prefill_tok_per_sec": 43.06,
+  "decode_tok_per_sec": 11.03,
+  "cache_key": "8686cd6eb8294e2f",
+  "from_cache": false
+}

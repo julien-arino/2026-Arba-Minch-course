@@ -140,8 +140,8 @@ All material in the course repository (\code{2026-Arba-Minch-course}) is built a
 \begin{enumerate}
 \item \textbf{Lecture 01}: Mathematical structure of neural networks, Transformers and LLMs.
 \item \textbf{Lecture 02}: Computational arithmetic, quantisation, local LLMs and RAG.
-\item \textbf{Lecture 03}: Case studies (part 1) -- surveillance extraction, RAG parametrisation and symbolic $\R_0$.
-\item \textbf{Lecture 04}: Case studies (part 2) -- multi-language calibration audits and hybrid neural ODEs.
+\item \textbf{Lecture 03}: Case studies (part 1): surveillance extraction, RAG parametrisation and symbolic $\R_0$.
+\item \textbf{Lecture 04}: Case studies (part 2): multi-language calibration audits and hybrid neural ODEs.
 \end{enumerate}
 \end{frame}
 
@@ -834,7 +834,7 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 \end{frame}
 
 
-\begin{frame}{Summary of Lecture 01 -- Five mathematical takeaways}
+\begin{frame}{Summary of Lecture 01: five mathematical takeaways}
 \begin{enumerate}
 \item Feedforward networks are compositions of \textbf{affine maps} and \textbf{entrywise non-linearities}; without non-linearity, depth collapses to a single rank-bounded matrix.
 \vfill

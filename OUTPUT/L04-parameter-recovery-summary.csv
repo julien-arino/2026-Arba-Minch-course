@@ -1,0 +1,4 @@
+estimator,beta_per_day,gamma_per_day,infectious_days,R0_estimate
+Ground truth,0.45,0.25,4,1.8
+Naive LLM fit (prevalence I(t_w) matched to weekly cases),0.3986,0.1688,5.92,2.361
+Correct accumulator fit (Delta C_w matched via Poisson likelihood),0.4517,0.2541,3.94,1.778

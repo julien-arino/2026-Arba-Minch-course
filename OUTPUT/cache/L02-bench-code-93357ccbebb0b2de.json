@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "Certainly! Below is a concise R function `sir_rhs` that is compatible with `deSolve::ode` for the deterministic SIR model:\n\n```R\nsir_rhs <- function(t, state, parms) {\n  S <- state[1]\n  I <- state[2]\n  R <- state[3]\n  beta <- parms[1]\n  gamma <- parms[2]\n  \n  dS <- -beta * S * I / sum(state)\n  dI <- beta * S * I / sum(state) - gamma * I\n  dR <- gamma * I\n  \n  return(c(dS, dI, dR))\n}\n```\n\nThis function takes the following inputs:\n- `t`: The time points at which the model is evaluated.\n- `state`: A vector containing the current state of the SIR model, i.e., `c(S, I, R)`.\n- `parms`: A vector containing the parameters of the model, i.e., `c(beta, gamma)`.\n\nThe function returns a vector of the derivatives `dS",
+  "wall_seconds": 19.6877,
+  "prompt_tokens": 81,
+  "output_tokens": 220,
+  "prefill_tok_per_sec": 48.29,
+  "decode_tok_per_sec": 12.23,
+  "cache_key": "93357ccbebb0b2de",
+  "from_cache": false
+}

@@ -48,7 +48,8 @@ def load_or_compute_cached(
     """
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     digest = compute_cache_key(request_payload)
-    cache_path = CACHE_DIR / f"{cache_namespace}-{digest[:16]}.json"
+    safe_ns = cache_namespace.replace("_", "-")
+    cache_path = CACHE_DIR / f"{safe_ns}-{digest[:16]}.json"
 
     if cache_path.exists() and not force_refresh:
         with cache_path.open("r", encoding="utf-8") as fh:

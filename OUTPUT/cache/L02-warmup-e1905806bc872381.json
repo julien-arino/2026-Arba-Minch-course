@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:0.5b",
+  "content": "OK",
+  "wall_seconds": 10.9111,
+  "prompt_tokens": 28,
+  "output_tokens": 2,
+  "prefill_tok_per_sec": 11.67,
+  "decode_tok_per_sec": 2.13,
+  "cache_key": "e1905806bc872381",
+  "from_cache": false
+}

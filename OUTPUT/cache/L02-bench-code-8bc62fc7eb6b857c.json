@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "content": "Certainly! Below is a concise R function `sir_rhs` that defines the right-hand side of the SIR model equations for use with `deSolve::ode`.\n\n```r\nsir_rhs <- function(t, state, parms) {\n  with(as.list(c(state, parms)), {\n    S <- state[1]\n    I <- state[2]\n    R <- state[3]\n    beta <- parms[1]\n    gamma <- parms[2]\n    \n    dS <- -beta * S * I / N\n    dI <- beta * S * I / N - gamma * I\n    dR <- gamma * I\n    \n    list(dS, dI, dR)\n  })\n}\n```\n\nThis function takes three arguments: `t` (time), `state` (a vector containing the current values of S, I, and R), and `parms` (a vector containing the parameters beta and gamma). It calculates the derivatives of S, I, and R based on the SIR model equations and returns them as a list.",
+  "wall_seconds": 38.9687,
+  "prompt_tokens": 81,
+  "output_tokens": 219,
+  "prefill_tok_per_sec": 22.86,
+  "decode_tok_per_sec": 6.18,
+  "cache_key": "8bc62fc7eb6b857c",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "According to the provided source passages, the proportion of confirmed malaria cases in Arba Minch Town that were Plasmodium falciparum versus Plasmodium vivax is as follows:\n\nPlasmodium falciparum: 71% (3,665 out of 5,181 confirmed cases)\nPlasmodium vivax: 29% (1,516 out of 5,181 confirmed cases)\n\nNote that the total number of confirmed cases is 5,181, which is the sum of the cases of Plasmodium falciparum and Plasmodium vivax.",
+  "wall_seconds": 67.5707,
+  "prompt_tokens": 649,
+  "output_tokens": 127,
+  "prefill_tok_per_sec": 19.49,
+  "decode_tok_per_sec": 5.22,
+  "cache_key": "c53cc505d96fae92",
+  "from_cache": false
+}

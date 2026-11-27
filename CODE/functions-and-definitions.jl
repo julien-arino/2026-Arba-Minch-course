@@ -49,9 +49,9 @@ function get_base_p()
         beta_direct = 0.08,
         beta_water = 0.35,
         gamma_cholera = 0.20,
-        xi_shedding = 10.0,
+        xi_shedding = 1.2,
         delta_pathogen = 0.33,
-        kappa_half_sat = 1_000.0,
+        kappa_half_sat = 100_000.0,
         nu_vacc = 0.004,
         omega_waning = 1.0 / (3.0 * 365.0),
         # Seasonal forcing parameters for Southern Ethiopia bimodal malaria

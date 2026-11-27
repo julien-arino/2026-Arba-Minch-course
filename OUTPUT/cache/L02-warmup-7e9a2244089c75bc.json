@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "content": "OK",
+  "wall_seconds": 12.1303,
+  "prompt_tokens": 28,
+  "output_tokens": 2,
+  "prefill_tok_per_sec": 16.7,
+  "decode_tok_per_sec": 13.41,
+  "cache_key": "7e9a2244089c75bc",
+  "from_cache": false
+}

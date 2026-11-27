@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"pf_share\",\n  \"reported_value\": 71,\n  \"reported_units\": \"%\",\n  \"source_doc_id\": \"PMC12797795-Dana2026\",\n  \"verbatim_quote\": \"Plasmodium falciparum accounted for 71% (3,665) of confirmed infections and Plasmodium vivax for 29% (1,516), peaking in epidemiological week 3 of 2023.\"\n}",
+  "wall_seconds": 18.1743,
+  "prompt_tokens": 342,
+  "output_tokens": 118,
+  "prefill_tok_per_sec": 45.01,
+  "decode_tok_per_sec": 11.19,
+  "cache_key": "bb1c4e184e8cb059",
+  "from_cache": false
+}

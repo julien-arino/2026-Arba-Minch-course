@@ -62,9 +62,12 @@ theme_course <- function(base_size = 13, use_title = USE_PLOT_TITLE) {
       axis.text = element_text(colour = "#334155"),
       strip.text = element_text(face = "bold", size = base_size * 0.95, colour = "#1E293B"),
       legend.position = "bottom",
+      legend.box = "vertical",
+      legend.spacing.y = unit(2, "pt"),
       legend.title = element_text(face = "bold"),
-      plot.title = element_text(face = "bold", size = base_size * 1.12, colour = "#4F2C1D"),
-      plot.subtitle = element_text(size = base_size * 0.90, colour = "#475569")
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold", size = base_size * 1.08, colour = "#4F2C1D", margin = margin(b = 10)),
+      plot.subtitle = element_text(size = base_size * 0.90, colour = "#475569", margin = margin(b = 8))
     )
   if (!isTRUE(use_title)) {
     th <- th + theme(

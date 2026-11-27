@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "I cannot verify the requested information.",
+  "wall_seconds": 14.2603,
+  "prompt_tokens": 80,
+  "output_tokens": 8,
+  "prefill_tok_per_sec": 19.87,
+  "decode_tok_per_sec": 6.76,
+  "cache_key": "42c08d3f0bd9d285",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "{\n  \"epi_week\": 5,\n  \"week_end_iso\": \"2023-02-05\",\n  \"tested\": 1760,\n  \"confirmed_cases\": 398,\n  \"pf_cases\": 281,\n  \"pv_cases\": 117,\n  \"cumulative_cases\": 4237,\n  \"severe_admissions\": 13,\n  \"deaths\": 0\n}",
+  "wall_seconds": 22.2119,
+  "prompt_tokens": 226,
+  "output_tokens": 88,
+  "prefill_tok_per_sec": 34.19,
+  "decode_tok_per_sec": 5.68,
+  "cache_key": "58a3aec512a3b4b1",
+  "from_cache": false
+}

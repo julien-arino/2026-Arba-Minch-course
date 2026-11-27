@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"N_H\",\n  \"reported_value\": 192043,\n  \"reported_units\": \"people\",\n  \"source_doc_id\": \"PMC11921638-Secha2025\",\n  \"verbatim_quote\": \"Arba Minch Town lies approximately 500 km south of Addis Ababa at an altitude of 1,200 to 1,400 m above sea level, with an estimated catchment population of 192,043, mean annual rainfall of 800 to 1,000 mm and mean annual temperature near 29 degrees Celsius.\"\n}",
+  "wall_seconds": 25.1298,
+  "prompt_tokens": 331,
+  "output_tokens": 148,
+  "prefill_tok_per_sec": 40.67,
+  "decode_tok_per_sec": 11.09,
+  "cache_key": "2647eba05dc041d7",
+  "from_cache": false
+}

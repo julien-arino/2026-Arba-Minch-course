@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"parameter_name\": \"gamma_C\",\n  \"reported_value\": 0.14,\n  \"reported_units\": \"per day\",\n  \"source_doc_id\": \"WHO-AFRO-Cholera2024-ETH\",\n  \"verbatim_quote\": \"In May 2024, Ethiopia reported 3,355 new cholera cases and 28 associated deaths (case fatality ratio 0.8%), within a multi-region outbreak requiring oral rehydration points, cholera treatment centres and reactive oral cholera vaccination (OCV).\"\n}",
+  "wall_seconds": 19.0278,
+  "prompt_tokens": 317,
+  "output_tokens": 129,
+  "prefill_tok_per_sec": 44.52,
+  "decode_tok_per_sec": 10.87,
+  "cache_key": "2c9df3e7cb3c90a6",
+  "from_cache": false
+}

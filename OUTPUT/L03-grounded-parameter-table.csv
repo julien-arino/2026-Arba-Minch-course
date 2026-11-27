@@ -1,0 +1,7 @@
+symbol,reported_value,reported_units,daily_ode_value,source_doc_id,inner_product,quote_verified,verbatim_quote
+N_H,192043.0,persons,192043,PMC11921638-Secha2025,0.753,True,"Arba Minch Town lies approximately 500 km south of Addis Ababa at an altitude of 1,20"
+pf_share,71.0,percent,71,PMC12797795-Dana2026,0.859,True,"Plasmodium falciparum accounted for 71% (3,665) of confirmed infections and Plasmodiu"
+mu_M,0.12,per day,0.12,GamoEntomology-ChanoMille2022,0.861,True,An. arabiensis exhibits a human-biting rate a between 0.25 and 0.45 bites per mosquit
+sigma_M,11.0,days,0.0909091,PMC11769955-SouthEthiopiaSeasonality2025,0.732,False,Extrinsic sporogonic incubation period in days of Plasmodium falciparum in Anopheles 
+gamma_C,0.14,per day,0.14,WHO-AFRO-Cholera2024-ETH,0.804,True,"In May 2024, Ethiopia reported 3,355 new cholera cases and 28 associated deaths (case"
+b_ETH,31.47,"per 1,000 per year",8.62192e-05,WorldBank-ETH-Demography2024,0.842,True,"crude birth rate is 31.47 live births per 1,000 population per year"

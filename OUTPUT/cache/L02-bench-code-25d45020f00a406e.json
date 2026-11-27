@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "```r\nsir_rhs <- function(t, state, parms) {\n  S, I, R <- state\n  beta, gamma, N <- parms\n  \n  dS <- -beta * S * I / N\n  dI <- beta * S * I / N - gamma * I\n  dR <- gamma * I\n  \n  return(c(dS, dI, dR))\n}\n```",
+  "wall_seconds": 17.1436,
+  "prompt_tokens": 93,
+  "output_tokens": 85,
+  "prefill_tok_per_sec": 26.58,
+  "decode_tok_per_sec": 6.24,
+  "cache_key": "25d45020f00a406e",
+  "from_cache": false
+}

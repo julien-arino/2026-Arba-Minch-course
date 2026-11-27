@@ -4,19 +4,52 @@ Course material, Beamer slides and offline companion scripts for the four-lectur
 
 ## Course overview
 
-In January 2020, I published a paper titled *Mathematical epidemiology in a data-rich world* (*Infectious Disease Modelling* 5:161-188, 2020). Since then, we lived through the COVID-19 pandemic and large language models (LLMs) emerged as widely accessible tools. Across four 90-minute lectures, this mini-course examines how neural networks, LLMs and generative AI fit into the mathematical modelling cycle, using examples drawn primarily from infectious disease epidemiology in Ethiopian and East African contexts. All demonstrations rely on free-tier or fully local open-weight models able to run on modest CPU laptops without a subscription.
+In January 2020, I published a paper titled *Mathematical epidemiology in a data-rich world* (*Infectious Disease Modelling* 5:161-188, 2020). Since then, we lived through the COVID-19 pandemic and large language models (LLMs) emerged as widely accessible tools. Across four 90-minute lectures, this mini-course examines how neural networks, LLMs and generative AI fit into the mathematical modelling cycle, using examples drawn primarily from infectious disease epidemiology in Arba Minch and across Ethiopia. All demonstrations rely on free-tier endpoints or small local open-weight models able to run on modest 8 GB RAM CPU laptops without a subscription.
 
-## Lectures
+## Lectures and compiled slides
 
-- **Lecture 1 (`SLIDES/L01-NN-LLM-theory.Rnw`)**: Neural networks, LLMs and genAI: a brief theoretical overview
-- **Lecture 2 (`SLIDES/L02-NN-LLM-computation.Rnw`)**: Neural networks, LLMs and genAI: computational aspects
-- **Lecture 3 (`SLIDES/L03-case-studies-1.Rnw`)**: Some case studies (part 1)
-- **Lecture 4 (`SLIDES/L04-case-studies-2.Rnw`)**: Some case studies (part 2)
+- **Lecture 1 (`SLIDES/L01-NN-LLM-theory.Rnw` / `.pdf`)**: Neural networks, LLMs and genAI: a brief theoretical overview
+- **Lecture 2 (`SLIDES/L02-NN-LLM-computation.Rnw` / `.pdf`)**: Neural networks, LLMs and genAI: computational aspects
+- **Lecture 3 (`SLIDES/L03-case-studies-1.Rnw` / `.pdf`)**: Some case studies (part 1)
+- **Lecture 4 (`SLIDES/L04-case-studies-2.Rnw` / `.pdf`)**: Some case studies (part 2)
+- **Combined slide deck**: `SLIDES/all-slides.pdf`
 
-## Repository layout
+## Offline execution on small laptops
 
-- `SLIDES/`: Knitr/Beamer source files (`L01-*.Rnw` to `L04-*.Rnw`), shared LaTeX style definitions and the compilation script `SLIDES/compile-slides`.
-- `CODE/`: Thoroughly commented R, Python and Julia scripts (`functions-and-definitions.R`, `functions-and-definitions.jl` and lecture companion scripts).
-- `DATA/`: Self-contained datasets and open-access text excerpts stored locally so all scripts run without internet access.
-- `OUTPUT/`: Pre-computed simulation tables and cached local/cloud LLM outputs.
-- `FIGS/`: Standalone figures in `.pdf` and `.png` formats.
+Every dataset in `DATA/`, every simulation table in `OUTPUT/` and every SHA-256 cached local model response in `OUTPUT/cache/` is committed to the repository. As a consequence, all scripts in `CODE/` and the full slide build (`./compile-slides` inside `SLIDES/`) execute 100% offline without internet access or a running language model server.
+
+To experiment interactively with live local models on an 8 GB RAM laptop when `Ollama` is installed:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull qwen2.5:1.5b
+ollama pull qwen2.5-coder:3b
+```
+
+## Companion scripts in `CODE/`
+
+- **Shared definitions**:
+  - `CODE/functions-and-definitions.R`: centralised parameters, Okabe-Ito `ggplot2` theme, SIR integrator and explicit two-layer reverse-mode MLP trainer
+  - `CODE/functions-and-definitions.jl`: conservative worker allocation (`setup_workers`), baseline parameters, RK4 integrator and exact Doob-Gillespie CTMC simulator
+  - `CODE/llm-helpers.py`: SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking and unit-sphere embeddings
+- **Lecture 1**:
+  - `CODE/L01-mlp-piecewise-demo.R`: constructive piecewise-linear SIR spline and reverse-mode gradient verification
+  - `CODE/L01-tokenisation-demo.py`: byte-pair subword comparison across English, French, Amharic Fidäl and ODE notation
+  - `CODE/L01-attention-markov-demo.py`: pure `NumPy` causal row-stochastic attention and Boltzmann-Gibbs temperature asymptotics
+  - `CODE/plot-L01-figures.R`: builds Lecture 1 figures
+- **Lecture 2**:
+  - `CODE/L02-local-model-benchmark.py`: blockwise scalar discretisation, 8 GB RAM memory budget, rank-$r$ perturbations and CPU throughput benchmarks
+  - `CODE/L02-minimal-local-rag.py`: unit-sphere inner-product passage retrieval over Ethiopian malaria and cholera literature
+  - `CODE/L02-ollama-client.R` and `CODE/L02-ollama-client.jl`: identical schema-constrained local HTTP clients in R and Julia
+  - `CODE/plot-L02-benchmarks.R`: builds Lecture 2 figures
+- **Lecture 3**:
+  - `CODE/L03-bulletin-extraction.py`: Arba Minch weekly PHEM malaria bulletin extraction and conservation-law audit
+  - `CODE/L03-local-rag-parameters.py`: zero-shot fabrication audit versus grounded parameter table with annual-to-daily unit conversion
+  - `CODE/L03-symbolic-r0.py` and `CODE/L03-symbolic-r0.jl`: `SymPy` and Julia verification of `SVIWR` cholera with oral vaccination
+  - `CODE/plot-L03-surveillance.R`: builds Lecture 3 figures
+- **Lecture 4**:
+  - `CODE/run-L04-ctmc-check.jl`: 250-realisation Gillespie CTMC verification against deterministic RK4 SIR
+  - `CODE/L04-incidence-fitting-audit.R`: synthetic-data recovery audit exposing the prevalence-versus-incidence calibration trap
+  - `CODE/run-L04-seasonal-ude-cpu.py`: CPU-trained 37-parameter seasonal `SIRS` Universal Differential Equation for bimodal Gamo Zone malaria
+  - `CODE/run-L04-rift-valley-metapop.jl`: 5-patch Southern Rift Valley metapopulation simulation and column-conservation check
+  - `CODE/plot-L04-ude.R` and `CODE/plot-L04-metapop.R`: build Lecture 4 figures

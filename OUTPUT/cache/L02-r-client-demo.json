@@ -1,0 +1,5 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"kebele\": \"Sikela\",\n  \"tested\": 6120,\n  \"confirmed\": 1530,\n  \"positivity_pct\": 25.0\n}",
+  "eval_count": 47
+}

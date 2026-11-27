@@ -1,0 +1,11 @@
+{
+  "model": "llama3.2:3b",
+  "content": "{\"location\": \"Arba Minch Town\", \"confirmed_cases\": 518, \"pf_cases\": 371, \"pv_cases\": 147}",
+  "wall_seconds": 19.2698,
+  "prompt_tokens": 91,
+  "output_tokens": 33,
+  "prefill_tok_per_sec": 18.72,
+  "decode_tok_per_sec": 6.44,
+  "cache_key": "bedbb8b99a52dcc4",
+  "from_cache": false
+}
