@@ -50,43 +50,24 @@ rmd_chunks_to_r_temp <- function(file = NULL) {
 ### CODE
 ###
 
-# Load required libraries. This is indiscriminate, so it will load all libraries
+# Load required R libraries used across the four lectures
 required_packages <- c(
-  "adaptivetau",
-  "bmp",
-  "Cairo",
+  "callr",
   "deSolve",
   "dplyr",
-  "DTMCPack",
-  "e1071",
-  "FactoMineR",
-  "future",
-  "future.apply",
-  "GillespieSSA2",
-  "ggbiplot",
   "ggplot2",
-  "ggraph",
+  "gridExtra",
   "igraph",
-  "JuliaCall",
   "knitr",
-  "latex2exp",
-  "lattice",
-  "magick",
-  "markovchain",
-  "Matrix",
-  "openxlsx",
   "readr",
-  "pixmap",
-  "pracma",
   "scales",
   "tidyr",
-  "viridis",
-  "wbstats"
+  "viridis"
 )
 
 for (p in required_packages) {
   if (!require(p, character.only = TRUE)) {
-    install.packages(p, dependencies = TRUE)
+    install.packages(p, dependencies = TRUE, repos = "https://cloud.r-project.org")
     require(p, character.only = TRUE)
   }
 }

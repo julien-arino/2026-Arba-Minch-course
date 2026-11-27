@@ -1,0 +1,946 @@
+\documentclass[aspectratio=169]{beamer}\usepackage[]{graphicx}\usepackage[]{xcolor}
+% maxwidth is the original width if it is less than linewidth
+% otherwise use linewidth (to make sure the graphics do not exceed the margin)
+\makeatletter
+\def\maxwidth{ %
+  \ifdim\Gin@nat@width>\linewidth
+    \linewidth
+  \else
+    \Gin@nat@width
+  \fi
+}
+\makeatother
+
+\definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
+\newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
+\newcommand{\hlstr}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
+\newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
+\newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
+\newcommand{\hlstd}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
+\newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
+\newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
+\newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
+\newcommand{\hlkwd}[1]{\textcolor[rgb]{0.737,0.353,0.396}{\textbf{#1}}}%
+\let\hlipl\hlkwb
+
+\usepackage{framed}
+\makeatletter
+\newenvironment{kframe}{%
+ \def\at@end@of@kframe{}%
+ \ifinner\ifhmode%
+  \def\at@end@of@kframe{\end{minipage}}%
+  \begin{minipage}{\columnwidth}%
+ \fi\fi%
+ \def\FrameCommand##1{\hskip\@totalleftmargin \hskip-\fboxsep
+ \colorbox{shadecolor}{##1}\hskip-\fboxsep
+     % There is no \\@totalrightmargin, so:
+     \hskip-\linewidth \hskip-\@totalleftmargin \hskip\columnwidth}%
+ \MakeFramed {\advance\hsize-\width
+   \@totalleftmargin\z@ \linewidth\hsize
+   \@setminipage}}%
+ {\par\unskip\endMakeFramed%
+ \at@end@of@kframe}
+\makeatother
+
+\definecolor{shadecolor}{rgb}{.97, .97, .97}
+\definecolor{messagecolor}{rgb}{0, 0, 0}
+\definecolor{warningcolor}{rgb}{1, 0, 1}
+\definecolor{errorcolor}{rgb}{1, 0, 0}
+\newenvironment{knitrout}{}{} % an empty environment to be redefined in TeX
+
+\usepackage{alltt}
+
+% Set lecture number for later use
+
+
+% Part common to all the lectures
+\subtitle{3MC-PIMS-SIMONS Summer School -- Lecture L01}
+\author{\texorpdfstring{Julien Arino\newline\url{julien.arino@umanitoba.ca}}{Julien Arino}}
+\institute{Department of Mathematics @ University of Manitoba}
+
+% Title of the lecture (sentence case)
+\title{Neural networks, LLMs and genAI: a brief theoretical overview}
+
+
+
+\input{slides-setup-whiteBG.tex}
+
+% Override lecture date here once exact schedule is finalised
+\date{Arba Minch University, Ethiopia -- December 2026}
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\begin{document}
+
+% Cross-reference and theorem counter setup for Lecture 01
+\setupLecture{1}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% TITLE AND OUTLINE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\SStitlepage
+\SSoutlinepage
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Setting the stage -- From a data-rich world to generative AI}
+
+\begin{frame}{Why this course and why now?}
+In January 2020, I published a paper titled \emph{Mathematical epidemiology in a data-rich world} (\emph{Infectious Disease Modelling} \textbf{5}:161--188, 2020).
+\vfill
+Looking back from December 2026, January 2020 feels like another era:
+\begin{itemize}
+\item Days later, SARS-CoV-2 spread globally and tested epidemic modelling in real time.
+\vfill
+\item Soon after, large language models (LLMs) and generative AI tools became widely accessible.
+\end{itemize}
+\vfill
+Here, I examine where these tools help in the mathematical modelling process, where they fail and how to use them on modest hardware without paid subscriptions.
+\end{frame}
+
+
+\begin{frame}{The mathematical modelling cycle}
+\begin{center}
+\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex,
+  box/.style={draw, rounded corners, thick, fill=othercolour!12, minimum width=3.2cm, minimum height=1.05cm, align=center, font=\small\bfseries}]
+  \node[box] (q) at (0, 2.0) {1. Biological\\question};
+  \node[box] (f) at (4.8, 2.0) {2. Mechanistic\\formulation};
+  \node[box] (a) at (9.6, 2.0) {3. Qualitative\\analysis ($\R_0$, equilibria)};
+  \node[box] (d) at (9.6, -0.6) {4. Data wrangling\\and parametrisation};
+  \node[box] (s) at (4.8, -0.6) {5. Simulation and\\calibration};
+  \node[box] (c) at (0, -0.6) {6. Public-health\\interpretation};
+
+  \draw[->, very thick, UMbrown] (q) -- (f);
+  \draw[->, very thick, UMbrown] (f) -- (a);
+  \draw[->, very thick, UMbrown] (a) -- (d);
+  \draw[->, very thick, UMbrown] (d) -- (s);
+  \draw[->, very thick, UMbrown] (s) -- (c);
+  \draw[->, very thick, dashed, importantcolour] (c) -- node[left, font=\footnotesize\bfseries] {refine} (q);
+\end{tikzpicture}
+\end{center}
+\vfill
+Companion mini-courses in this school treat steps 1--5 in depth (S.~Portet, J.~Watmough, P.~Tchepmo Djomegni, M.~Y.~Dawed and L.~L.~Obsu).
+Our question is how neural networks and LLMs interact with each box without corrupting the mathematics.
+\end{frame}
+
+
+\begin{frame}{What ``data-rich'' meant in January 2020}
+In my 2020 paper, open demographic, mobility and surveillance data were already abundant (WHO Global Health Observatory, World Bank indicators, outbreak bulletins).
+\vfill
+Yet turning those sources into a parametrised model remained painful:
+\begin{itemize}
+\item Public-health bulletins mixed prose narratives, maps and irregular tables.
+\vfill
+\item Automated web scrapers broke whenever an agency changed XML tags, spreadsheet columns or HTML table order.
+\vfill
+\item Assembling parameter ranges and units required reading dozens of papers by hand.
+\end{itemize}
+\vfill
+Much of that friction is linguistic and structural rather than mathematical, which is precisely why sequence models changed day-to-day workflows.
+\end{frame}
+
+
+\begin{frame}{Two distinct mathematical enterprises}
+Before writing a single equation for neural networks, let me separate two enterprises that are too often conflated.
+\vfill
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+\textbf{Mechanistic dynamical models}
+\begin{itemize}
+\item Encode causal hypotheses (mass action, demographic turnover, latency).
+\item Enforce structural invariants: positivity ($\IRplus^d$) and conservation of individuals.
+\item Yield interpretable thresholds ($\R_0 = 1$) and counterfactual scenarios.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Parametric function approximators}
+\begin{itemize}
+\item Fit flexible compositions $f_\theta$ to empirical pairs $(\bx_i, \by_i)$ or symbol sequences.
+\item Prioritise interpolation of observed distributions over structural explanation.
+\item Respect no physical or biological invariant unless explicitly constrained.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+An LLM predicts conditional distributions over discrete symbols; it does not understand epidemiology.
+\end{frame}
+
+
+\begin{frame}{Operational rules and roadmap for our four lectures}
+All material in the course repository (\code{2026-Arba-Minch-course}) is built around realistic constraints:
+\begin{itemize}
+\item \textbf{Small machines}: 2 to 3 year old laptops with 8~GB RAM and a standard CPU (no discrete GPU).
+\item \textbf{Zero subscriptions}: local open-weight models and free-tier APIs only.
+\item \textbf{Offline-first}: every dataset, simulation and LLM output is cached in \code{DATA/} and \code{OUTPUT/}, with heavily commented R, Python and Julia scripts in \code{CODE/}.
+\end{itemize}
+\vfill
+\textbf{Plan across the four lectures}:
+\begin{enumerate}
+\item \textbf{Lecture 01}: Mathematical structure of neural networks, Transformers and LLMs.
+\item \textbf{Lecture 02}: Computational arithmetic, quantisation, local LLMs and RAG.
+\item \textbf{Lecture 03}: Case studies (part 1) -- surveillance extraction, RAG parametrisation and symbolic $\R_0$.
+\item \textbf{Lecture 04}: Case studies (part 2) -- multi-language calibration audits and hybrid neural ODEs.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Speaking mathematics rather than machine-learning jargon (1/2)}
+Machine learning has invented opaque vernacular for standard mathematical objects.
+Throughout this course, we reason using the mathematical object on the left.
+\vfill
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\begin{tabular}{p{0.54\textwidth}p{0.39\textwidth}}
+\toprule
+\textbf{Mathematical object (used in our reasoning)} & \textbf{Local ML parlance} \\
+\midrule
+Multidimensional array $A \in \IR^{d_1 \times \cdots \times d_k}$ & ``Tensor'' (rarely multilinear!) \\
+Canonical basis vector $\be_i \in \IR^V$ & ``One-hot vector'' \\
+Column selection $E \be_i \in \IR^d$ for $E \in \M_{dV}$ & ``Token embedding lookup'' \\
+Affine map $\bx \mapsto W \bx + \bb$ & ``Dense / fully connected layer'' \\
+Affine image coordinates $\bz = W \bx + \bb \in \IR^p$ & ``Pre-activations'' or ``logits'' \\
+Coordinate-wise map $\sigma: \IR \to \IR$ applied entrywise & ``Activation function'' \\
+Rank-1 outer product $\11_n \bb^T \in \M_{np}$ & ``Bias broadcasting'' \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Speaking mathematics rather than machine-learning jargon (2/2)}
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\begin{tabular}{p{0.56\textwidth}p{0.37\textwidth}}
+\toprule
+\textbf{Mathematical object (used in our reasoning)} & \textbf{Local ML parlance} \\
+\midrule
+Empirical risk functional $\L(\theta) = (1/n)\sum_{i=1}^n \ell(f_\theta(\bx_i), \by_i)$ & ``Training loss'' \\
+Negative multinomial log-likelihood $-\sum_{c=1}^C y_c \ln p_c$ & ``Cross-entropy loss'' \\
+Reverse-mode evaluation of transposed Jacobians & ``Backpropagation'' \\
+Robbins--Monro stochastic gradient step size $\eta_t > 0$ & ``Mini-batch SGD learning rate'' \\
+Boltzmann--Gibbs simplex map $p_j(\bz) \propto \exp(z_j / T)$ & ``Softmax with temperature $T$'' \\
+Lower-triangular state-dependent row-stochastic matrix $P(X)$ & ``Causal self-attention'' \\
+Forward Euler step $\bx^{(\ell+1)} = \bx^{(\ell)} + F_\ell(\bx^{(\ell)})$ ($h = 1$) & ``Residual / skip connection'' \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+Stripping away the jargon reveals compositions of familiar linear algebra, multivariable calculus, Markov operators and numerical ODE steps.
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Feedforward neural networks as composed affine maps}
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Affine functionals and coordinate-wise non-linearities}
+
+\begin{frame}{Affine hyperplanes and threshold units}
+McCulloch and Pitts (1943) and Rosenblatt (1957) motivated early neural models via stylised threshold units.
+\vfill
+Stripped of biological metaphor, the basic building block is an \defword{affine functional} on $\IR^p$ followed by a scalar non-linearity.
+\vfill
+Given an input vector $\bx = (x_1, \ldots, x_p)^T \in \IR^p$, a weight vector $\bw \in \IR^p$ and a scalar shift $b \in \IR$, the zero locus
+\[
+\H = \big\{ \bx \in \IR^p : \bw^T \bx + b = 0 \big\}
+\]
+is an \defword{affine hyperplane} with normal vector $\bw$, partitioning $\IR^p$ into two open half-spaces $\{\bw^T \bx + b > 0\}$ and $\{\bw^T \bx + b < 0\}$.
+\end{frame}
+
+
+\begin{frame}{Scalar affine-nonlinear unit}
+\begin{importantdefinition}[Scalar affine-nonlinear unit]
+\label{def:single-unit}
+Given an input vector $\bx \in \IR^p$, a \defword{scalar neural unit} (called an \emph{artificial neuron} in ML parlance) is parametrised by $\bw \in \IR^p$ and $b \in \IR$ and evaluates
+\[
+z = \bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR, \qquad
+a = \sigma(z) = \sigma\big(\bw^T \bx + b\big) \in \IR,
+\]
+where $\sigma: \IR \to \IR$ is a chosen scalar non-linear function.
+\end{importantdefinition}
+\vfill
+Introducing homogeneous coordinates $\hat{\bx} = (\bx^T, 1)^T \in \IR^{p+1}$ and $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ reduces the affine functional to the standard Euclidean inner product $z = \hat{\bw}^T \hat{\bx}$.
+\end{frame}
+
+
+\begin{frame}{Diagram of a scalar unit in homogeneous coordinates}
+\begin{center}
+\begin{tikzpicture}[scale=0.86, every node/.style={transform shape}, >=Latex]
+  \node[cloud, fill=othercolour!15, minimum width=1.35cm] (x1) at (0, 2.2) {$x_1$};
+  \node[cloud, fill=othercolour!15, minimum width=1.35cm] (x2) at (0, 0.9) {$x_2$};
+  \node at (0, 0.05) {$\vdots$};
+  \node[cloud, fill=othercolour!15, minimum width=1.35cm] (xp) at (0, -0.8) {$x_p$};
+  \node[cloud, fill=importantcolour!20, minimum width=1.35cm] (x0) at (0, -2.1) {$1$};
+
+  \node[draw, circle, thick, fill=yellow!20, minimum size=1.75cm] (sum) at (5.0, 0.1) {$z = \hat{\bw}^T\hat{\bx}$};
+  \node[draw, rectangle, rounded corners, thick, fill=othercolour!15, minimum width=1.75cm, minimum height=1.15cm] (act) at (8.8, 0.1) {$\sigma(z)$};
+  \node (out) at (11.7, 0.1) {$a = \sigma(\bw^T\bx + b)$};
+
+  \draw[->, thick] (x1) -- node[midway, above, sloped] {$w_1$} (sum);
+  \draw[->, thick] (x2) -- node[midway, above, sloped] {$w_2$} (sum);
+  \draw[->, thick] (xp) -- node[midway, above, sloped] {$w_p$} (sum);
+  \draw[->, thick, importantcolour] (x0) -- node[midway, below, sloped] {$b$ (shift)} (sum);
+  \draw[->, very thick] (sum) -- node[midway, above] {$z \in \IR$} (act);
+  \draw[->, very thick] (act) -- (out);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Standard coordinate-wise non-linearities}
+\begin{definition}[Entrywise scalar non-linearities]
+For a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar function $\sigma: \IR \to \IR$ acts \defword{entrywise}: $[\sigma(Z)]_{ij} = \sigma(z_{ij})$.
+Common choices include:
+\begin{itemize}
+\item \defword{Heaviside step}: $H(z) = \11_{\{z > 0\}}$, discontinuous with zero derivative for $z \neq 0$.
+\item \defword{Positive part} (called $\ReLU$ in ML): $\sigma(z) = z_+ = \max(0, z)$, piecewise linear.
+\item \defword{Logistic}: $\sigma_{\text{log}}(z) = 1/(1 + e^{-z}) \in (0, 1)$, satisfying $\sigma'_{\text{log}} = \sigma_{\text{log}}(1 - \sigma_{\text{log}})$.
+\item \defword{Gaussian-gated linear} ($\GELU$, standard in LLMs): $\GELU(z) = z\,\Phi(z)$, where $\Phi$ is the $\N(0,1)$ cumulative distribution function, providing a $C^\infty$ smoothing of $z_+$.
+\end{itemize}
+\end{definition}
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-activations-1.pdf}
+
+
+\begin{frame}{Geometric limitation of a single hyperplane (Minsky and Papert, 1969)}
+Consider the parity indicator (exclusive OR) on $\{0, 1\}^2$, mapping $(0,0)$ and $(1,1)$ to $0$ while mapping $(1,0)$ and $(0,1)$ to $1$.
+\vfill
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+Suppose $H(w_1 x_1 + w_2 x_2 + b)$ realised this indicator.
+Then the four vertices require
+\begin{align*}
+(0,0) \mapsto 0 &\implies b \le 0, \\
+(1,0) \mapsto 1 &\implies w_1 + b > 0, \\
+(0,1) \mapsto 1 &\implies w_2 + b > 0, \\
+(1,1) \mapsto 0 &\implies w_1 + w_2 + b \le 0.
+\end{align*}
+Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$, $w_1 + w_2 + b > 0$, a contradiction.
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=2.2, >=Latex]
+  \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
+  \draw[thick, ->] (-0.25,0) -- (1.45,0) node[right] {$x_1$};
+  \draw[thick, ->] (0,-0.25) -- (0,1.45) node[above] {$x_2$};
+  \node[circle, draw, very thick, fill=white, inner sep=2.4pt] at (0,0) {};
+  \fill[othercolour] (1,0) circle[radius=2.6pt];
+  \fill[othercolour] (0,1) circle[radius=2.6pt];
+  \node[circle, draw, very thick, fill=white, inner sep=2.4pt] at (1,1) {};
+  \node[font=\footnotesize\bfseries, text=importantcolour] at (0.55, -0.42) {Not linearly separable in $\IR^2$};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Composed affine layers and universal approximation}
+
+\begin{frame}{Composing affine maps with coordinate-wise non-linearities}
+\begin{center}
+\begin{tikzpicture}[scale=0.80, every node/.style={transform shape}, >=Latex]
+  \foreach \idx/\y/\lbl in {1/2.0/x_1, 2/0.7/x_2, 3/-1.1/x_{p_0}} {
+    \node[cloud, fill=othercolour!15, minimum width=1.2cm] (i-\idx) at (0, \y) {$\lbl$};
+  }
+  \node at (0, -0.15) {$\vdots$};
+  \node[font=\bfseries\small, align=center] at (0, 3.1) {Input\\$\ba^{(0)} = \bx \in \IR^{p_0}$};
+
+  \foreach \idx/\y/\lbl in {1/2.4/a_1^{(1)}, 2/1.0/a_2^{(1)}, 3/-0.5/a_3^{(1)}, 4/-1.9/a_{p_1}^{(1)}} {
+    \node[cloud, fill=yellow!25, minimum width=1.3cm] (h1-\idx) at (4.5, \y) {$\lbl$};
+  }
+  \node at (4.5, -1.15) {$\vdots$};
+  \node[font=\bfseries\small, align=center] at (4.5, 3.4) {Layer 1\\$\ba^{(1)} \in \IR^{p_1}$};
+
+  \foreach \idx/\y/\lbl in {1/1.9/a_1^{(2)}, 2/0.3/a_2^{(2)}, 3/-1.5/a_{p_2}^{(2)}} {
+    \node[cloud, fill=yellow!25, minimum width=1.3cm] (h2-\idx) at (9.0, \y) {$\lbl$};
+  }
+  \node at (9.0, -0.55) {$\vdots$};
+  \node[font=\bfseries\small, align=center] at (9.0, 3.1) {Layer 2\\$\ba^{(2)} \in \IR^{p_2}$};
+
+  \foreach \idx/\y/\lbl in {1/1.1/a_1^{(L)}, 2/-0.8/a_{p_L}^{(L)}} {
+    \node[cloud, fill=importantcolour!20, minimum width=1.3cm] (o-\idx) at (13.2, \y) {$\lbl$};
+  }
+  \node at (13.2, 0.25) {$\vdots$};
+  \node[font=\bfseries\small, align=center] at (13.2, 3.1) {Output\\$\hat{\by} = \ba^{(L)} \in \IR^{p_L}$};
+
+  \foreach \i in {1, 2, 3} { \foreach \j in {1, 2, 3, 4} { \draw[->, gray!65] (i-\i) -- (h1-\j); } }
+  \foreach \j in {1, 2, 3, 4} { \foreach \k in {1, 2, 3} { \draw[->, gray!65] (h1-\j) -- (h2-\k); } }
+  \foreach \k in {1, 2, 3} { \foreach \m in {1, 2} { \draw[->, gray!65] (h2-\k) -- (o-\m); } }
+
+  \node[font=\small, text=UMbrown] at (2.25, -2.75) {$W^{(1)} \in \M_{p_1, p_0},\; \bb^{(1)} \in \IR^{p_1}$};
+  \node[font=\small, text=UMbrown] at (6.75, -2.75) {$W^{(2)} \in \M_{p_2, p_1},\; \bb^{(2)} \in \IR^{p_2}$};
+  \node[font=\small, text=UMbrown] at (11.1, -2.75) {$W^{(L)} \in \M_{p_L, p_{L-1}},\; \bb^{(L)} \in \IR^{p_L}$};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Feedforward network in vector and sample-matrix form}
+\begin{importantdefinition}[Feedforward neural network]
+\label{def:mlp}
+Fix widths $p_0, p_1, \ldots, p_L \in \IN_+$.
+For a single column vector $\ba^{(0)} = \bx \in \IR^{p_0}$, layer $\ell \in \{1, \ldots, L\}$ computes
+\[
+\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)} \in \IR^{p_\ell}, \qquad
+\ba^{(\ell)} = \sigma_\ell\big(\bz^{(\ell)}\big) \in \IR^{p_\ell},
+\]
+with $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$ and $\bb^{(\ell)} \in \IR^{p_\ell}$.
+Stacking $n$ transposed inputs as rows of $A^{(0)} = X \in \M_{n, p_0}$ yields the matrix recursion
+\[
+Z^{(\ell)} = A^{(\ell-1)} \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T \in \M_{n, p_\ell}, \qquad
+A^{(\ell)} = \sigma_\ell\big(Z^{(\ell)}\big) \in \M_{n, p_\ell}.
+\]
+\end{importantdefinition}
+\vfill
+Note that $\11_n (\bb^{(\ell)})^T$ is a rank-$1$ outer product replicating the shift across all $n$ rows.
+The total scalar parameter count $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ is independent of $n$.
+\end{frame}
+
+
+\begin{frame}{Why non-linearity is mandatory: collapse and rank bottleneck}
+What happens if every $\sigma_\ell$ is the identity map on $\IR^{p_\ell}$?
+\vfill
+\begin{importanttheorem}[Affine collapse and rank bound]
+\label{th:affine-collapse}
+Let $f_\ell(\bu) = W^{(\ell)} \bu + \bb^{(\ell)}$ with $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$ for $\ell = 1, \ldots, L$.
+Then $f = f_L \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$ collapses to a single affine map $f(\bx) = W \bx + \bb$ with
+\[
+W = W^{(L)} W^{(L-1)} \cdots W^{(1)}, \qquad
+\rank(W) \le \min_{1 \le \ell \le L} \rank\big(W^{(\ell)}\big) \le \min_{0 \le \ell \le L} p_\ell.
+\]
+\end{importanttheorem}
+\vfill
+In words, composing $100$ purely affine layers adds zero expressive power beyond a single matrix.
+Any narrow intermediate width $p_\ell < p_0$ permanently restricts the image to an affine subspace of dimension at most $p_\ell$.
+\end{frame}
+
+
+\begin{frame}{How an entrywise non-linearity breaks the rank bound (1/2)}
+Consider again the four vertices of $\{0, 1\}^2$ stacked as rows of $X \in \M_{42}$, mapped by
+\[
+W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \qquad
+\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix}.
+\]
+\vfill
+The affine image matrix is
+\[
+Z^{(1)} = X \big(W^{(1)}\big)^T + \11_4 \big(\bb^{(1)}\big)^T =
+\begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}.
+\]
+In $Z^{(1)}$, column $2$ equals $(\text{column } 1) - \11_4$, so $\by = (0, 1, 1, 0)^T \notin \Span\{\text{col}_1(Z^{(1)}), \text{col}_2(Z^{(1)}), \11_4\}$.
+\end{frame}
+
+
+\begin{frame}{How an entrywise non-linearity breaks the rank bound (2/2)}
+Applying the positive-part map $z_+ = \max(0, z)$ entrywise zeroes only the $(1, 2)$ entry of $Z^{(1)}$, yielding
+\[
+A^{(1)} = \max\big(0, Z^{(1)}\big) =
+\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}.
+\]
+\vfill
+Multiplying by $(1, -2)^T$ then recovers the parity vector exactly via
+\[
+A^{(1)} \begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix} = \by.
+\]
+Folding space along the hyperplane $x_1 + x_2 - 1 = 0$ breaks the linear dependence between columns and makes the image linearly separable.
+\end{frame}
+
+
+\begin{frame}{Universal approximation on compact sets}
+\begin{importanttheorem}[Cybenko, 1989; Hornik, 1991; Leshno et al., 1993]
+\label{th:universal-approx}
+Let $\sigma \in C(\IR)$ be non-polynomial (for instance $\sigma(z) = \max(0, z)$, $\tanh(z)$ or $\GELU(z)$) and let $K \subset \IR^p$ be compact.
+Then the linear span of ridge functions
+\[
+\F_\sigma = \left\{ f(\bx) = \sum_{j=1}^m c_j\,\sigma\big(\bw_j^T \bx + b_j\big) + c_0 \;:\; m \in \IN,\; \bw_j \in \IR^p,\; b_j, c_j \in \IR \right\}
+\]
+is dense in $C(K)$ under the uniform norm $\|g - f\|_{\infty, K} = \sup_{\bx \in K} |g(\bx) - f(\bx)|$.
+\end{importanttheorem}
+\vfill
+Read the hypotheses with a mathematician's eye:
+\begin{enumerate}
+\item For $\sigma(z) = \max(0, z)$ in dimension $p = 1$, $f(x)$ is literally a \textbf{continuous piecewise-affine spline} whose slope changes at the knots $k_j = -b_j / w_j$.
+\item Approximation is guaranteed \textbf{only on the compact set $K$}: outside $K$, a $\max(0, z)$ network extrapolates as an unconstrained straight line.
+\end{enumerate}
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-piecewise-sir-1.pdf}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Empirical risk and reverse-mode differentiation}
+
+\begin{frame}{Parameter estimation as empirical risk minimisation}
+Collect all matrices $W^{(\ell)}$ and shift vectors $\bb^{(\ell)}$ into a parameter vector $\theta \in \IR^P$.
+Given observations $\{(\bx_i, \by_i)\}_{i=1}^n$, we seek $\theta$ minimising an \defword{empirical risk functional}
+\[
+\L(\theta) = \frac{1}{n} \sum_{i=1}^n \ell\big(f_\theta(\bx_i), \by_i\big).
+\]
+\vfill
+Two standard choices of point-wise discrepancy $\ell$ arise from maximum likelihood:
+\begin{itemize}
+\item \textbf{Squared Euclidean norm} $\ell(\hat{\by}, \by) = (1/2)\|\hat{\by} - \by\|_2^2$ for continuous regression under additive Gaussian noise.
+\vfill
+\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp \in \Delta_{C-1}^\circ$ predicts probabilities over $C$ discrete classes (called \emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp)$ up to the constant entropy of $\by$).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Computing $\nabla_\theta \L$ via reverse-mode differentiation}
+Why not approximate $\partial \L / \partial \theta_r$ by finite differences $(\L(\theta + h\be_r) - \L(\theta))/h$?
+When $P = 4 \times 10^9$ (a small 4B model), finite differences require $4 \times 10^9$ forward passes per step!
+\vfill
+For $\bx = \ba^{(0)} \mapsto \bz^{(1)} \mapsto \ba^{(1)} \mapsto \cdots \mapsto \ba^{(L)} \mapsto \ell \in \IR$, define the \defword{adjoint sensitivity covectors} $\bm{\delta}^{(\ell)} = (\partial \ell / \partial \bz^{(\ell)})^T \in \IR^{p_\ell}$.
+Applying the multivariable chain rule from layer $L$ down to $1$ gives
+\begin{align*}
+\bm{\delta}^{(\ell-1)} &= \Big(\big(W^{(\ell)}\big)^T \bm{\delta}^{(\ell)}\Big) \odot \sigma'_{\ell-1}\big(\bz^{(\ell-1)}\big), \\
+\nabla_{W^{(\ell)}} \ell &= \bm{\delta}^{(\ell)} \big(\ba^{(\ell-1)}\big)^T, \qquad
+\nabla_{\bb^{(\ell)}} \ell = \bm{\delta}^{(\ell)},
+\end{align*}
+where $\odot$ denotes the Hadamard (entrywise) product.
+\vfill
+Evaluating transposed Jacobians right-to-left (called \emph{backpropagation} in ML) yields \textbf{all $P$ partial derivatives in one forward and one backward pass}.
+\end{frame}
+
+
+\begin{frame}{Robbins--Monro stochastic gradient iteration}
+When $n$ is large, forming the exact sum $\nabla_\theta \L(\theta) = (1/n)\sum_{i=1}^n \nabla_\theta \ell_i(\theta)$ at every step is wasteful.
+\vfill
+Following Robbins and Monro (1951), we draw a small uniform subsample $B_t \subset \{1, \ldots, n\}$ of size $b = |B_t| \ll n$ and form the unbiased stochastic gradient estimator
+\[
+\hat{\bg}_t = \frac{1}{b} \sum_{i \in B_t} \nabla_\theta \ell\big(f_{\theta^{(t)}}(\bx_i), \by_i\big), \qquad
+\IE\big[\hat{\bg}_t \mid \theta^{(t)}\big] = \nabla_\theta \L\big(\theta^{(t)}\big),
+\]
+updating parameters via $\theta^{(t+1)} = \theta^{(t)} - \eta_t \hat{\bg}_t$ with step size $\eta_t > 0$ (or preconditioned momentum variants such as Adam that rescale coordinates by running second moments).
+\vfill
+Note that $\theta \mapsto \L(\theta)$ is highly \textbf{non-convex} (permuting hidden coordinates leaves $f_\theta$ unchanged, creating $p_1! \cdots p_{L-1}!$ symmetric critical points), so convergence guarantees are local rather than global.
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-gd-loss-1.pdf}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Finite-alphabet sequences -- Subwords, representations and chain rule}
+
+\begin{frame}{Representing text as indices over a finite alphabet}
+A neural network only multiplies real matrices; how do we feed prose, equations or computer code into it?
+\vfill
+Let $\Sigma = \{s_1, \ldots, s_V\}$ be a finite \defword{alphabet} (vocabulary) of cardinality $V = |\Sigma|$, typically $V \in [3.2 \times 10^4, \, 2.0 \times 10^5]$ in modern language models.
+\vfill
+An invertible parser maps any UTF-8 string into a finite sequence of integer indices
+\[
+(t_1, t_2, \ldots, t_n) \in \{1, \ldots, V\}^n,
+\]
+where elements of $\Sigma$ are called \emph{subword tokens} in NLP parlance.
+\vfill
+Why subwords rather than characters or whole dictionary words?
+\begin{itemize}
+\item Raw UTF-8 bytes ($V = 256$) make sequence length $n$ very large.
+\item Whole words require huge $V$ and fail on unseen inflections or names (\emph{Arba Minch}, \emph{Plasmodium}, \code{deSolve}).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Constructing $\Sigma$ via byte-pair compression (Gage, 1994)}
+Subword alphabets are constructed offline on a training corpus by \defword{byte-pair encoding} (BPE):
+\begin{enumerate}
+\item Initialise $\Sigma_0 = \{0, 1, \ldots, 255\}$, the $256$ raw UTF-8 byte values, so \textbf{every Unicode string is representable without unknown symbols}.
+\item Count all adjacent symbol pairs $(u, v)$ across the training corpus and merge the most frequent pair into a new symbol $w = uv$, setting $\Sigma_{k} = \Sigma_{k-1} \cup \{w\}$.
+\item Repeat for $V - 256$ merges until $|\Sigma| = V$.
+\end{enumerate}
+\vfill
+Because merges follow empirical corpus frequency, strings abundant in the training corpus (English words, common Python keywords) compress into single indices, whereas rare strings fragment into many short byte pieces.
+\end{frame}
+
+
+\begin{frame}{Consequence 1: numbers and equations fragment arbitrarily}
+Let us inspect what the $V = 200{,}000$ subword alphabet (\code{o200k\_base}, run in \code{CODE/L01-tokenisation-demo.py}) produces on the parameter string
+\[
+\code{N = 128543, beta = 0.428571}.
+\]
+\vfill
+The encoder splits the digits into integer symbol IDs as
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ccccccc}
+\toprule
+Substring & \code{128} & \code{543} & \code{0} & \code{.} & \code{428} & \code{571} \\
+\midrule
+Symbol index $t_k \in \{1,\ldots,V\}$ & $8076$ & $38038$ & $15$ & $13$ & $36950$ & $41467$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+Observe the mathematical consequence: to the network, \code{428} is merely symbol $t = 36{,}950$.
+Place value ($4 \times 10^2 + 2 \times 10 + 8$) and the identity $0.428571 \approx 3/7$ are invisible at input and would have to be memorised from text co-occurrences.
+\end{frame}
+
+
+\begin{frame}{Consequence 2: unequal sequence length $n$ across human scripts}
+In \code{CODE/L01-tokenisation-demo.py}, we encode the \textbf{same} sentence (\emph{``Confirmed malaria cases in Arba Minch rose sharply after the rainy season.''}) across scripts and notation.
+\vfill
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Input category & Chars & UTF-8 bytes & $n$ ($V = 100\text{k}$) & $n$ ($V = 200\text{k}$) \\
+\midrule
+English prose & $74$ & $74$ & $15$ & $15$ \\
+French prose & $94$ & $98$ & $26$ & $23$ \\
+Amharic (Fid\"al) & $59$ & $155$ & $143$ & $107$ \\
+LaTeX SIR ODE & $90$ & $90$ & $42$ & $42$ \\
+Numeric parameters & $56$ & $56$ & $29$ & $29$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+Because Ethiopic characters use $3$ UTF-8 bytes and had tiny share in web corpora, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop!
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-tokenisation-1.pdf}
+
+
+\begin{frame}{Mapping discrete symbols into $\IR^d$ and encoding order}
+Let $\be_t \in \IR^V$ denote the $t$th \defword{canonical basis vector} (called a \emph{one-hot vector} in ML parlance) and let $E \in \M_{dV}$ be a learnable parameter matrix with $d \ll V$ (for instance $d = 2{,}048$, $V = 150{,}000$).
+\vfill
+\begin{itemize}
+\item Multiplying $E \be_t \in \IR^d$ simply extracts column $t$ of $E$.
+Stacking a sequence $(t_1, \ldots, t_n)$ as transposed rows yields $X^{(0)} \in \M_{nd}$.
+\vfill
+\item Without position information, row operations cannot distinguish ``$S$ infects $I$'' from ``$I$ infects $S$''.
+Modern architectures apply an orthogonal block-diagonal $SO(2)^{d_k/2}$ rotation $R_m$ at sequence index $m \in \{1, \ldots, n\}$ (Su et al., 2024, ``RoPE''), with $2 \times 2$ blocks
+\[
+R_{m, r} = \begin{pmatrix} \cos(m\omega_r) & -\sin(m\omega_r) \\ \sin(m\omega_r) & \cos(m\omega_r) \end{pmatrix}, \qquad
+\big(R_m \bq\big)^T \big(R_j \bk\big) = \bq^T R_{j - m} \bk,
+\]
+so pairwise inner products depend cleanly on relative lag $j - m$.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exact chain rule of probability vs finite-order Markov chains}
+Any joint probability mass function on sequences $(t_1, \ldots, t_n) \in \{1, \ldots, V\}^n$ factors exactly by the definition of conditional probability as
+\[
+\IP(T_1 = t_1, \ldots, T_n = t_n) = \prod_{k=1}^n \IP\big(T_k = t_k \,\big|\, T_1 = t_1, \ldots, T_{k-1} = t_{k-1}\big).
+\]
+\vfill
+\begin{itemize}
+\item Classical $m$th-order Markov models truncate history to $m$ steps, requiring $V^m$ transition rows: already for $V = 50{,}000$ and $m = 4$, $V^m \approx 6.25 \times 10^{18}$ parameters.
+\vfill
+\item Instead of storing a transition table, an \defword{autoregressive language model} learns a smooth parametric map
+\[
+f_\theta : \{1, \ldots, V\}^{k-1} \longrightarrow \Delta_{V-1}^\circ = \left\{ \bp \in \IR_{>0}^V : \sum_{j=1}^V p_j = 1 \right\}
+\]
+for any prefix length $k - 1 \le N_{\max}$ using a \textbf{fixed} parameter set $\theta \in \IR^P$.
+\end{itemize}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Transformers -- Row-stochastic operators and Euler residual dynamics}
+
+\begin{frame}{The Boltzmann--Gibbs map onto the open simplex}
+How do we map an unconstrained real vector $\bz \in \IR^V$ onto the open probability simplex $\Delta_{V-1}^\circ$?
+\vfill
+\begin{importantdefinition}[Boltzmann--Gibbs simplex map]
+\label{def:boltzmann}
+For temperature parameter $T > 0$, the \defword{Boltzmann--Gibbs map} $\softmax_T : \IR^V \to \Delta_{V-1}^\circ$ is defined component-wise by
+\[
+\big[\softmax_T(\bz)\big]_j = \frac{\exp(z_j / T)}{\sum_{m=1}^V \exp(z_m / T)}, \qquad j \in \{1, \ldots, V\}.
+\]
+\end{importantdefinition}
+\vfill
+\begin{property}[Shift invariance along $\Span\{\11_V\}$]
+For every scalar $c \in \IR$, $\softmax_T(\bz + c\,\11_V) = \softmax_T(\bz)$.
+Setting $c = -\max_m z_m$ ensures all exponents are $\le 0$ and prevents floating-point overflow.
+\end{property}
+\end{frame}
+
+
+\begin{frame}{Bilinear pairwise comparisons (queries, keys and values)}
+Suppose a sequence of $n$ positions is represented at layer $\ell$ by the state matrix $X \in \M_{nd}$ (row $i$ is $\bx_i^T \in \IR^{1 \times d}$).
+How can position $i$ selectively gather information from earlier positions $j \le i$?
+\vfill
+Introduce three learnable linear maps $W_Q, W_K \in \M_{d, d_k}$ and $W_V \in \M_{d, d_v}$ and form
+\[
+Q = X W_Q \in \M_{n, d_k}, \qquad
+K = X W_K \in \M_{n, d_k}, \qquad
+V = X W_V \in \M_{n, d_v}.
+\]
+\vfill
+The product $Q K^T \in \M_{nn}$ has $(i, j)$ entry
+\[
+\big[Q K^T\big]_{ij} = \bq_i^T \bk_j = \bx_i^T \big(W_Q W_K^T\big) \bx_j,
+\]
+which is a \textbf{non-symmetric bilinear form} measuring the compatibility of query position $i$ with source position $j$.
+\end{frame}
+
+
+\begin{frame}{Why rescale inner products by $1/\sqrt{d_k}$?}
+Suppose the coordinates of $\bq, \bk \in \IR^{d_k}$ are independent random variables with mean $0$ and variance $1$.
+\vfill
+Then by linearity of expectation and independence, the inner product $\bq^T \bk = \sum_{r=1}^{d_k} q_r k_r$ satisfies
+\[
+\IE\big[\bq^T \bk\big] = \sum_{r=1}^{d_k} \IE[q_r]\,\IE[k_r] = 0, \qquad
+\Var\big(\bq^T \bk\big) = \sum_{r=1}^{d_k} \Var(q_r k_r) = d_k.
+\]
+\vfill
+When $d_k = 128$, the standard deviation of $\bq^T \bk$ is $\sqrt{128} \approx 11.3$: feeding numbers of magnitude $\pm 20$ into $\softmax_1$ pushes one entry to $\approx 1$ and all others to $\approx 0$, killing gradients $\partial \softmax / \partial \bz$.
+Dividing by $\sqrt{d_k}$ restores unit variance regardless of dimension $d_k$.
+\end{frame}
+
+
+\begin{frame}{Causal self-attention as a state-dependent row-stochastic operator}
+\begin{importantdefinition}[Causal self-attention operator (Vaswani et al., 2017)]
+\label{def:self-attention}
+Define the causal mask $M \in (\IR \cup \{-\infty\})^{n \times n}$ by $M_{ij} = 0$ if $j \le i$ and $M_{ij} = -\infty$ if $j > i$ (with $e^{-\infty} = 0$).
+Applying $\softmax_1$ independently to each row yields
+\[
+P(X) = \softmax_{\text{row}}\!\left(\frac{Q K^T}{\sqrt{d_k}} + M\right) \in \M_{nn}, \qquad
+\A(X) = P(X)\,V \in \M_{n, d_v}.
+\]
+\end{importantdefinition}
+\vfill
+Look at the matrix structure of $P(X)$:
+\begin{itemize}
+\item $P_{ij}(X) \ge 0$ everywhere, $P_{ij}(X) = 0$ for all $j > i$ (\textbf{lower triangular}) and $\sum_{j=1}^i P_{ij}(X) = 1$ (\textbf{row-stochastic}: $P(X)\11_n = \11_n$).
+\item Row $i$ of $\A(X)$ is $\sum_{j=1}^i P_{ij}(X)\,\bv_j^T$, a \textbf{convex combination} of past value vectors whose weights depend dynamically on the current state $X$!
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Parallel low-rank subspaces (multi-head operators)}
+A single row-stochastic matrix $P(X)$ places only one convex weight distribution on $\{1, \ldots, i\}$ per row.
+Yet in mathematical prose, position $i$ may simultaneously depend on the subject of the sentence, the symbol defined five lines earlier and an opening parenthesis.
+\vfill
+Fixing $H$ parallel subspaces of dimension $d_k = d/H$, we sum $H$ independent operators
+\[
+\A_{\text{multi}}(X) = \sum_{h=1}^H P^{(h)}(X)\,X W_V^{(h)} W_O^{(h)} \in \M_{nd},
+\]
+with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and output projection $W_O^{(h)} \in \M_{d_k, d}$ (equivalently written in block-concatenated matrix form).
+\vfill
+Notice the computational cost: forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ requires $O(n^2 d)$ operations and $O(n^2)$ memory, growing \textbf{quadratically in sequence length $n$}.
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-attention-matrix-1.pdf}
+
+
+\begin{frame}{The Transformer block as a forward Euler dynamical step}
+Stacking $L$ blocks produces the deep sequence map $X^{(0)} \mapsto X^{(1)} \mapsto \cdots \mapsto X^{(L)} \in \M_{nd}$ via
+\[
+\widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big), \qquad
+X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big),
+\]
+where $\N_1, \N_2$ normalise each row to unit root-mean-square norm and $\F_{\text{MLP}}^{(\ell)}$ applies a two-layer coordinate-wise network independently to each row.
+\vfill
+Observe the two complementary axes of coupling and the ODE connection:
+\begin{enumerate}
+\item $\A_{\text{multi}}^{(\ell)}$ mixes \textbf{across rows} (time/sequence positions $1, \ldots, i$); $\F_{\text{MLP}}^{(\ell)}$ mixes \textbf{across columns} (the $d$ coordinates at each fixed position).
+\item Writing $\bx^{(\ell+1)} = \bx^{(\ell)} + h\,G_\ell(\bx^{(\ell)})$ with step $h = 1$ (He et al., 2016; Chen et al., 2018) is an \textbf{explicit forward Euler step} of $\bx'(s) = G(s, \bx(s))$, keeping layer Jacobians $\II_d + D G_\ell$ close to $\II_d$ so adjoint gradients do not vanish across $L = 32$ to $120$ layers!
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Architecture of a causal Transformer language model}
+\begin{center}
+\begin{tikzpicture}[scale=0.84, every node/.style={transform shape}, >=Latex,
+  stage/.style={draw, rounded corners, thick, minimum width=2.45cm, minimum height=1.05cm, align=center, font=\footnotesize\bfseries}]
+  \node[stage, fill=othercolour!12] (emb) at (0, 0) {Basis lookup\\$X^{(0)} = E_{t,:}$};
+  \node[stage, fill=yellow!25] (att) at (3.6, 0) {Row mixing\\$X + P(X)V$};
+  \node[stage, fill=yellow!25] (mlp) at (7.2, 0) {Column mixing\\$\widetilde{X} + \F_{\text{MLP}}(\widetilde{X})$};
+  \node[stage, fill=importantcolour!18] (out) at (11.1, 0) {Simplex readout\\$\softmax_T(W_{\text{out}}\bx_n^{(L)})$};
+
+  \draw[->, very thick] (emb) -- (att);
+  \draw[->, very thick] (att) -- (mlp);
+  \draw[->, very thick] (mlp) -- node[above, font=\scriptsize\bfseries] {$\times L$ blocks} (out);
+
+  \draw[dashed, thick, UMbrown, rounded corners] (2.15, -1.05) rectangle (8.65, 1.05);
+  \node[font=\scriptsize\bfseries, text=UMbrown] at (5.4, -1.35) {Repeated Euler block $\ell = 0, \ldots, L-1$};
+\end{tikzpicture}
+\end{center}
+\vfill
+At the final layer $L$, multiplying row $n$ by $W_{\text{out}} \in \M_{Vd}$ (often tied to $E^T$) and applying $\softmax_T$ yields the next-symbol probability vector $\bp^{(n+1)} \in \Delta_{V-1}^\circ$.
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{From sequence predictors to assistants, sampling and failure modes}
+
+\begin{frame}{Three optimisation stages behind a conversational assistant}
+Minimising next-symbol negative log-likelihood on raw internet and book text produces a \defword{base document completer}: if you type ``Question: What is $\R_0$?'', it may continue with ``Question 2: Prove stability of the DFE'' because exam sheets look like that!
+\vfill
+Turning a base predictor into an assistant involves two lightweight post-training stages:
+\begin{enumerate}
+\item \textbf{Supervised instruction fine-tuning}: maximum likelihood on curated $(\text{prompt}, \text{ideal answer})$ pairs so the conditional distribution shifts from continuing documents to answering prompts.
+\vfill
+\item \textbf{Preference alignment} (KL-penalised reward or Bradley--Terry pairwise ranking on preferred vs rejected answers, $\max_\theta \IE[r(x, y)] - \beta_{\text{KL}}\,\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$): shapes helpful formatting, \textbf{at the side cost of sycophancy} (rewarding agreeable tone even when the user's mathematical premise is wrong!).
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Autoregressive generation and temperature asymptotics}
+At inference time, parameters $\theta$ are frozen and generation iterates over $k = m+1, m+2, \ldots$:
+\begin{enumerate}
+\item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \Delta_{V-1}^\circ$.
+\item Optionally zero out tail indices outside the smallest set $S_p$ with $\sum_{j \in S_p} p_j^{(k)} \ge p$ and renormalise (\emph{nucleus truncation}).
+\item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the sequence and stop at $t_{\text{EOS}}$.
+\end{enumerate}
+\vfill
+Assuming a unique maximum coordinate $z_{j^\star}$, the extreme limits in $T > 0$ are
+\begin{align*}
+\lim_{T \to 0^+} \softmax_T(\bz) &= \be_{j^\star} \quad (\text{deterministic step-wise mode}), \\
+\lim_{T \to \infty} \softmax_T(\bz) &= (1/V)\,\11_V \quad (\text{maximum-entropy uniform distribution}).
+\end{align*}
+\end{frame}
+
+
+
+
+\maxFrameImage{FIGS/L01-boltzmann-simplex-1.pdf}
+
+
+\begin{frame}{Why ``hallucination'' is a mathematical property, not a glitch}
+\begin{importantremark}[Surface plausibility vs truth]
+\label{rem:hallucination}
+At every step $k$, $\softmax_T(\bz^{(k)}) \in \Delta_{V-1}^\circ$ assigns strictly positive mass to every continuation that resembles high-likelihood training text:
+\begin{itemize}
+\item An invented bibliographic reference ``\emph{Alemu \& Bekele (2022), J. Math. Biol. 84:12}'' has very high conditional probability under academic-prose statistics even if no such paper exists.
+\item A sign error in row $3$ of a next-generation matrix $\V$ changes one symbol (\code{+} vs \code{-}) with almost identical local log-likelihood while flipping stability of the disease-free equilibrium!
+\end{itemize}
+\end{importantremark}
+\vfill
+Setting $T \to 0^+$ makes output reproducible (argmax at each step), \textbf{not} guaranteed factual: the highest-likelihood string in $\Sigma^*$ can still be confidently false.
+\end{frame}
+
+
+\begin{frame}{Positioning two sibling families in generative AI}
+Although our focus in Lectures 02--04 is autoregressive language models, two closely related architectures appear across scientific computing:
+\vfill
+\begin{enumerate}
+\item \textbf{Bi-directional encoder representations} ($M = \b0$, no causal mask): map an entire paragraph or paper chunk into a single unit vector $\bu \in \mathbb{S}^{d-1} \subset \IR^d$ so semantic similarity reduces to Euclidean inner products $\bu^T \bv$ (the engine of local retrieval in Lecture 02).
+\vfill
+\item \textbf{Continuous score-based SDE and flow-matching models} (called \emph{diffusion models} for images, spatial fields and protein structures): learn a time-dependent velocity field $\bv_\theta(t, \bx)$ transporting $\bx_0 \sim \N(\b0, \II_p)$ along the ODE $\bx'(t) = \bv_\theta(t, \bx(t))$ onto a target data distribution at $t = 1$.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Summary of Lecture 01 -- Five mathematical takeaways}
+\begin{enumerate}
+\item Feedforward networks are compositions of \textbf{affine maps} and \textbf{entrywise non-linearities}; without non-linearity, depth collapses to a single rank-bounded matrix.
+\vfill
+\item Universal approximation holds \textbf{only on compact training sets $K$}: outside $K$, unconstrained networks violate positivity, mass conservation and asymptotic equilibria.
+\vfill
+\item Subword compression (BPE) maps strings to $\{1, \ldots, V\}^n$, splitting numbers arbitrarily and inflating $n$ by $> 7\times$ on under-represented scripts such as Amharic Fid\"al.
+\vfill
+\item Causal self-attention multiplies values by a \textbf{lower-triangular state-dependent row-stochastic matrix} $P(X) \in \M_{nn}$, embedded inside \textbf{forward Euler residual steps}.
+\vfill
+\item Generation samples from $\softmax_T(\bz) \in \Delta_{V-1}^\circ$; plausible-sounding falsehoods follow directly from optimising surface log-likelihood rather than domain invariants.
+\end{enumerate}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Optional offline code walkthrough}
+
+\begin{frame}[yellow]{Companion offline scripts for Lecture 01 in \code{CODE/}}
+All numerical experiments and figures in this lecture are generated offline by four heavily commented scripts inside \code{CODE/}:
+\vfill
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{llp{0.47\textwidth}}
+\toprule
+File in \code{CODE/} & Language & Mathematical experiment \\
+\midrule
+\code{functions-and-definitions.R} & R & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, explicit reverse-mode AD and Boltzmann--Gibbs map \\
+\code{L01-mlp-piecewise-demo.R} & R & Fits $m = 4$ and $m = 18$ $\max(0, z)$ splines on $K = [0, 42]$ and tests extrapolation on $[0, 80]$ \\
+\code{L01-tokenisation-demo.py} & Python & Gage (1994) byte-pair merges and subword counts across English, French, Amharic, LaTeX and numbers \\
+\code{L01-attention-markov-demo.py} & Python & Pure \code{NumPy} construction of $SO(2)$ rotations and lower-triangular row-stochastic $P(X)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+
+\begin{frame}[fragile,yellow]{Reverse-mode transposed Jacobians in 12 lines of R}
+Excerpt from \code{train\_two\_layer\_mlp\_gd()} in \code{CODE/functions-and-definitions.R}:
+\begin{lstlisting}[style=RStyle]
+# Forward pass: Z1 = W1 %*% X + b1 %*% 1^T, A1 = tanh(Z1), Y_hat = W2 %*% A1 + b2
+Z1 <- W1 %*% x_scaled + b1 %*% one_row
+A1 <- tanh(Z1)
+Y_hat <- W2 %*% A1 + b2 %*% one_row
+
+# Reverse-mode chain rule (adjoint sensitivities from scalar risk back to W1):
+delta2 <- (Y_hat - y_scaled) / n_obs             # dL / dY_hat   (1 x n_obs)
+grad_W2 <- delta2 %*% t(A1)                      # dL / dW2      (1 x m)
+delta1 <- (t(W2) %*% delta2) * (1 - A1^2)        # dL / dZ1      (m x n_obs)
+grad_W1 <- delta1 %*% t(x_scaled)                # dL / dW1      (m x 1)
+\end{lstlisting}
+\vfill
+Every gradient in deep learning reduces to this exact pattern of transposed weight multiplications and entrywise derivatives.
+\end{frame}
+
+
+\begin{frame}[fragile,yellow]{Causal row-stochastic attention in pure \code{NumPy}}
+Excerpt from \code{CODE/L01-attention-markov-demo.py} (no machine-learning framework needed):
+\begin{lstlisting}[style=PythonStyle]
+# Scaled pairwise bilinear scores S = (Q K^T) / sqrt(d_k) in M_{n, n}
+scores = (Q @ K.T) / np.sqrt(d_k)
+
+# Mask future positions j > i with -inf so exp(-inf) = 0 after row-wise rescaling
+causal_mask = np.triu(np.full((n_seq, n_seq), -np.inf), k=1)
+row_max = np.max(scores + causal_mask, axis=1, keepdims=True)
+weights = np.exp(scores + causal_mask - row_max)
+P = weights / np.sum(weights, axis=1, keepdims=True)
+
+# Verify stochastic matrix invariants: P >= 0, strict upper triangle 0, P * 1 = 1
+assert np.allclose(np.triu(P, k=1), 0.0) and np.allclose(P @ np.ones(n_seq), 1.0)
+Y = P @ V
+\end{lstlisting}
+\end{frame}
+
+
+% Save theorem count for Lecture 02
+\savetheoremcount
+
+\end{document}

@@ -1,0 +1,6 @@
+patch_id,city,zone_or_region,latitude_deg,longitude_deg,elevation_m,population,road_km_from_addis,baseline_beta_day,baseline_gamma_day
+1,Addis Ababa,Addis Ababa Chartered City,9.0192,38.7525,2355,3950000,0,0.08,0.18
+2,Hawassa,Sidama Region,7.0504,38.4955,1708,425000,275,0.22,0.18
+3,Wolaita Sodo,South Ethiopia Region (Wolaita),6.8600,37.7616,2020,245000,390,0.16,0.18
+4,Arba Minch,South Ethiopia Region (Gamo),6.0206,37.5641,1285,192043,505,0.34,0.18
+5,Jinka,South Ethiopia Region (South Omo),5.7833,36.5667,1490,98000,730,0.38,0.18

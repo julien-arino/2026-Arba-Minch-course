@@ -1,0 +1,60 @@
+=== BULLETIN 01 ===
+Gamo Zone Public Health Emergency Management (PHEM) Weekly Situation Update
+Location: Arba Minch Town (all six kebeles), South Ethiopia Region
+Epidemiological Week: 2023-W01 (week ending 8 January 2023)
+Outpatients examined by RDT or microscopy: 1,640 febrile patients.
+Confirmed malaria cases this week: 382 new cases (275 Plasmodium falciparum and 107 Plasmodium vivax).
+Cumulative confirmed cases since 28 October 2022: 2,410 cases; severe admissions: 14; deaths: 0.
+Notes: Highest slide positivity observed in Nechisar (28.1%) and Sikela (26.4%) kebeles following post-rainy shoreline pooling near Lake Chamo.
+
+=== BULLETIN 02 ===
+Gamo Zone Public Health Emergency Management (PHEM) Weekly Situation Update
+Location: Arba Minch Town, Gamo Zone, Southern Ethiopia
+Period covered: Epi Week 2 of 2023 (ending 2023-01-15)
+Laboratory testing volume: 1,890 blood films and RDTs processed across health centres and health posts.
+Confirmed malaria incidence: 446 newly confirmed infections, of which 318 were P. falciparum and 128 were P. vivax.
+Running cumulative total since 28 Oct 2022 reached 2,856 confirmed cases (19 severe inpatient admissions, zero deaths).
+Notes: Household LLIN inspection initiated in Sikela and Secha clusters.
+
+=== BULLETIN 03 ===
+Arba Minch Town Health Office -- Weekly Malaria Surveillance Brief
+Week: Epidemiological Week 03, 2023 (ending 22 January 2023)
+Diagnostic tests performed: 2,150 suspected febrile cases screened.
+Weekly confirmed total: 518 cases (P. falciparum: 371; P. vivax: 147), marking the seasonal outbreak peak in town.
+Cumulative confirmed cases since 28 October 2022: 3,374. Severe cases admitted this week: 22; malaria-attributed deaths: 1.
+Notes: Woze and Secha health centres reported outpatient waiting-room saturation.
+
+=== BULLETIN 04 ===
+Arba Minch Town PHEM Weekly Malaria SitRep -- 2023 Week 4 (23-29 Jan 2023)
+Total RDT and microscopy tests: 1,980.
+Newly confirmed malaria cases: 465 (comprising 330 P. falciparum and 135 P. vivax infections).
+Cumulative confirmed count since outbreak index date (28 October 2022): 3,839 cases; 17 severe admissions this week; 0 deaths.
+Notes: Larviciding teams deployed along Kulfo River borrow pits.
+
+=== BULLETIN 05 ===
+Gamo Zone PHEM Surveillance Dispatch -- Epi-Week 2023-W05 (ending 5 February 2023)
+Suspected febrile patients tested in Arba Minch Town: 1,760.
+Confirmed malaria cases reported in Week 5: 398 total confirmed cases (281 P. falciparum, 117 P. vivax).
+Cumulative confirmed cases since 28 October 2022: 4,237; severe inpatient cases: 13; deaths: 0.
+Notes: Positivity declined modestly in Limat and Gurba wards.
+
+=== BULLETIN 06 ===
+Gamo Zone PHEM Surveillance Dispatch -- Epi-Week 2023-W06 (ending 12 February 2023)
+Blood samples tested across the six kebeles of Arba Minch Town: 1,610.
+Weekly confirmed malaria cases: 352 cases reported (species breakdown listed as 249 P. falciparum and 113 P. vivax in facility tally sheets).
+Cumulative confirmed cases since 28 October 2022 recorded as 4,579; severe admissions: 11; deaths: 0.
+Notes: Facility tally sheet from Bere Ediget health post submitted by telephone pending register verification.
+
+=== BULLETIN 07 ===
+Arba Minch Town Malaria SitRep -- Epidemiological Week 7 of 2023 (ending 19 February 2023)
+Total febrile patients tested: 1,490.
+Confirmed cases in Week 7: 314 new cases (221 P. falciparum and 93 P. vivax).
+Updated cumulative confirmed cases since 28 October 2022 (after Week 6 register reconciliation to 4,589): 4,903 cases; severe cases: 9; deaths: 0.
+Notes: Indoor residual spraying (IRS) micro-planning completed for high-burden kebeles.
+
+=== BULLETIN 08 ===
+Arba Minch Town Malaria SitRep -- Epidemiological Week 8 of 2023 (ending 26 February 2023)
+Diagnostic tests conducted: 1,380 RDTs and blood smears.
+Confirmed cases this week: 278 new cases (195 P. falciparum and 83 P. vivax).
+Cumulative confirmed cases since 28 October 2022: 5,181 cases; severe admissions: 7; deaths: 0.
+Notes: Cumulative caseload across the 18-week outbreak window matches the 5,181 confirmed cases analysed in Dana et al. (2026).

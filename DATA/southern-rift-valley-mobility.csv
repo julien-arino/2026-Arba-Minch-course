@@ -1,0 +1,13 @@
+origin_id,origin_city,dest_id,dest_city,highway_km,daily_travellers
+1,Addis Ababa,2,Hawassa,275,4200
+2,Hawassa,1,Addis Ababa,275,4200
+1,Addis Ababa,3,Wolaita Sodo,390,1850
+3,Wolaita Sodo,1,Addis Ababa,390,1850
+1,Addis Ababa,4,Arba Minch,505,950
+4,Arba Minch,1,Addis Ababa,505,950
+2,Hawassa,3,Wolaita Sodo,155,2600
+3,Wolaita Sodo,2,Hawassa,155,2600
+3,Wolaita Sodo,4,Arba Minch,115,3100
+4,Arba Minch,3,Wolaita Sodo,115,3100
+4,Arba Minch,5,Jinka,225,1250
+5,Jinka,4,Arba Minch,225,1250

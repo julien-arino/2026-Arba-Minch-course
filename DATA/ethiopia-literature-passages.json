@@ -1,0 +1,38 @@
+[
+  {
+    "doc_id": "PMC12797795-Dana2026",
+    "citation": "Dana DD, Belay MM, Ango TS et al. (2026). Epidemiological investigation of a possible malaria outbreak in Arba Minch town, Gamo Zone, Southern Ethiopia, 2023. Malaria Journal, DOI: 10.1186/s12936-025-05714-x (PMC12797795).",
+    "topic": "Arba Minch malaria outbreak burden and species ratio",
+    "passage": "All suspected malaria cases reported between 28 October 2022 and 28 December 2023 across the six kebeles of Arba Minch Town (Sikela, Nechisar, Secha, Bere Ediget, Limat and Gurba; elevation 1,285 m) were reviewed. Out of 22,794 blood samples tested by rapid diagnostic test or microscopy, 5,181 confirmed malaria cases were reported, giving an overall slide positivity rate of 22.7% and an attack rate of 41.2 per 1,000 population. Plasmodium falciparum accounted for 71% (3,665) of confirmed infections and Plasmodium vivax for 29% (1,516), peaking in epidemiological week 3 of 2023. Kebele-specific attack rates were highest in Sikela (54.1 per 1,000) and Secha (48.98 per 1,000)."
+  },
+  {
+    "doc_id": "PMC11921638-Secha2025",
+    "citation": "Prospective efficacy study of artemether-lumefantrine plus single-dose primaquine at Secha Health Centre, Arba Minch Town, South Ethiopia Region (2025, PMC11921638).",
+    "topic": "Arba Minch catchment demography, climate and clearance under treatment",
+    "passage": "Arba Minch Town lies approximately 500 km south of Addis Ababa at an altitude of 1,200 to 1,400 m above sea level, with an estimated catchment population of 192,043, mean annual rainfall of 800 to 1,000 mm and mean annual temperature near 29 degrees Celsius. Perennial breeding habitats are sustained by the Sille and Elgo rivers together with Lake Chamo. Among 88 completing outpatients with uncomplicated P. falciparum treated with artemether-lumefantrine plus single-dose primaquine (0.25 mg/kg), the 28-day PCR-uncorrected cure rate was 96.6% (95% CI 90.4 to 99.3%), with asexual parasite clearance typically achieved within 3 to 4 days under prompt treatment (untreated or partially treated infectiousness lasting 14 to 28 days, baseline human recovery rate gamma_H approx 1/21 per day)."
+  },
+  {
+    "doc_id": "GamoEntomology-ChanoMille2022",
+    "citation": "Entomological surveillance in Chano Mille and Fura villages near Arba Minch Town, Gamo Zone, Southern Rift Valley, Ethiopia (Parasite Epidemiology and Control, 2022).",
+    "topic": "Anopheles arabiensis dominance, biting rhythm and vector mortality",
+    "passage": "Entomological collections in Chano Mille and Fura rural kebeles immediately north of Arba Minch Town yielded 904 female Anopheles mosquitoes, of which 95% (858/904) were Anopheles arabiensis. Biting activity occurred predominantly outdoors during early evening hours with a peak between 22:00 and 23:00. At Southern Rift Valley lowland temperatures of 26 to 29 degrees Celsius, An. arabiensis exhibits a human-biting rate a between 0.25 and 0.45 bites per mosquito per night, an extrinsic sporogonic incubation period tau_M of 10 to 12 days for P. falciparum (progression rate sigma_M = 1/11 per day) and a daily adult female mortality rate mu_M between 0.09 and 0.13 per day (mean lifespan 8 to 11 days)."
+  },
+  {
+    "doc_id": "PMC11769955-SouthEthiopiaSeasonality2025",
+    "citation": "Spatiotemporal cluster detection of malaria in South Omo and Gamo-Gofa Rift Valley zones, Southern Ethiopia (Frontiers in Public Health, 2025, PMC11769955; PMC11088779).",
+    "topic": "Bimodal rainfall forcing and intrinsic human latent period",
+    "passage": "Across Gamo Zone and neighbouring South Omo Zone (administrative centre Jinka), malaria transmission is seasonal and bimodal, lagging two rainy seasons: the major post-rainy transmission peak runs from September to December and a secondary peak runs from April to June following the March to May belg rains. In humans infected with P. falciparum, the intrinsic hepatic latent period 1/sigma_H prior to blood-stage infectiousness averages 10 to 14 days (sigma_H approx 1/12 per day), distinct from the 10 to 12 day extrinsic sporogonic cycle inside the mosquito vector."
+  },
+  {
+    "doc_id": "WHO-AFRO-Cholera2024-ETH",
+    "citation": "World Health Organization Regional Office for Africa (2024). Multi-country cholera situation report and Monthly Regional Cholera Bulletin: Ethiopia summary.",
+    "topic": "Ethiopian cholera case fatality, shedding and water-borne persistence",
+    "passage": "In May 2024, Ethiopia reported 3,355 new cholera cases and 28 associated deaths (case fatality ratio 0.8%), within a multi-region outbreak requiring oral rehydration points, cholera treatment centres and reactive oral cholera vaccination (OCV). In mechanistic water-borne SIWR models following Codeco (2001, BMC Infectious Diseases 1:1), symptomatic infectious individuals recover or are isolated at rate gamma_C between 0.14 and 0.25 per day (infectious duration 4 to 7 days), free-living Vibrio cholerae decay in surface water at net rate delta_W between 0.20 and 0.50 per day (mean aquatic persistence 2 to 5 days) and half-saturation concentration kappa ranges from 10^5 to 10^6 cells per ml (rescaled to dimensionless reservoir units)."
+  },
+  {
+    "doc_id": "WorldBank-ETH-Demography2024",
+    "citation": "World Bank Open Data & UN World Population Prospects (2024). Ethiopia (ISO3: ETH) demographic indicators SP.POP.TOTL, SP.DYN.CBRT.IN and SP.DYN.CDRT.IN.",
+    "topic": "Ethiopian demographic birth and death rates with explicit annual vs daily units",
+    "passage": "For Ethiopia in 2024, total population is 132,055,818 with 76.38% residing in rural areas. The crude birth rate is 31.47 live births per 1,000 population per year (equivalent to 31.47 / (1000 * 365) = 8.62e-5 per person per day) and the crude death rate is 5.80 deaths per 1,000 population per year (equivalent to 1.59e-5 per person per day), with combined life expectancy at birth of 67.64 years. Mixing annual per-1,000 demographic tables directly into daily ODE equations without dividing by 365,000 inflates demographic turnover by five orders of magnitude."
+  }
+]

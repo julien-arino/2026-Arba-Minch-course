@@ -30,3 +30,23 @@ JuliaLocalPreferences.toml
 
 # Conda environment and metadata created in the project directory by the CondaPkg package
 .CondaPkg/
+
+# Local API keys, Python/R caches and LaTeX auxiliary files
+.env
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+*.aux
+*.bbl
+*-concordance.tex
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.thmcount
