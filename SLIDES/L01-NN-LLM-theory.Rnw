@@ -587,11 +587,11 @@ Why not approximate $\partial \L / \partial \theta_r$ by finite differences $(\L
 \vfill
 For $\bx = \ba^{(0)} \mapsto \bz^{(1)} \mapsto \ba^{(1)} \mapsto \cdots \mapsto \ba^{(L)} \mapsto \ell \in \IR$, define the \defword{adjoint sensitivity covectors} $\bm{\delta}^{(\ell)} = (\partial \ell / \partial \bz^{(\ell)})^T \in \IR^{p_\ell}$. Applying the multivariable chain rule from layer $L$ down to $1$ gives
 \begin{align*}
-\bm{\delta}^{(\ell-1)} &= \Big(\big(W^{(\ell)}\big)^T \bm{\delta}^{(\ell)}\Big) \odot \sigma'_{\ell-1}\big(\bz^{(\ell-1)}\big) \\
+\bm{\delta}^{(\ell-1)} &= \Big(\big(W^{(\ell)}\big)^T \bm{\delta}^{(\ell)}\Big) \circ \sigma'_{\ell-1}\big(\bz^{(\ell-1)}\big) \\
 \nabla_{W^{(\ell)}} \ell &= \bm{\delta}^{(\ell)} \big(\ba^{(\ell-1)}\big)^T \qquad
 \nabla_{\bb^{(\ell)}} \ell = \bm{\delta}^{(\ell)}
 \end{align*}
-where $\odot$ denotes the Hadamard (entrywise) product
+where $\circ$ denotes the Hadamard (entrywise) product
 \vfill
 Evaluating transposed Jacobians right-to-left (called \emph{backpropagation} in ML) yields \textbf{all $P$ partial derivatives in one forward and one backward pass}
 \end{frame}
