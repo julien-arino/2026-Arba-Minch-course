@@ -89,10 +89,10 @@ A reliable safeguard when translating an epidemic model is to compare two indepe
 \end{itemize}
 \end{frame}
 
-<<L04-ctmc-check,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<ctmc-check,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_ctmc_check(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L04-ctmc-check", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("ctmc-check", "pdf")}}
 
 
 \begin{frame}{The prevalence-versus-incidence calibration trap}
@@ -112,7 +112,7 @@ When the reporting interval $\Delta t = 7\text{ days}$ exceeds the mean infectio
 
 
 \begin{frame}{Synthetic-data parameter recovery audit}
-<<L04-recovery-table,echo=FALSE>>=
+<<recovery-table,echo=FALSE>>=
 rec_df <- readr::read_csv("../OUTPUT/L04-parameter-recovery-summary.csv", show_col_types = FALSE)
 @
 In \code{CODE/L04-incidence-fitting-audit.R}, we simulate Poisson weekly case counts from known ground truth ($\beta = 0.45\text{ day}^{-1}$, $\gamma = 0.25\text{ day}^{-1}$, $\R_0 = 1.80$) and test both objectives
@@ -124,7 +124,7 @@ In \code{CODE/L04-incidence-fitting-audit.R}, we simulate Poisson weekly case co
 \hline
 \textbf{Calibration procedure} & \textbf{$\hat{\beta}$ ($\text{day}^{-1}$)} & \textbf{$\hat{\gamma}$ ($\text{day}^{-1}$)} & \textbf{$1/\hat{\gamma}$ (days)} & \textbf{$\widehat{\R}_0$} \\
 \hline
-<<L04-recovery-rows,echo=FALSE,results='asis'>>=
+<<recovery-rows,echo=FALSE,results='asis'>>=
 esc_tex <- function(x) gsub("_", "\\\\_", as.character(x))
 for (i in seq_len(nrow(rec_df))) {
   r <- rec_df[i, ]
@@ -141,10 +141,10 @@ for (i in seq_len(nrow(rec_df))) {
 Look at row~2: matching $I(t_w)$ to weekly cases visually passes through the data points while estimating an infectious period nearly \boldimportant{twice as long as truth} and inflating $\widehat{\R}_0$
 \end{frame}
 
-<<L04-incidence-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<incidence-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_incidence_trap(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L04-incidence-trap", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("incidence-trap", "pdf")}}
 
 
 \begin{frame}[fragile]{Correct accumulator likelihood in R (\code{deSolve})}
@@ -216,7 +216,7 @@ With hidden width $m = 6$, $\btheta = (W_1, \bb_1, \bw_2, b_2)$ contains only \b
 
 
 \begin{frame}{Training and Year-3 forecast comparison on CPU}
-<<L04-ude-table,echo=FALSE>>=
+<<ude-table,echo=FALSE>>=
 ude_df <- readr::read_csv("../OUTPUT/L04-ude-metrics.csv", show_col_types = FALSE)
 @
 Models trained on Years~1--2 (Weeks $1$--$104$) of Gamo Zone bimodal weekly cases ($N = 192{,}043$) and evaluated out-of-sample on Year~3 (Weeks $105$--$156$)
@@ -228,7 +228,7 @@ Models trained on Years~1--2 (Weeks $1$--$104$) of Gamo Zone bimodal weekly case
 \hline
 \textbf{Model} & \textbf{Weights $P$} & \textbf{CPU (s)} & \textbf{Train RMSE} & \textbf{Year-3 RMSE} & \textbf{Conserves $N$?} \\
 \hline
-<<L04-ude-rows,echo=FALSE,results='asis'>>=
+<<ude-rows,echo=FALSE,results='asis'>>=
 for (i in seq_len(nrow(ude_df))) {
   r <- ude_df[i, ]
   cat(sprintf(
@@ -246,15 +246,15 @@ for (i in seq_len(nrow(ude_df))) {
 The $37$-parameter UDE achieves the lowest out-of-sample forecast error while recovering the unobserved bimodal transmission curve $\beta(t)$
 \end{frame}
 
-<<L04-ude-forecast,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<ude-forecast,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_ude_forecast(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L04-ude-forecast", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("ude-forecast", "pdf")}}
 
-<<L04-ude-beta,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<ude-beta,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_ude_beta(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L04-ude-beta", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("ude-beta", "pdf")}}
 
 
 \begin{frame}{Scope limits of calendar-periodic UDEs}
@@ -323,7 +323,7 @@ LLM-generated spatial scripts routinely set $m_{pp} = -\sum_{q\neq p} m_{pq}$ (z
 
 
 \begin{frame}{Global next-generation threshold and highland spillover}
-<<L04-metapop-table,echo=FALSE>>=
+<<metapop-table,echo=FALSE>>=
 meta_df <- readr::read_csv("../OUTPUT/L04-rift-valley-summary.csv", show_col_types = FALSE)
 r0_glob <- meta_df$global_R0[1]
 @
@@ -337,7 +337,7 @@ Seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in 
 \hline
 \textbf{Corridor city} & \textbf{Elev.\ (m)} & \textbf{Population} & \textbf{Local $\R_{0,p}$} & \textbf{Peak day} & \textbf{Peak $I_p$} \\
 \hline
-<<L04-metapop-rows,echo=FALSE,results='asis'>>=
+<<metapop-rows,echo=FALSE,results='asis'>>=
 for (i in seq_len(nrow(meta_df))) {
   r <- meta_df[i, ]
   cat(sprintf(
@@ -354,10 +354,10 @@ for (i in seq_len(nrow(meta_df))) {
 Even though Wolaita Sodo ($\R_{0,3}=0.89$) and Addis Ababa ($\R_{0,1}=0.44$) cannot sustain endemic transmission alone, road mobility imports substantial delayed spillover cases
 \end{frame}
 
-<<L04-metapop,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<metapop,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_metapop(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L04-metapop", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("metapop", "pdf")}}
 
 
 %%%%%%%%%%%%%%%%%%%

@@ -71,10 +71,10 @@ Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-ma
 \end{itemize}
 \end{frame}
 
-<<L03-who-malaria,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<who-malaria,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L03_who_malaria(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L03-who-malaria", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("who-malaria", "pdf")}}
 
 
 \begin{frame}{Local anchor: malaria across Arba Minch Town's six kebeles}
@@ -87,10 +87,10 @@ Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investiga
 \end{itemize}
 \end{frame}
 
-<<L03-kebele-burden,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<kebele-burden,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L03_kebele_burden(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L03-kebele-burden", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("kebele-burden", "pdf")}}
 
 
 \begin{frame}{Three case studies in Lecture 3}
@@ -160,7 +160,7 @@ In words, the local LLM handles linguistic variability, while exact integer arit
 
 
 \begin{frame}{Audited extraction output across 2023-W01 to 2023-W08}
-<<L03-bulletin-table,echo=FALSE>>=
+<<bulletin-table,echo=FALSE>>=
 bul_df <- readr::read_csv("../OUTPUT/L03-extracted-bulletins.csv", show_col_types = FALSE)
 @
 Results from \code{OUTPUT/L03-extracted-bulletins.csv} (parsed locally by \code{llama3.2:3b})
@@ -171,7 +171,7 @@ Results from \code{OUTPUT/L03-extracted-bulletins.csv} (parsed locally by \code{
 \hline
 \textbf{Week} & \textbf{End date} & \textbf{Tested} & \textbf{Conf.} & \textbf{\emph{P.~f.}} & \textbf{\emph{P.~v.}} & \textbf{Cumul.} & \textbf{Deterministic audit} \\
 \hline
-<<L03-bulletin-rows,echo=FALSE,results='asis'>>=
+<<bulletin-rows,echo=FALSE,results='asis'>>=
 for (i in seq_len(nrow(bul_df))) {
   r <- bul_df[i, ]
   status_txt <- if (isTRUE(r$audit_passed)) "OK" else "\\boldimportant{FLAGGED}"
@@ -189,10 +189,10 @@ for (i in seq_len(nrow(bul_df))) {
 The unverified Week~6 telephone tally ($249 + 113 = 362 \neq 352$, $C_6 = 4{,}579 \neq 4{,}589$) produces an exact $(-10, +10)$ first-difference signature across Weeks~6 and~7 when Week~7 reconciles the written register
 \end{frame}
 
-<<L03-bulletin-audit,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<bulletin-audit,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L03_bulletin_audit(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L03-bulletin-audit", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("bulletin-audit", "pdf")}}
 
 
 \begin{frame}{Surveillance scope and data limitations}
@@ -240,7 +240,7 @@ Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent
 
 
 \begin{frame}{Grounded parameter table from local Ethiopian corpus}
-<<L03-rag-param-table,echo=FALSE>>=
+<<rag-param-table,echo=FALSE>>=
 param_df <- readr::read_csv("../OUTPUT/L03-grounded-parameter-table.csv", show_col_types = FALSE)
 @
 Results written to \code{OUTPUT/L03-grounded-parameter-table.csv}
@@ -252,7 +252,7 @@ Results written to \code{OUTPUT/L03-grounded-parameter-table.csv}
 \hline
 \textbf{Symbol} & \textbf{Reported} & \textbf{Reported units} & \textbf{Daily ODE} & \textbf{$\langle\bhat{u},\bhat{q}\rangle$} & \textbf{Source ID} \\
 \hline
-<<L03-rag-param-rows,echo=FALSE,results='asis'>>=
+<<rag-param-rows,echo=FALSE,results='asis'>>=
 esc_tex <- function(x) gsub("_", "\\\\_", as.character(x))
 for (i in seq_len(nrow(param_df))) {
   r <- param_df[i, ]
@@ -283,10 +283,10 @@ b_{\text{day}} = \frac{31.47}{1{,}000 \times 365}\text{ day}^{-1} \approx 8.62 \
 LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting the $1/365\text{ year/day}$ factor, multiplying host population growth by $365\times$ and distorting endemic equilibria
 \end{frame}
 
-<<L03-unit-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<unit-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L03_unit_trap(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L03-unit-trap", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("unit-trap", "pdf")}}
 
 
 %%%%%%%%%%%%%%%%%%%
@@ -410,10 +410,10 @@ Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\
 \end{itemize}
 \end{frame}
 
-<<L03-cholera-contours,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<cholera-contours,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L03_cholera_contours(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L03-cholera-contours", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("cholera-contours", "pdf")}}
 
 
 \begin{frame}[fragile]{Symbolic verification in 14 lines of \code{SymPy}}

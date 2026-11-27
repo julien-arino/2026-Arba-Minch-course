@@ -98,9 +98,9 @@ if (!exists("lecture_number")) {
 }
 
 if (grepl("^[a-zA-Z]", lecture_number)) {
-  prefix <- sprintf("FIGS/%s-", lecture_number)
+  prefix <- sprintf("../FIGS/%s-", lecture_number)
 } else {
-  prefix <- sprintf("FIGS/L%s-", lecture_number)
+  prefix <- sprintf("../FIGS/L%s-", lecture_number)
 }
 
 opts_chunk$set(
@@ -351,8 +351,8 @@ generate_sssection_bgs <- function() {
   # Add a buffer just in case LaTeX expands things more times than expected
   n_bgs <- n_bgs + 2
 
-  if (!dir.exists("FIGS")) {
-    dir.create("FIGS")
+  if (!dir.exists("../FIGS")) {
+    dir.create("../FIGS", recursive = TRUE)
   }
 
   # To prevent latexmk infinite loops, only generate if the file was modified
@@ -360,7 +360,7 @@ generate_sssection_bgs <- function() {
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_", mtime)
 
-  seed_file <- "FIGS/.last_bg_seed"
+  seed_file <- "../FIGS/.last_bg_seed"
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) {
@@ -376,7 +376,7 @@ generate_sssection_bgs <- function() {
 
   # Generate exactly n_bgs images
   for (i in 1:n_bgs) {
-    draw_random_style(sprintf("FIGS/random_bg_%d.pdf", i))
+    draw_random_style(sprintf("../FIGS/random_bg_%d.pdf", i))
   }
 }
 
@@ -399,19 +399,19 @@ generate_title_bg <- function() {
 
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_title_", mtime)
-  seed_file <- "FIGS/.last_title_bg_seed"
+  seed_file <- "../FIGS/.last_title_bg_seed"
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) return(invisible(NULL))
   }
   writeLines(seed_string, seed_file)
 
-  if (!dir.exists("FIGS")) {
-    dir.create("FIGS")
+  if (!dir.exists("../FIGS")) {
+    dir.create("../FIGS", recursive = TRUE)
   }
   set.seed(mtime + 1)
 
-  draw_random_style("FIGS/random_title_bg.pdf")
+  draw_random_style("../FIGS/random_title_bg.pdf")
 }
 
 generate_outline_bg <- function() {
@@ -426,19 +426,19 @@ generate_outline_bg <- function() {
 
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_outline_", mtime)
-  seed_file <- "FIGS/.last_outline_bg_seed"
+  seed_file <- "../FIGS/.last_outline_bg_seed"
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) return(invisible(NULL))
   }
   writeLines(seed_string, seed_file)
 
-  if (!dir.exists("FIGS")) {
-    dir.create("FIGS")
+  if (!dir.exists("../FIGS")) {
+    dir.create("../FIGS", recursive = TRUE)
   }
   set.seed(mtime + 2)
 
-  draw_random_style("FIGS/random_outline_bg.pdf")
+  draw_random_style("../FIGS/random_outline_bg.pdf")
 }
 
 generate_title_bg()

@@ -4,6 +4,7 @@
 ## Render the lecture slides (L01 to L04)
 ##
 
+set -e
 shopt -s nullglob
 
 # Clean up generated lecture tex, pdf and knitted slide figures to start fresh
@@ -16,11 +17,11 @@ do
   rm -f "$f"
 done
 rm -f all-slides.pdf
-for f in FIGS/L??-*.pdf
+for f in ../FIGS/L??-*-[0-9].pdf
 do
   rm -f "$f"
 done
-for f in FIGS/L??-*.png
+for f in ../FIGS/L??-*-[0-9].png
 do
   rm -f "$f"
 done

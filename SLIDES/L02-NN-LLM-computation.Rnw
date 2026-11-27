@@ -172,10 +172,10 @@ Trained self-attention and MLP matrices are empirically heavy-tailed: a handful 
 \end{itemize}
 \end{frame}
 
-<<L02-quantisation-error,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<quantisation-error,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L02_quantisation_error(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L02-quantisation-error", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("quantisation-error", "pdf")}}
 
 
 \begin{frame}{Growing prefix buffers during autoregressive evaluation}
@@ -209,10 +209,10 @@ On an $8\text{ GB}$ student laptop ($M_{\text{OS}} \approx 2.2\text{ GB}$)
 \end{itemize}
 \end{frame}
 
-<<L02-memory-budget,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<memory-budget,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L02_memory_budget(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L02-memory-budget", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("memory-budget", "pdf")}}
 
 
 \begin{frame}{Why CPU memory bandwidth governs generation speed}
@@ -290,10 +290,10 @@ In machine-learning parlance, this factored update is called \emph{LoRA} (low-ra
 \end{itemize}
 \end{frame}
 
-<<L02-low-rank,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<low-rank,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L02_low_rank(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L02-low-rank", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("low-rank", "pdf")}}
 
 
 \begin{frame}{Do mathematical modellers need parameter fine-tuning?}
@@ -393,7 +393,7 @@ On an $8\text{ GB}$ CPU laptop, pairing \code{nomic-embed-text} ($274\text{ MB}$
 
 
 \begin{frame}{Empirical CPU benchmark on a 2-core, 7.8 GB RAM machine}
-<<L02-bench-table,echo=FALSE>>=
+<<bench-table,echo=FALSE>>=
 bench_df <- readr::read_csv("../OUTPUT/L02-cpu-benchmarks.csv", show_col_types = FALSE)
 @
 To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} measures real \code{Ollama} execution on a modest $2$-core, $7.8\text{ GB}$ RAM Linux VM with no GPU
@@ -405,7 +405,7 @@ To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} mea
 \hline
 \textbf{Local model} & \textbf{Disk (MB)} & \textbf{Prefill (tok/s)} & \textbf{Decode (tok/s)} & \textbf{JSON exact?} & \textbf{R \code{deSolve} valid?} \\
 \hline
-<<L02-bench-rows,echo=FALSE,results='asis'>>=
+<<bench-rows,echo=FALSE,results='asis'>>=
 for (i in seq_len(nrow(bench_df))) {
   r <- bench_df[i, ]
   cat(sprintf(
@@ -423,10 +423,10 @@ for (i in seq_len(nrow(bench_df))) {
 Notice how sequential decode speed scales inversely with \code{GGUF} weight size $M_{\text{weights}}$, matching our RAM-bandwidth bound $v_{\max} \approx B_{\text{RAM}} / M_{\text{weights}}$
 \end{frame}
 
-<<L02-cpu-throughput,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<cpu-throughput,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L02_cpu_throughput(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L02-cpu-throughput", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("cpu-throughput", "pdf")}}
 
 
 %%%%%%%%%%%%%%%%%%%
@@ -622,10 +622,10 @@ and evaluating $U \bhat{q}$ in \code{NumPy}, R or Julia takes \boldimportant{und
 Plain flat arrays on disk (\code{.npy}, \code{.rds} or CSV) are transparent, portable and trivial to inspect
 \end{frame}
 
-<<L02-rag-heatmap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+<<rag-heatmap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L02_rag_heatmap(use_title = TRUE))
 @
-\maxFrameImage{\Sexpr{knitr::fig_chunk("L02-rag-heatmap", "pdf")}}
+\maxFrameImage{\Sexpr{knitr::fig_chunk("rag-heatmap", "pdf")}}
 
 
 \begin{frame}{Delegating deterministic evaluation (``tool calling'')}
