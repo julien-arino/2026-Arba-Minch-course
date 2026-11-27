@@ -45,10 +45,63 @@ cat(input_setup)
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Hardware arithmetic on a modest laptop}
+\SSsection{Running models on a laptop -- Memory and precision}
+
+\begin{frame}{Why headlines talk about giant data centres and expensive GPUs}
+News stories associate modern AI with warehouse-scale server farms drawing megawatts of electricity, making it sound unusable at a university without supercomputers
+\vfill
+That headline cost conflates two completely different computational phases
+\begin{itemize}
+\item \boldimportant{Building a model from scratch} (\emph{pre-training}): adjusting billions of unknown entries in $\btheta \in \IR^P$ across trillions of words over weeks on thousands of graphics cards
+\vfill
+\item \boldimportant{Using an already-trained model} (\emph{forward evaluation}): multiplying fixed matrices by your input vectors
+\end{itemize}
+\vfill
+You do not need a factory to ride a bicycle: once another lab has paid to compute $\btheta$, evaluating $f_{\btheta}$ is ordinary numerical linear algebra
+\end{frame}
+
+
+\begin{frame}{Closed web services versus downloadable open-weight models}
+How do those trained parameter matrices reach a researcher or student? Today there are two distinct routes
+\vfill
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Closed commercial services}
+\begin{itemize}
+\item Examples: ChatGPT, Claude, Gemini web portals
+\item Matrices $\btheta$ stay locked on company servers
+\item Requires live internet on every prompt, user accounts and often a foreign-currency subscription card
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Open-weight models}
+\begin{itemize}
+\item Examples: \code{Qwen}, \code{Llama}, \code{Phi}, \code{Gemma}, \code{Mistral}
+\item Labs publish the trained parameter arrays openly under permissive licences
+\item Copy one file onto a laptop or USB drive and run offline indefinitely at zero cost
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Why compress 32-bit numbers down to 4 bits?}
+In scientific computing (\code{deSolve} in R or \code{DifferentialEquations.jl} in Julia), we store real numbers in $32$-bit or $64$-bit floating point so tiny local truncation errors do not accumulate across $10{,}000$ time steps
+\vfill
+Frozen neural network weights behave very differently
+\begin{itemize}
+\item Each weight $w_{ij}$ is already a noisy statistical estimate fitted to messy text corpora
+\item Forward evaluation has fixed, shallow composition depth ($L \approx 28$ layers, not $10{,}000$ time steps) with row normalisations at every block
+\end{itemize}
+\vfill
+Rounding weights onto a coarse $4$-bit grid ($16$ levels per small block) barely perturbs next-symbol probabilities while shrinking memory $4\times$ to $8\times$
+\end{frame}
+
 
 \begin{frame}{From mathematical maps to physical memory}
-In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parameterised by $\btheta \in \IR^P$
+In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parametrised by $\btheta \in \IR^P$
 \vfill
 To run that map on a 2 to 3 year old laptop (4 to 8 CPU cores, $8\text{ GB}$ of system RAM and no discrete GPU), two physical quantities govern everything
 \begin{enumerate}
@@ -182,12 +235,34 @@ v_{\max} \approx \frac{B_{\text{RAM}}}{M_{\text{weights}}} \approx \frac{25\text
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Low-rank matrix perturbations}
+\SSsection{Adapting a trained model -- What fine-tuning means}
+
+\begin{frame}{Why would anyone modify a model that is already trained?}
+Open-weight models are trained on general web pages, books and code, so modellers naturally ask: \emph{``Should I retrain this model on my own epidemiological papers or clinic records?''}
+\vfill
+In machine-learning parlance, continuing gradient optimisation of a pre-trained model on a smaller domain dataset is called \defword{fine-tuning}
+\begin{itemize}
+\item Typical goals: enforcing a specialised notation or normalising local clinical abbreviations and under-represented scripts
+\item The obstacle: updating all $3 \times 10^9$ entries of $\btheta$ directly requires data-centre memory ($\ge 48\text{ GB}$ RAM) and risks overwriting general language fluency
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{The linear-algebraic idea: freeze the big matrix, learn a thin correction}
+Suppose a layer inside the pre-trained model multiplies by a frozen matrix $W_0 \in \M_{4096, 4096}(\IR)$ ($1.67 \times 10^7$ entries)
+\vfill
+\begin{itemize}
+\item Empirically, when a general model is adapted to a narrow task, the update matrix $\Delta W = W_{\text{adapted}} - W_0$ has \boldimportant{very low numerical rank}: almost all task-specific change lies in a tiny $r$-dimensional subspace ($r = 4$ to $16$)
+\vfill
+\item Rather than modifying $W_0$, we keep $W_0$ untouched in compressed $4$-bit laptop format and add a product of two tall-skinny matrices $B A^T$ of inner width $r \ll 4096$
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{Adapting a frozen matrix without full retraining}
 Suppose we hold a pre-trained matrix $W_0 \in \M_{m,n}(\IR)$ frozen in compressed form, and wish to adapt the linear map to a specialised domain task without optimising all $mn$ entries
 \vfill
-Recall the classical spectral characterization of best low-rank approximation
+Recall the classical spectral characterisation of best low-rank approximation
 \begin{theorem}[Eckart--Young--Mirsky]
 Let $\Delta W = U \Sigma V^T \in \M_{m,n}(\IR)$ have singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_p \ge 0$ with $p = \min(m,n)$. For any target rank $r < p$, the truncated sum $\Delta W_r = \sum_{k=1}^r \sigma_k \bu_k \bv_k^T$ minimises $\|\Delta W - M\|_F$ over all $M \in \M_{m,n}(\IR)$ with $\rank(M) \le r$, achieving
 \[
@@ -197,9 +272,9 @@ Let $\Delta W = U \Sigma V^T \in \M_{m,n}(\IR)$ have singular values $\sigma_1 \
 \end{frame}
 
 
-\begin{frame}{Parameterising updates in factored rank-$r$ form}
+\begin{frame}{Parametrising updates in factored rank-$r$ form}
 \begin{importantdefinition}[Low-rank matrix perturbation]
-Given a frozen weight matrix $W_0 \in \M_{m,n}(\IR)$ and integer rank $r \ll \min(m,n)$, parameterise the adapted operator as
+Given a frozen weight matrix $W_0 \in \M_{m,n}(\IR)$ and integer rank $r \ll \min(m,n)$, parametrise the adapted operator as
 \[
 W(B, A) = W_0 + B A^T
 \qquad
@@ -237,6 +312,28 @@ A candid practical rule saves weeks of wasted compute
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsection{Running local models offline in Arba Minch}
+
+\begin{frame}{What does ``running a model locally'' mean in practice?}
+Until 2023, running a language model on your own computer meant installing gigabytes of fragile deep-learning libraries (\code{PyTorch}, NVIDIA \code{CUDA} drivers and conflicting Python environments) that failed on ordinary CPU laptops
+\vfill
+Observe why none of that training machinery is needed once $\btheta$ is frozen
+\begin{itemize}
+\item Forward evaluation only reads compressed weight blocks from disk and multiplies matrices by vectors
+\item Lightweight standalone C/C++ programs now bundle the entire numerical engine into a few megabytes, running offline like any standard desktop utility
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{How big is ``3B'' and what can a laptop model realistically do?}
+Open-weight model names carry suffixes such as \code{0.5b}, \code{1.5b}, \code{3b}, \code{8b} or \code{70b}, denoting \boldimportant{billions of scalar parameters} ($P \approx 3 \times 10^9$ for a \code{3b} model)
+\vfill
+\begin{itemize}
+\item \boldimportant{Small laptop models ($0.5\text{B}$ to $4\text{B}$)}: occupy $0.4$--$2.5\text{ GB}$ on disk in $4$-bit format, run offline at reading speed ($8$--$25$ subwords/s on CPU) and handle table extraction, short scripts and questions over pasted paragraphs
+\vfill
+\item \boldimportant{Large server models ($70\text{B}+$)}: require $>40\text{ GB}$ of high-bandwidth memory; noticeably stronger at multi-page algebra or large code refactors, yet impossible to host in $8\text{ GB}$ of laptop RAM
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{Anatomy of an offline local inference stack}
 Running a compressed language model locally requires no Python deep-learning framework (\code{PyTorch} or \code{CUDA})
@@ -336,7 +433,19 @@ print(build_plot_L02_cpu_throughput(use_title = TRUE))
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Zero-cost cloud APIs and intermittent connectivity}
+\SSsection{Using larger models for free over weak internet}
+
+\begin{frame}{Typing in a web browser versus calling an API from code}
+Most users meet cloud AI through a browser chat page (\code{chatgpt.com}, \code{claude.ai}), copying text back and forth by hand
+\vfill
+An \defword{application programming interface} (API) bypasses the browser completely: your R, Python or Julia script sends a small text request over HTTPS to a remote server and receives the reply directly into a program variable
+\vfill
+\begin{itemize}
+\item \boldimportant{Scientific reproducibility}: exact model version, temperature $\tau$ and prompt stay recorded in your script rather than vanishing in browser history
+\item \boldimportant{Zero-cost tiers}: several cloud hosts provide free developer API keys without a credit card
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{When a 3B local model is not enough}
 Small $1.5\text{B}$--$3\text{B}$ models handle structured surveillance extraction, passage lookup and short R/Python functions well, yet they break down on
@@ -409,7 +518,33 @@ Two non-negotiable operational habits apply whenever combining public-health dat
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Grammar-constrained decoding, unit-sphere retrieval and tools}
+\SSsection{Making small models reliable -- Structure and tools}
+
+\begin{frame}{Three everyday frustrations when using a raw chatbot for research}
+Ask an unconstrained $1.5\text{B}$ or $3\text{B}$ model an open-ended epidemiology question and three predictable failures appear right away
+\vfill
+\begin{enumerate}
+\item \boldimportant{Unpredictable text formatting}: you ask for district case counts to load into R, and the reply wraps them in polite prose or shifting column labels that break \code{read.csv()}
+\vfill
+\item \boldimportant{Confident guessing from memory}: asked for the extrinsic incubation period of \emph{Plasmodium vivax} in Ethiopia, the model invents a plausible number and a fake journal reference
+\vfill
+\item \boldimportant{Broken arithmetic and algebra}: asked to add weekly totals or invert a $4 \times 4$ matrix in text, next-piece prediction drops signs or miscalculates sums
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Fixing the workflow around the model without retraining it}
+Instead of hoping a larger neural network will stop guessing, we wrap three deterministic software guardrails around the frozen model
+\vfill
+\begin{itemize}
+\item \boldimportant{Force a strict template} (\emph{structured output}): forbid any vocabulary symbol that violates your required JSON column names and data types during sampling
+\vfill
+\item \boldimportant{Turn closed-book guessing into an open-book exam} (\emph{retrieval}): search your own folder of verified PDFs by vector similarity and paste the exact paragraphs into the prompt
+\vfill
+\item \boldimportant{Hand calculations to scientific software} (\emph{tool use}): let the language model format function arguments while R, Python or Julia executes all algebra and ODE integration
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{Three mathematical scaffolding techniques for small models}
 A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose will frequently misformat tables, invent citations or botch arithmetic
@@ -509,7 +644,25 @@ Instead, use \defword{delegated deterministic evaluation} (called \emph{tool cal
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Identical local HTTP clients in Python, R and Julia}
+\SSsection{Calling a local model from Python, R and Julia}
+
+\begin{frame}{How R, Python or Julia talks to a local model without internet}
+In the next three slides, each script sends an HTTP \code{POST} request to \code{http://127.0.0.1:11434/api/chat}. Does \code{http://} mean Wi-Fi is required?
+\vfill
+\boldimportant{No}: \code{127.0.0.1} (also written \code{localhost}) is the operating system's \defword{internal loopback address}, a memory pipe strictly inside your own laptop that works in aeroplane mode
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex]
+  \node[draw, rounded corners, thick, fill=othercolour!12, minimum width=3.9cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (sci) at (0, 0) {Scientific script\\(R, Python or Julia)};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=4.2cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (oll) at (8.8, 0) {Local \code{Ollama} server\\(\code{llama.cpp} + \code{GGUF} in RAM)};
+  \draw[->, very thick, UMbrown] ([yshift=0.22cm]sci.east) -- node[above, font=\scriptsize] {JSON prompt (\code{127.0.0.1:11434})} ([yshift=0.22cm]oll.west);
+  \draw[->, very thick, importantcolour] ([yshift=-0.22cm]oll.west) -- node[below, font=\scriptsize] {Schema-checked JSON reply} ([yshift=-0.22cm]sci.east);
+\end{tikzpicture}
+\end{center}
+\vfill
+Because all three languages speak JSON over loopback, you keep your existing R or Julia modelling pipeline unchanged
+\end{frame}
+
 
 \begin{frame}[fragile]{Calling local \code{Ollama} from Python with schema masking}
 Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-local-model-benchmark.py}

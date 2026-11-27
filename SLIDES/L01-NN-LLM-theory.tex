@@ -142,6 +142,39 @@ Much of that friction is linguistic and structural rather than mathematical, whi
 \end{frame}
 
 
+\begin{frame}{Sorting out the everyday vocabulary}
+Headlines mix four nested terms as if they were synonyms. Let us place them in order from broadest to most specific
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.84, every node/.style={transform shape}]
+  \draw[thick, rounded corners, fill=othercolour!10] (-7.1, -2.65) rectangle (7.1, 2.35);
+  \node[anchor=north west, font=\footnotesize\bfseries, text width=13.7cm] at (-6.85, 2.2) {Artificial intelligence (1956--): any program automating cognitive tasks, including hand-coded chess rules with zero data};
+
+  \draw[thick, rounded corners, fill=HighlightGold!22] (-6.5, -2.42) rectangle (6.8, 1.12);
+  \node[anchor=north west, font=\footnotesize\bfseries, text width=12.8cm] at (-6.25, 0.97) {Machine learning: fitting parametrised functions $f_\theta$ to data instead of hand-coding rules};
+
+  \draw[thick, rounded corners, fill=LightGreen!30] (-5.9, -2.19) rectangle (6.5, -0.05);
+  \node[anchor=north west, font=\footnotesize\bfseries, text width=11.9cm] at (-5.65, -0.20) {Neural networks (``deep learning''): functions built by composing many matrix-plus-curve layers};
+
+  \draw[thick, rounded corners, fill=importantcolour!22] (-5.3, -1.96) rectangle (6.2, -1.12);
+  \node[anchor=west, font=\scriptsize\bfseries, text width=11.0cm] at (-5.05, -1.54) {LLMs and generative AI: large neural networks sampling text, code, images or molecules};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{How a mathematician meets these tools in practice}
+Even if you have never written a neural network, you have likely seen the outputs
+\begin{itemize}
+\item Typing a question into a web chat box and receiving a plausible paragraph or R script within seconds
+\item Translating text between languages or extracting tables from scanned reports
+\item Hearing claims that AI can ``derive models'', ``forecast epidemics'' or replace coding
+\end{itemize}
+\vfill
+To judge where these tools genuinely help and where they quietly fail, we have to open the black box and write down \textbf{what mathematical object is actually being evaluated}
+\end{frame}
+
+
 \begin{frame}{Two distinct mathematical enterprises}
 Before writing a single equation for neural networks, let me separate two enterprises that are too often conflated
 \vfill
@@ -178,10 +211,10 @@ All material in the course repository (\code{2026-Arba-Minch-course}) is built a
 \vfill
 \textbf{Plan across the four lectures}
 \begin{enumerate}
-\item \textbf{Lecture 01}: Mathematical structure of neural networks, Transformers and LLMs
-\item \textbf{Lecture 02}: Computational arithmetic, quantisation, local LLMs and RAG
-\item \textbf{Lecture 03}: Case studies (part 1): surveillance extraction, RAG parametrisation and symbolic $\R_0$
-\item \textbf{Lecture 04}: Case studies (part 2): multi-language calibration audits and hybrid neural ODEs
+\item \textbf{Lecture 01}: What neural networks, LLMs and generative AI are and the mathematics inside them
+\item \textbf{Lecture 02}: How to run these models on a modest laptop, search local papers and enforce reliable outputs
+\item \textbf{Lecture 03}: Case studies (part 1): surveillance bulletins, literature parametrisation and symbolic $\R_0$
+\item \textbf{Lecture 04}: Case studies (part 2): simulation cross-checks, calibration traps and hybrid neural ODEs
 \end{enumerate}
 \end{frame}
 
@@ -236,11 +269,90 @@ Stripping away the jargon reveals compositions of familiar linear algebra, multi
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Feedforward neural networks as composed affine maps}
+\SSsection{Neural networks -- What they are and how they work}
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Affine functionals and coordinate-wise non-linearities}
+\SSsubsection{Motivation -- Learning unknown functions from examples}
+
+\begin{frame}{When we cannot write the governing equation by hand}
+Compare two quantitative problems we might face in Arba Minch
+\vfill
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+\textbf{Known biological mechanism}
+\begin{itemize}
+\item How does human-mosquito contact drive malaria prevalence over time?
+\item We know the causal structure (biting, latency, recovery) and write a $4$-equation ODE with a handful of rates
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{No explicit formula exists}
+\begin{itemize}
+\item Given a $500 \times 500$ microscope photo of a Giemsa-stained blood smear ($\bx \in [0, 1]^{250\,000}$), is \emph{Plasmodium} present ($y \in \{0, 1\}$)?
+\item No human can write an algebraic formula in $250{,}000$ pixel intensities from first principles
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+Yet a hospital laboratory may hold $n = 20{,}000$ blood-smear photographs already labelled by expert microscopists
+\end{frame}
+
+
+\begin{frame}{Supervised learning as high-dimensional curve fitting}
+Many practical tasks share this exact mathematical setup: we have observed input-output pairs $\{(\bx_i, \by_i)\}_{i=1}^n \subset \IR^p \times \IR^q$ generated by an unknown relationship, and we want a function $f_\theta : \IR^p \to \IR^q$ that predicts $\by$ on \textbf{new} inputs $\bx$
+\vfill
+Why do classical approximation families struggle when dimension $p$ is large?
+\begin{itemize}
+\item \textbf{Linear least squares} $f_\theta(\bx) = W\bx + \bb$ is fast and transparent, yet far too rigid when class boundaries or responses are strongly curved
+\vfill
+\item \textbf{Multivariate polynomials or fixed grids} suffer from the curse of dimensionality: in dimension $p = 1{,}000$, even a cubic polynomial already requires $\binom{1003}{3} \approx 1.7 \times 10^8$ coefficients
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{What is a neural network? Composition instead of addition}
+\begin{itemize}
+\item Classical series expansions add many complicated basis functions in parallel
+\[
+f(\bx) = \sum_{k=1}^M c_k \phi_k(\bx)
+\]
+\item An \defword{artificial neural network} instead takes one elementary operation (an affine map $W\bx + \bb$ followed by a simple 1D non-linear curve on each coordinate) and \textbf{composes it repeatedly}
+\[
+f_\theta(\bx) = \big(f_L \circ f_{L-1} \circ \cdots \circ f_1\big)(\bx)
+\]
+\end{itemize}
+\vfill
+\textbf{Why the word ``neural''?} In the 1940s and 1950s, early researchers drew loose inspiration from biological nerve cells summing signals across synapses. Just as aeroplanes fly with fixed wings rather than flapping feathers, modern neural networks are pure numerical linear algebra, not brain simulations
+\end{frame}
+
+
+\begin{frame}{A brief history: why a 1950s idea took off after 2012}
+\begin{itemize}
+\item \textbf{1943--1969 (threshold units and perceptrons)}: McCulloch--Pitts (1943) and Rosenblatt (1957) built single-layer pattern classifiers; enthusiasm stalled when Minsky and Papert (1969) showed a single layer cannot even compute exclusive OR
+\vfill
+\item \textbf{1986--2010 (multi-layer networks on small machines)}: multi-layer compositions trained by reverse-mode differentiation worked on postal digits (Rumelhart et al., 1986; LeCun et al., 1989), yet CPUs were too slow and datasets too small for large problems
+\vfill
+\item \textbf{2012--present (``deep learning'' at scale)}: the underlying multivariable calculus did not change. What changed was internet-scale data, $L = 10$ to $100+$ composed layers (hence ``deep'') and video-game graphics cards (\textbf{GPUs}) built to multiply large matrices in parallel
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{What are neural networks used for today?}
+Across science, medicine and everyday software, different input structures use tailored versions of the same composed-matrix recipe
+\vfill
+\begin{itemize}
+\item \textbf{Images and medical diagnostics}: detecting malaria parasites on blood smears, screening chest X-rays for tuberculosis and mapping crop or flood extent from satellite imagery
+\item \textbf{Speech and handwritten documents}: transcribing spoken audio and optical character recognition on scanned clinic registers
+\item \textbf{Scientific surrogates and structural biology}: predicting 3D protein folding from amino-acid sequences (AlphaFold) and learning unknown seasonal forcing inside differential equations (Lecture~04)
+\item \textbf{Text and computer code}: large language models (Sections~3--5 of this lecture)
+\end{itemize}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Building blocks -- Single units and non-linearities}
 
 \begin{frame}{Affine hyperplanes and threshold units}
 McCulloch and Pitts (1943) and Rosenblatt (1957) motivated early neural models via stylised threshold units
@@ -346,7 +458,7 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Composed affine layers and universal approximation}
+\SSsubsection{Stacking layers and approximating functions}
 
 \begin{frame}{Composing affine maps with coordinate-wise non-linearities}
 \begin{center}
@@ -478,7 +590,19 @@ Read the hypotheses with a mathematician's eye
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Empirical risk and reverse-mode differentiation}
+\SSsubsection{Fitting parameters to data}
+
+\begin{frame}{What ``training a neural network'' actually means}
+Popular articles speak of a neural network ``learning'' as if software gradually acquired human insight
+\vfill
+Mathematically, nothing mysterious happens once the layer widths $p_0, \ldots, p_L$ and scalar non-linearity $\sigma$ are chosen
+\begin{enumerate}
+\item Every entry of every matrix $W^{(\ell)}$ and shift vector $\bb^{(\ell)}$ is just an unknown real number collected into one long vector $\theta \in \IR^P$
+\item We measure how badly $f_\theta(\bx_i)$ misses the known target $\by_i$ across the training dataset
+\item ``Training'' is simply numerical optimisation: nudging $\theta$ downhill along the negative gradient of that average error
+\end{enumerate}
+\end{frame}
+
 
 \begin{frame}{Parameter estimation as empirical risk minimisation}
 Collect all matrices $W^{(\ell)}$ and shift vectors $\bb^{(\ell)}$ into a parameter vector $\theta \in \IR^P$. Given observations $\{(\bx_i, \by_i)\}_{i=1}^n$, we seek $\theta$ minimising an \defword{empirical risk functional}
@@ -533,7 +657,69 @@ Note that $\theta \mapsto \L(\theta)$ is highly \textbf{non-convex} (permuting h
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Finite-alphabet sequences -- Subwords, representations and chain rule}
+\SSsection{Large language models -- Turning text into mathematics}
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Motivation -- What a language model is and does}
+
+\begin{frame}{From numbers to words: what is a language model?}
+Everything in Section~2 mapped a numeric vector $\bx \in \IR^p$ to a numeric vector $\hat{\by} \in \IR^q$. How does a neural network appear to read questions and write prose or R code?
+\vfill
+Strip away the mystique: a \defword{language model} is a probability model over text built around one elementary task, \textbf{predicting the next piece of text given everything written so far}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex]
+  \node[draw, rounded corners, thick, fill=othercolour!12, minimum width=6.6cm, minimum height=1.1cm, align=left, font=\footnotesize] (pre) at (0, 0) {\code{"In Arba Minch, the main malaria}\\\code{ vector is Anopheles"}};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.2cm, minimum height=1.1cm, align=center, font=\footnotesize\bfseries] (net) at (5.2, 0) {Neural\\network $f_\theta$};
+  \node[draw, rounded corners, thick, fill=importantcolour!15, minimum width=4.0cm, minimum height=1.4cm, align=left, font=\scriptsize] (dist) at (9.3, 0) {\code{" arabiensis"}: $0.82$\\\code{" gambiae"}: $0.11$\\\code{" stephensi"}: $0.04$\\\code{" banana"}: $10^{-9}$};
+  \draw[->, very thick] (pre) -- (net);
+  \draw[->, very thick] (net) -- (dist);
+\end{tikzpicture}
+\end{center}
+\vfill
+Appending the chosen piece to the input and repeating this step hundreds of times produces an entire paragraph or computer script one piece at a time
+\end{frame}
+
+
+\begin{frame}{Why ``large'' and what these models are trained on}
+\begin{itemize}
+\item \textbf{Classical language models (1990s--2010s)}: phone keyboards and speech recognisers counted $2$-word or $3$-word phrases in modest text collections
+\vfill
+\item \textbf{Large language models (2018--present)}: neural networks with $P \in [5 \times 10^8, \, 10^{12}]$ scalar parameters trained on \textbf{trillions of words} drawn from books, Wikipedia, scientific articles and public software repositories
+\vfill
+\item \textbf{Two distribution models in 2026}: closed commercial services accessed on company servers (ChatGPT, Claude, Gemini) versus \defword{open-weight} families whose trained parameter matrices can be downloaded and run offline on a laptop (\code{Llama}, \code{Qwen}, \code{Gemma}, \code{Phi}, \code{Mistral}, \code{DeepSeek})
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Why next-piece prediction produces surprising capabilities}
+At first sight, ``predicting the next word'' sounds far too simple to write R code or summarise an epidemiology paper
+\vfill
+Consider what happens when $\theta$ is tuned on millions of scientific files and GitHub scripts simultaneously
+\begin{itemize}
+\item To assign high probability to the symbols following \code{\# R function for an SIR ODE right-hand side}, the weights $\theta$ must absorb R function syntax, \code{deSolve} conventions and mass-action formulas
+\item To continue bilingual web pages accurately, $\theta$ must align vocabulary across languages
+\end{itemize}
+\vfill
+Yet notice the trap that governs this entire course: \textbf{the model only optimises what plausible text looks like next, with no internal check on whether an equation or citation is true}
+\end{frame}
+
+
+\begin{frame}{Two mathematical hurdles to turn text into linear algebra}
+To build such a predictor out of matrices and vectors, we need two ingredients
+\vfill
+\begin{enumerate}
+\item \textbf{From strings to vectors}: how do we cut arbitrary text (English, French, Amharic Fid\"al, LaTeX equations, decimal numbers) into a finite dictionary of pieces and map each piece into $\IR^d$?
+\vfill
+\item \textbf{From whole documents to single steps}: how do we express the joint probability of a long text as a product of step-by-step next-piece probabilities without an astronomical lookup table?
+\end{enumerate}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Subword dictionaries, vectors and probability chain rule}
 
 \begin{frame}{Representing text as indices over a finite alphabet}
 A neural network only multiplies real matrices; how do we feed prose, equations or computer code into it?
@@ -654,7 +840,50 @@ for any prefix length $k - 1 \le N_{\max}$ using a \textbf{fixed} parameter set 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Transformers -- Row-stochastic operators and Euler residual dynamics}
+\SSsection{Inside modern LLMs -- Context and Transformers}
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Motivation -- Why context matters across long texts}
+
+\begin{frame}{Why a standard neural network cannot read a whole document}
+Suppose we have converted a surveillance report or mathematical paper into a sequence of $n$ vectors $\bx_1, \bx_2, \ldots, \bx_n \in \IR^d$
+\vfill
+Why can we not simply concatenate those vectors and feed them into a Section~2 feedforward network?
+\begin{enumerate}
+\item \textbf{Variable length}: one prompt may contain $6$ pieces while another contains $20{,}000$ pieces, whereas a fixed matrix $W^{(1)} \in \M_{p_1, p_0}$ requires a fixed input dimension $p_0$
+\vfill
+\item \textbf{Long-range dependence}: the meaning of symbol $i$ often depends on specific words or definitions located dozens or hundreds of positions earlier
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Concrete examples where distant words change meaning}
+Consider two nearly identical English sentences
+\begin{itemize}
+\item \emph{``The mosquito bit the child near the river because \textbf{it} needed a blood meal''} (\textbf{it} refers to the mosquito)
+\vfill
+\item \emph{``The mosquito bit the child near the river because \textbf{it} slept without a bed net''} (\textbf{it} refers to the child)
+\end{itemize}
+\vfill
+The exact same long-range coupling appears in mathematical modelling code: when an R script writes \code{beta * S * I / N} on line~90, knowing whether \code{beta} is a daily or annual rate requires looking back to line~12 where \code{beta} was defined
+\end{frame}
+
+
+\begin{frame}{From sequential memory bottlenecks to the 2017 Transformer}
+\begin{itemize}
+\item \textbf{Before 2017 (recurrent networks)}: models read text strictly one word after another ($i = 1, 2, \ldots, n$), squashing the entire history into a single vector $\bh_i \in \IR^d$. Early details faded over long paragraphs and word-by-word reading could not run in parallel on modern hardware
+\vfill
+\item \textbf{The 2017 shift (\emph{Attention Is All You Need}, Vaswani et al.)}: discard sequential squashing completely. Let every position $i$ look directly back at \textbf{all} earlier positions $1, \ldots, i$ at once and form a \textbf{context-dependent weighted average} of their vectors
+\end{itemize}
+\vfill
+That architecture is the \defword{Transformer} (the ``T'' in GPT and the engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with non-negative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsubsection{Weighted averages as row-stochastic matrices}
 
 \begin{frame}{The Boltzmann--Gibbs map onto the open simplex}
 How do we map an unconstrained real vector $\bz \in \IR^V$ onto the open probability simplex $\Delta_{V-1}^\circ$?
@@ -782,12 +1011,37 @@ At the final layer $L$, multiplying row $n$ by $W_{\text{out}} \in \M_{Vd}$ (oft
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{From sequence predictors to assistants, sampling and failure modes}
+\SSsection{Generative AI, chat assistants and why they fail}
+
+\begin{frame}{What ``generative AI'' means beyond classification}
+Most classical machine-learning tools solve \defword{predictive} (or \emph{discriminative}) tasks: given a complicated input $\bx$, output a single label or scalar $y$ (such as blood-smear image $\mapsto$ parasite present or absent)
+\vfill
+\defword{Generative AI} solves the converse problem: approximate a probability distribution $\IP(\bx \mid \text{prompt})$ over high-dimensional structured objects and \textbf{draw new realisations} from it
+\begin{itemize}
+\item \textbf{Text and computer code}: paragraphs, summaries, translations and R, Python or Julia scripts
+\item \textbf{Images, audio and spatial fields}: synthetic radiographs, speech waveforms and weather ensembles
+\item \textbf{Molecular structures}: 3D protein coordinates conditioned on an amino-acid sequence
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Why a raw text predictor is not yet a chat assistant}
+Suppose we train a large Transformer solely to predict the next symbol across billions of web pages, textbooks and university exam sheets
+\vfill
+What happens if you type the prompt \code{Question: What is the basic reproduction number R0?} into that raw model?
+\vfill
+\begin{itemize}
+\item Because university exam PDFs frequently list numbered questions one after another, a very probable continuation is \code{Question 2 (10 marks): Prove local stability of the DFE}
+\vfill
+\item In other words, a raw language model is a \textbf{document completer}, not a question-answering assistant. Two short post-training stages bridge that gap
+\end{itemize}
+\end{frame}
+
 
 \begin{frame}{Three optimisation stages behind a conversational assistant}
-Minimising next-symbol negative log-likelihood on raw internet and book text produces a \defword{base document completer}: if you type ``Question: What is $\R_0$?'', it may continue with ``Question 2: Prove stability of the DFE'' because exam sheets look like that
+Stage~1 (pre-training) minimises next-symbol negative log-likelihood across billions of documents to produce a \defword{base document completer}
 \vfill
-Turning a base predictor into an assistant involves two lightweight post-training stages
+Turning that base predictor into a conversational assistant adds two much cheaper post-training stages
 \begin{enumerate}
 \item \textbf{Supervised instruction fine-tuning}: maximum likelihood on curated $(\text{prompt}, \text{ideal answer})$ pairs so the conditional distribution shifts from continuing documents to answering prompts
 \vfill
