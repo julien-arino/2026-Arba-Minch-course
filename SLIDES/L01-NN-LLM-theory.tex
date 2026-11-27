@@ -13,10 +13,10 @@
 
 \definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
 \newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
-\newcommand{\hlstr}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
+\newcommand{\hlsng}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
 \newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
 \newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
-\newcommand{\hlstd}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
+\newcommand{\hldef}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
 \newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
 \newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
 \newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
@@ -93,7 +93,7 @@ In January 2020, I published a paper titled \emph{Mathematical epidemiology in a
 \vfill
 Looking back from December 2026, January 2020 feels like another era
 \begin{itemize}
-\item Days later, SARS-CoV-2 spread globally and tested epidemic modelling in real time
+\item Just days after that paper appeared, SARS-CoV-2 spread globally and tested epidemic modelling in real time
 \vfill
 \item Soon after, large language models (LLMs) and generative AI tools became widely accessible
 \end{itemize}
@@ -129,7 +129,7 @@ Companion mini-courses in this school treat steps 1--5 in depth (S.~Portet, J.~W
 \begin{frame}{What ``data-rich'' meant in January 2020}
 In my 2020 paper, open demographic, mobility and surveillance data were already abundant (WHO Global Health Observatory, World Bank indicators, outbreak bulletins)
 \vfill
-Yet turning those sources into a parametrised model remained painful
+Yet turning those sources into a parametrised model was painful
 \begin{itemize}
 \item Public-health bulletins mixed prose narratives, maps and irregular tables
 \vfill
@@ -138,7 +138,7 @@ Yet turning those sources into a parametrised model remained painful
 \item Assembling parameter ranges and units required reading dozens of papers by hand
 \end{itemize}
 \vfill
-Much of that friction is linguistic and structural rather than mathematical, which is precisely why sequence models changed day-to-day workflows
+Much of that friction is linguistic and structural rather than mathematical, which is precisely why LLMs changed day-to-day workflows
 \end{frame}
 
 
@@ -171,7 +171,7 @@ Even if you have never written a neural network, you have likely seen the output
 \item Hearing claims that AI can ``derive models'', ``forecast epidemics'' or replace coding
 \end{itemize}
 \vfill
-To judge where these tools genuinely help and where they quietly fail, we have to open the black box and write down \textbf{what mathematical object is actually being evaluated}
+To judge where these tools genuinely help and where they fail, we have to open the black box and write down \textbf{what mathematical object is actually being evaluated}
 \end{frame}
 
 
@@ -188,21 +188,38 @@ Before writing a single equation for neural networks, let me separate two enterp
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
-\textbf{Parametric function approximators}
+\textbf{Empirical function approximators}
 \begin{itemize}
-\item Fit flexible compositions $f_\theta$ to empirical pairs $(\bx_i, \by_i)$ or symbol sequences
+\item Fit flexible compositions $f_\theta$ to empirical pairs $(\bx_i, \by_i)$
 \item Prioritise interpolation of observed distributions over structural explanation
 \item Respect no physical or biological invariant unless explicitly constrained
 \end{itemize}
 \end{column}
 \end{columns}
 \vfill
+A neural network fitted to data approximates an empirical input--output map; it does not encode epidemiological mechanisms
+\end{frame}
+
+
+\begin{frame}{Neural networks as text predictors (LLMs)}
+A large language model is a particular empirical function approximator $f_\theta$ trained on massive corpora of text and code
+\vfill
+\begin{itemize}
+\item Its input is a finite sequence of discrete symbols (words or word pieces)
+\vfill
+\item Its output is a probability distribution over the next symbol in that sequence
+\vfill
+\item All ``reasoning'', code generation and biological prose arise from iterating this single prediction map
+\end{itemize}
+\vfill
+\begin{importantremark}[Prediction vs understanding]
 An LLM predicts conditional distributions over discrete symbols; it does not understand epidemiology
+\end{importantremark}
 \end{frame}
 
 
 \begin{frame}{Operational rules and roadmap for our four lectures}
-All material in the course repository (\code{2026-Arba-Minch-course}) is built around realistic constraints
+All material in the course repository is built around realistic constraints
 \begin{itemize}
 \item \textbf{Small machines}: 2 to 3 year old laptops with 8~GB RAM and a standard CPU (no discrete GPU)
 \item \textbf{Zero subscriptions}: local open-weight models and free-tier APIs only
@@ -219,47 +236,15 @@ All material in the course repository (\code{2026-Arba-Minch-course}) is built a
 \end{frame}
 
 
-\begin{frame}{Speaking mathematics rather than machine-learning jargon (1/2)}
-Machine learning has invented opaque vernacular for standard mathematical objects. Throughout this course, we reason using the mathematical object on the left
+\begin{frame}{Speaking mathematics rather than machine-learning jargon}
+Machine learning has invented opaque vernacular for standard mathematical objects
 \vfill
-\begin{center}
-\renewcommand{\arraystretch}{1.22}
-\footnotesize
-\begin{tabular}{p{0.54\textwidth}p{0.39\textwidth}}
-\toprule
-\textbf{Mathematical object (used in our reasoning)} & \textbf{Local ML parlance} \\
-\midrule
-Multidimensional array $A \in \IR^{d_1 \times \cdots \times d_k}$ & ``Tensor'' (rarely multilinear!) \\
-Canonical basis vector $\be_i \in \IR^V$ & ``One-hot vector'' \\
-Column selection $E \be_i \in \IR^d$ for $E \in \M_{dV}$ & ``Token embedding lookup'' \\
-Affine map $\bx \mapsto W \bx + \bb$ & ``Dense / fully connected layer'' \\
-Affine image coordinates $\bz = W \bx + \bb \in \IR^p$ & ``Pre-activations'' or ``logits'' \\
-Coordinate-wise map $\sigma: \IR \to \IR$ applied entrywise & ``Activation function'' \\
-Rank-1 outer product $\11_n \bb^T \in \M_{np}$ & ``Bias broadcasting'' \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{frame}
-
-
-\begin{frame}{Speaking mathematics rather than machine-learning jargon (2/2)}
-\begin{center}
-\renewcommand{\arraystretch}{1.22}
-\footnotesize
-\begin{tabular}{p{0.56\textwidth}p{0.37\textwidth}}
-\toprule
-\textbf{Mathematical object (used in our reasoning)} & \textbf{Local ML parlance} \\
-\midrule
-Empirical risk functional $\L(\theta) = (1/n)\sum_{i=1}^n \ell(f_\theta(\bx_i), \by_i)$ & ``Training loss'' \\
-Negative multinomial log-likelihood $-\sum_{c=1}^C y_c \ln p_c$ & ``Cross-entropy loss'' \\
-Reverse-mode evaluation of transposed Jacobians & ``Backpropagation'' \\
-Robbins--Monro stochastic gradient step size $\eta_t > 0$ & ``Mini-batch SGD learning rate'' \\
-Boltzmann--Gibbs simplex map $p_j(\bz) \propto \exp(z_j / T)$ & ``Softmax with temperature $T$'' \\
-Lower-triangular state-dependent row-stochastic matrix $P(X)$ & ``Causal self-attention'' \\
-Forward Euler step $\bx^{(\ell+1)} = \bx^{(\ell)} + F_\ell(\bx^{(\ell)})$ ($h = 1$) & ``Residual / skip connection'' \\
-\bottomrule
-\end{tabular}
-\end{center}
+As much as possible, I will use standard mathematical terminology rather than machine-learning jargon
+\begin{itemize}
+\item When a standard object carries a widely used machine-learning label, I will mention that label so you can recognise it in papers and documentation
+\vfill
+\item Our reasoning, however, will stay grounded in the underlying mathematical objects rather than the local parlance
+\end{itemize}
 \vfill
 Stripping away the jargon reveals compositions of familiar linear algebra, multivariable calculus, Markov operators and numerical ODE steps
 \end{frame}
@@ -276,7 +261,7 @@ Stripping away the jargon reveals compositions of familiar linear algebra, multi
 \SSsubsection{Motivation -- Learning unknown functions from examples}
 
 \begin{frame}{When we cannot write the governing equation by hand}
-Compare two quantitative problems we might face in Arba Minch
+Compare two quantitative problems we might face
 \vfill
 \begin{columns}[t]
 \begin{column}{0.48\textwidth}
@@ -370,7 +355,7 @@ is an \defword{affine hyperplane} with normal vector $\bw$, partitioning $\IR^p$
 \begin{frame}{Scalar affine-nonlinear unit}
 \begin{importantdefinition}[Scalar affine-nonlinear unit]
 \label{def:single-unit}
-Given an input vector $\bx \in \IR^p$, a \defword{scalar neural unit} (called an \emph{artificial neuron} in ML parlance) is parametrised by $\bw \in \IR^p$ and $b \in \IR$ and evaluates
+Given an input vector $\bx \in \IR^p$, a \defword{scalar neural unit} (\emph{artificial neuron} in ML parlance) is parametrised by $\bw \in \IR^p$ and $b \in \IR$ and evaluates
 \[
 z = \bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR \qquad
 a = \sigma(z) = \sigma\big(\bw^T \bx + b\big) \in \IR
@@ -970,12 +955,24 @@ Notice the computational cost: forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{
 
 
 \begin{frame}{The Transformer block as a forward Euler dynamical step}
-Stacking $L$ blocks produces the deep sequence map $X^{(0)} \mapsto X^{(1)} \mapsto \cdots \mapsto X^{(L)} \in \M_{nd}$ via
+Stacking $L$ blocks produces the $L$-layer sequence map
+\[
+X^{(0)} \mapsto X^{(1)} \mapsto \cdots \mapsto X^{(L)} \in \M_{nd}
+\]
+via
 \[
 \widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
 X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
 \]
 where $\N_1, \N_2$ normalise each row to unit root-mean-square norm and $\F_{\text{MLP}}^{(\ell)}$ applies a two-layer coordinate-wise network independently to each row
+\end{frame}
+
+
+\begin{frame}{The Transformer block as a forward Euler dynamical step}
+\[
+\widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
+X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
+\]
 \vfill
 Observe the two complementary axes of coupling and the ODE connection
 \begin{enumerate}
@@ -988,18 +985,22 @@ Observe the two complementary axes of coupling and the ODE connection
 \begin{frame}{Architecture of a causal Transformer language model}
 \begin{center}
 \begin{tikzpicture}[scale=0.84, every node/.style={transform shape}, >=Latex,
-  stage/.style={draw, rounded corners, thick, minimum width=2.45cm, minimum height=1.05cm, align=center, font=\footnotesize\bfseries}]
-  \node[stage, fill=othercolour!12] (emb) at (0, 0) {Basis lookup\\$X^{(0)} = E_{t,:}$};
-  \node[stage, fill=yellow!25] (att) at (3.6, 0) {Row mixing\\$X + P(X)V$};
-  \node[stage, fill=yellow!25] (mlp) at (7.2, 0) {Column mixing\\$\widetilde{X} + \F_{\text{MLP}}(\widetilde{X})$};
-  \node[stage, fill=importantcolour!18] (out) at (11.1, 0) {Simplex readout\\$\softmax_T(W_{\text{out}}\bx_n^{(L)})$};
+  stage/.style={draw, rounded corners, thick, minimum width=2.45cm, minimum height=1.05cm, align=center, font=\footnotesize\bfseries},
+  node distance=1.75cm]
+  \node[stage, fill=othercolour!12] (emb) {Basis lookup\\$X^{(0)} = E_{t,:}$};
+  \node[stage, fill=yellow!25, right=of emb] (att) {Row mixing\\$X + P(X)V$};
+  \node[stage, fill=yellow!25, right=of att] (mlp) {Column mixing\\$\widetilde{X} + \F_{\text{MLP}}(\widetilde{X})$};
+  \node[stage, fill=importantcolour!18, right=of mlp] (out) {Simplex readout\\$\softmax_T(W_{\text{out}}\bx_n^{(L)})$};
 
   \draw[->, very thick] (emb) -- (att);
   \draw[->, very thick] (att) -- (mlp);
-  \draw[->, very thick] (mlp) -- node[above, font=\scriptsize\bfseries] {$\times L$ blocks} (out);
+  \draw[->, very thick] (mlp) -- node[above=2pt, pos=0.56, font=\scriptsize\bfseries] {$\times L$ blocks} (out);
 
-  \draw[dashed, thick, UMbrown, rounded corners] (2.15, -1.05) rectangle (8.65, 1.05);
-  \node[font=\scriptsize\bfseries, text=UMbrown] at (5.4, -1.35) {Repeated Euler block $\ell = 0, \ldots, L-1$};
+  \draw[dashed, thick, UMbrown, rounded corners]
+    ([xshift=-0.22cm, yshift=-0.45cm]att.south west) rectangle
+    ([xshift=0.22cm, yshift=0.45cm]mlp.north east);
+  \path ([yshift=-0.45cm]att.south west) -- ([yshift=-0.45cm]mlp.south east)
+    node[midway, below=3pt, font=\scriptsize\bfseries, text=UMbrown] {Repeated Euler block $\ell = 0, \ldots, L-1$};
 \end{tikzpicture}
 \end{center}
 \vfill
