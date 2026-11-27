@@ -89,26 +89,26 @@
 \SSsection{Ethiopian surveillance context -- 2020 to 2026}
 
 \begin{frame}{Revisiting ``data-rich'' epidemiology from Arba Minch}
-In my January 2020 paper, programmatic R packages such as \code{wbstats} and WHO APIs already provided clean national indicator tables.
+In my January 2020 paper, programmatic R packages such as \code{wbstats} and WHO APIs already provided clean national indicator tables
 \vfill
-Yet local outbreak modelling in Ethiopia confronts three recurring bottlenecks:
+Yet local outbreak modelling in Ethiopia confronts three recurring bottlenecks
 \begin{enumerate}
-\item District and regional Public Health Emergency Management (PHEM) updates arrive as semi-structured narrative bulletins rather than tidy CSVs.
+\item District and regional Public Health Emergency Management (PHEM) updates arrive as semi-structured narrative bulletins rather than tidy CSVs
 \vfill
-\item Entomological and clinical parameters sit inside PDF prose with mixed physical units ($\text{day}^{-1}$, days, per $1{,}000\text{ year}^{-1}$).
+\item Entomological and clinical parameters sit inside PDF prose with mixed physical units ($\text{day}^{-1}$, days, per $1{,}000\text{ year}^{-1}$)
 \vfill
-\item Extending compartmental models for local interventions requires error-free next-generation algebra before any simulation begins.
+\item Extending compartmental models for local interventions requires error-free next-generation algebra before any simulation begins
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{National backdrop: malaria resurgence in Ethiopia (2000--2024)}
-Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-malaria.csv}) show why local transmission modelling is urgent right now:
+Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-malaria.csv}) show why local transmission modelling is urgent right now
 \vfill
 \begin{itemize}
-\item Between 2013 and 2019, estimated annual malaria cases in Ethiopia fell from $12.32\text{ million}$ down to $2.65\text{ million}$.
+\item Between 2013 and 2019, estimated annual malaria cases in Ethiopia fell from $12.32\text{ million}$ down to $2.65\text{ million}$
 \vfill
-\item Between 2020 and 2024, transmission rebounded more than fourfold to \boldimportant{$12.44\text{ million}$ estimated cases} ($4.32\text{ million}$ laboratory-confirmed), driven by intervention disruptions, vector shifts and rainfall anomalies.
+\item Between 2020 and 2024, transmission rebounded more than fourfold to \boldimportant{$12.44\text{ million}$ estimated cases} ($4.32\text{ million}$ laboratory-confirmed), driven by intervention disruptions, vector shifts and rainfall anomalies
 \end{itemize}
 \end{frame}
 
@@ -117,12 +117,12 @@ Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-ma
 
 
 \begin{frame}{Local anchor: malaria across Arba Minch Town's six kebeles}
-Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investigated the 2022--2023 outbreak right here in Arba Minch Town (elevation $1{,}285\text{ m}$, catchment population $\approx 192{,}043$):
+Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investigated the 2022--2023 outbreak right here in Arba Minch Town (elevation $1{,}285\text{ m}$, catchment population $\approx 192{,}043$)
 \vfill
 \begin{itemize}
-\item Across all six kebeles (\textbf{Sikela}, \textbf{Secha}, \textbf{Nechisar}, \textbf{Bere Ediget}, \textbf{Limat} and \textbf{Gurba}), $22{,}794$ febrile patients were tested by rapid diagnostic test (RDT) or microscopy.
-\item Exactly $5{,}181$ cases were confirmed (positivity $22.7\%$, attack rate $41.2$ per $1{,}000$), split into $71\%$ \emph{Plasmodium falciparum} ($3{,}665$) and $29\%$ \emph{Plasmodium vivax} ($1{,}516$).
-\item Attack rates peaked in \textbf{Sikela} ($54.1$ per $1{,}000$) and \textbf{Secha} ($48.98$ per $1{,}000$), near the Kulfo, Sille and Elgo river breeding habitats and Lake Chamo shoreline.
+\item Across all six kebeles (\textbf{Sikela}, \textbf{Secha}, \textbf{Nechisar}, \textbf{Bere Ediget}, \textbf{Limat} and \textbf{Gurba}), $22{,}794$ febrile patients were tested by rapid diagnostic test (RDT) or microscopy
+\item Exactly $5{,}181$ cases were confirmed (positivity $22.7\%$, attack rate $41.2$ per $1{,}000$), split into $71\%$ \emph{Plasmodium falciparum} ($3{,}665$) and $29\%$ \emph{Plasmodium vivax} ($1{,}516$)
+\item Attack rates peaked in \textbf{Sikela} ($54.1$ per $1{,}000$) and \textbf{Secha} ($48.98$ per $1{,}000$), near the Kulfo, Sille and Elgo river breeding habitats and Lake Chamo shoreline
 \end{itemize}
 \end{frame}
 
@@ -131,14 +131,14 @@ Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investiga
 
 
 \begin{frame}{Three case studies in Lecture 3}
-Today we walk through the first half of the modelling cycle using tools that run on an $8\text{ GB}$ laptop:
+Today we walk through the first half of the modelling cycle using tools that run on an $8\text{ GB}$ laptop
 \vfill
 \begin{enumerate}
-\item \boldimportant{Case study 1 (Data wrangling)}: Automaton-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits.
+\item \boldimportant{Case study 1 (Data wrangling)}: Automaton-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits
 \vfill
-\item \boldimportant{Case study 2 (Parametrisation)}: Unit-sphere local literature retrieval versus zero-shot fabrication, plus explicit annual-to-daily dimensional conversion.
+\item \boldimportant{Case study 2 (Parametrisation)}: Unit-sphere local literature retrieval versus zero-shot fabrication, plus explicit annual-to-daily dimensional conversion
 \vfill
-\item \boldimportant{Case study 3 (Formulation and $\R_0$)}: Formulating an Ethiopian water-borne cholera \code{SVIWR} model with oral vaccination and verifying its spectral threshold in \code{SymPy} and Julia.
+\item \boldimportant{Case study 3 (Formulation and $\R_0$)}: Formulating an Ethiopian water-borne cholera \code{SVIWR} model with oral vaccination and verifying its spectral threshold in \code{SymPy} and Julia
 \end{enumerate}
 \end{frame}
 
@@ -150,7 +150,7 @@ Today we walk through the first half of the modelling cycle using tools that run
 \SSsection{Case study 1 -- Surveillance text to audited time series}
 
 \begin{frame}[fragile]{What raw weekly situation bulletins look like}
-Excerpt from \code{DATA/arba-minch-malaria-bulletins.txt} (two weekly dispatches with different date conventions and phrasing):
+Excerpt from \code{DATA/arba-minch-malaria-bulletins.txt} (two weekly dispatches with different date conventions and phrasing)
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{backcolour},escapeinside={}]
 === BULLETIN 03 ===
 Arba Minch Town Health Office -- Weekly Malaria Surveillance Brief
@@ -170,35 +170,35 @@ Cumulative confirmed cases since 28 October 2022 recorded as 4,579; severe: 11.
 
 
 \begin{frame}{Why regular expressions are brittle and prose LLMs wander}
-Consider the two naive extremes for parsing $50$ such weekly dispatches:
+Consider the two naive extremes for parsing $50$ such weekly dispatches
 \vfill
 \begin{itemize}
-\item \boldimportant{Hand-crafted regular expressions}: break silently whenever a health officer writes \code{"371 P. falciparum"} instead of \code{"P. falciparum: 371"} or switches \code{"22 January 2023"} to \code{"2023-01-15"}.
+\item \boldimportant{Hand-crafted regular expressions}: break silently whenever a health officer writes \code{"371 P. falciparum"} instead of \code{"P. falciparum: 371"} or switches \code{"22 January 2023"} to \code{"2023-01-15"}
 \vfill
-\item \boldimportant{Unconstrained small LLM chat}: wraps answers in markdown commentary, renames columns from week to week or ``helpfully'' alters arithmetic silently.
+\item \boldimportant{Unconstrained small LLM chat}: wraps answers in markdown commentary, renames columns from week to week or ``helpfully'' alters arithmetic silently
 \end{itemize}
 \vfill
-Instead, \code{CODE/L03-bulletin-extraction.py} applies \boldimportant{automaton-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema.
+Instead, \code{CODE/L03-bulletin-extraction.py} applies \boldimportant{automaton-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema
 \end{frame}
 
 
 \begin{frame}{Deterministic conservation laws on surveillance tables}
-Let $T_w$, $I_w$, $I_{w,\text{Pf}}$, $I_{w,\text{Pv}}$ and $C_w$ denote tested patients, total confirmed cases, species-specific counts and cumulative confirmed cases in epidemiological week $w$.
+Let $T_w$, $I_w$, $I_{w,\text{Pf}}$, $I_{w,\text{Pv}}$ and $C_w$ denote tested patients, total confirmed cases, species-specific counts and cumulative confirmed cases in epidemiological week $w$
 \vfill
-Every extracted row must pass three deterministic invariants in R or Python before entering any calibration routine:
+Every extracted row must pass three deterministic invariants in R or Python before entering any calibration routine
 \begin{align*}
-\text{Species partition:} &\quad I_{w,\text{Pf}} + I_{w,\text{Pv}} - I_w = 0, \\
-\text{Cumulative first difference:} &\quad C_w - C_{w-1} - I_w = 0 \qquad (w \ge 2), \\
-\text{Diagnostic positivity bounds:} &\quad 0 \le I_w \le T_w.
+\text{Species partition} &\quad I_{w,\text{Pf}} + I_{w,\text{Pv}} - I_w = 0 \\
+\text{Cumulative first difference} &\quad C_w - C_{w-1} - I_w = 0 \qquad (w \ge 2) \\
+\text{Diagnostic positivity bounds} &\quad 0 \le I_w \le T_w
 \end{align*}
 \vfill
-In words, the local LLM handles linguistic variability, while exact integer arithmetic checks data integrity.
+In words, the local LLM handles linguistic variability, while exact integer arithmetic checks data integrity
 \end{frame}
 
 
 \begin{frame}{Audited extraction output across 2023-W01 to 2023-W08}
 
-Results from \code{OUTPUT/L03-extracted-bulletins.csv} (parsed locally by \code{llama3.2:3b}):
+Results from \code{OUTPUT/L03-extracted-bulletins.csv} (parsed locally by \code{llama3.2:3b})
 \vfill
 \begin{center}
 \scriptsize
@@ -219,7 +219,7 @@ W08 & 2023-02-26 & 1380 & 278 & 195 & 83 & 5181 & OK \\
 \end{tabular}
 \end{center}
 \vfill
-The unverified Week~6 telephone tally ($249 + 113 = 362 \neq 352$, $C_6 = 4{,}579 \neq 4{,}589$) produces an exact $(-10, +10)$ first-difference signature across Weeks~6 and~7 when Week~7 reconciles the written register!
+The unverified Week~6 telephone tally ($249 + 113 = 362 \neq 352$, $C_6 = 4{,}579 \neq 4{,}589$) produces an exact $(-10, +10)$ first-difference signature across Weeks~6 and~7 when Week~7 reconciles the written register
 \end{frame}
 
 
@@ -227,12 +227,12 @@ The unverified Week~6 telephone tally ($249 + 113 = 362 \neq 352$, $C_6 = 4{,}57
 
 
 \begin{frame}{Surveillance scope and data limitations}
-Even after a table passes every arithmetic invariant, a modeller must interrogate what the numbers represent biologically:
+Even after a table passes every arithmetic invariant, a modeller must interrogate what the numbers represent biologically
 \vfill
 \begin{itemize}
-\item Facility confirmations $I_w$ count \emph{febrile patients who sought care and received a test}, not total infections in Arba Minch Town.
-\item Submicroscopic and asymptomatic gametocyte carriers near Lake Chamo sustain mosquito infection without appearing in clinic tallies.
-\item When RDT stock-outs occur, $I_w$ drops even as true transmission rises; tracking test volume $T_w$ and slide positivity $I_w / T_w$ alongside $I_w$ guards against misinterpreting testing drops as epidemic decline.
+\item Facility confirmations $I_w$ count \emph{febrile patients who sought care and received a test}, not total infections in Arba Minch Town
+\item Submicroscopic and asymptomatic gametocyte carriers near Lake Chamo sustain mosquito infection without appearing in clinic tallies
+\item When RDT stock-outs occur, $I_w$ drops even as true transmission rises; tracking test volume $T_w$ and slide positivity $I_w / T_w$ alongside $I_w$ guards against misinterpreting testing drops as epidemic decline
 \end{itemize}
 \end{frame}
 
@@ -244,35 +244,35 @@ Even after a table passes every arithmetic invariant, a modeller must interrogat
 \SSsection{Case study 2 -- Literature triage and unit-safe parametrisation}
 
 \begin{frame}{Why zero-shot parameter lookup fails}
-Suppose a student prompts an ungrounded language model:
+Suppose a student prompts an ungrounded language model
 \begin{quote}
-\emph{``Give the exact confirmed cases, P.~falciparum share and DOI for the 2022--2023 Arba Minch malaria outbreak, plus vector parameters for Anopheles arabiensis.''}
+\emph{``Give the exact confirmed cases, P.~falciparum share and DOI for the 2022--2023 Arba Minch malaria outbreak, plus vector parameters for Anopheles arabiensis''}
 \end{quote}
 \vfill
-Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent errors across both local and cloud models when no source text is supplied:
+Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent errors across both local and cloud models when no source text is supplied
 \begin{enumerate}
-\item \boldimportant{Fabricated or stitched DOIs}: combining plausible journal prefixes (\code{10.1186/s12936-...}) with invented digits.
-\item \boldimportant{Biological conflation}: swapping the human hepatic latent period ($1/\sigma_H \approx 12\text{ days}$) with the mosquito sporogonic period ($1/\sigma_M \approx 11\text{ days}$).
-\item \boldimportant{Silent unit drift}: mixing mean lifetimes in days ($10\text{ days}$) with daily hazard rates ($0.10\text{ day}^{-1}$) or annual rates per $1{,}000$ residents.
+\item \boldimportant{Fabricated or stitched DOIs}: combining plausible journal prefixes (\code{10.1186/s12936-...}) with invented digits
+\item \boldimportant{Biological conflation}: swapping the human hepatic latent period ($1/\sigma_H \approx 12\text{ days}$) with the mosquito sporogonic period ($1/\sigma_M \approx 11\text{ days}$)
+\item \boldimportant{Silent unit drift}: mixing mean lifetimes in days ($10\text{ days}$) with daily hazard rates ($0.10\text{ day}^{-1}$) or annual rates per $1{,}000$ residents
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{A four-stage grounded parametrisation pipeline}
-\code{CODE/L03-local-rag-parameters.py} replaces ungrounded recall with four verifiable steps:
+\code{CODE/L03-local-rag-parameters.py} replaces ungrounded recall with four verifiable steps
 \vfill
 \begin{enumerate}
-\item \boldimportant{Unit-sphere retrieval}: project local open-access passages (\code{DATA/ethiopia-literature-passages.json}) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} and retrieve the highest inner-product passage $\bhat{u}_{i^*}$.
-\item \boldimportant{Automaton-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}.
-\item \boldimportant{Substring provenance test}: verify deterministically in Python that \code{verbatim\_quote} occurs inside passage $d_{i^*}$.
-\item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit Python rules.
+\item \boldimportant{Unit-sphere retrieval}: project local open-access passages (\code{DATA/ethiopia-literature-passages.json}) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} and retrieve the highest inner-product passage $\bhat{u}_{i^*}$
+\item \boldimportant{Automaton-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}
+\item \boldimportant{Substring provenance test}: verify deterministically in Python that \code{verbatim\_quote} occurs inside passage $d_{i^*}$
+\item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit Python rules
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{Grounded parameter table from local Ethiopian corpus}
 
-Results written to \code{OUTPUT/L03-grounded-parameter-table.csv}:
+Results written to \code{OUTPUT/L03-grounded-parameter-table.csv}
 \vfill
 \begin{center}
 \scriptsize
@@ -292,19 +292,19 @@ Results written to \code{OUTPUT/L03-grounded-parameter-table.csv}:
 \end{tabular}
 \end{center}
 \vfill
-Every row carries an exact document identifier and unit conversion that a collaborator or examiner can check in seconds.
+Every row carries an exact document identifier and unit conversion that a collaborator or examiner can check in seconds
 \end{frame}
 
 
 \begin{frame}{The demographic unit trap in compartmental ODEs}
-In \code{DATA/world-bank-ethiopia-demography.csv}, Ethiopia's 2024 crude birth and death rates (\code{SP.DYN.CBRT.IN}, \code{SP.DYN.CDRT.IN}) are $b_{\text{WB}} = 31.47$ and $d_{\text{WB}} = 5.80$ \boldimportant{per $1{,}000$ people per year}.
+In \code{DATA/world-bank-ethiopia-demography.csv}, Ethiopia's 2024 crude birth and death rates (\code{SP.DYN.CBRT.IN}, \code{SP.DYN.CDRT.IN}) are $b_{\text{WB}} = 31.47$ and $d_{\text{WB}} = 5.80$ \boldimportant{per $1{,}000$ people per year}
 \vfill
 When time $t$ in an epidemic ODE is measured in \boldimportant{days}, the per-capita daily birth rate is
 \[
-b_{\text{day}} = \frac{31.47}{1{,}000 \times 365}\text{ day}^{-1} \approx 8.62 \times 10^{-5}\text{ day}^{-1}.
+b_{\text{day}} = \frac{31.47}{1{,}000 \times 365}\text{ day}^{-1} \approx 8.62 \times 10^{-5}\text{ day}^{-1}
 \]
 \vfill
-LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting the $1/365\text{ year/day}$ factor, multiplying host population growth by $365\times$ and distorting endemic equilibria!
+LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting the $1/365\text{ year/day}$ factor, multiplying host population growth by $365\times$ and distorting endemic equilibria
 \end{frame}
 
 
@@ -318,12 +318,12 @@ LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting
 \SSsection{Case study 3 -- Mechanistic formulation and symbolic verification}
 
 \begin{frame}{Water-borne cholera with reactive oral vaccination in Ethiopia}
-In May 2024, Ethiopia reported $3{,}355$ new cholera cases (CFR $0.8\%$), responding with Cholera Treatment Centres, safe-water chlorination (WASH) and reactive oral cholera vaccination (OCV).
+In May 2024, Ethiopia reported $3{,}355$ new cholera cases (CFR $0.8\%$), responding with Cholera Treatment Centres, safe-water chlorination (WASH) and reactive oral cholera vaccination (OCV)
 \vfill
-To evaluate how daily OCV vaccination ($\nu$) and aquatic \emph{Vibrio cholerae} clearance ($\delta$) combine, we extend Code\c{c}o's water-borne model across five state variables:
+To evaluate how daily OCV vaccination ($\nu$) and aquatic \emph{Vibrio cholerae} clearance ($\delta$) combine, we extend Code\c{c}o's water-borne model across five state variables
 \begin{itemize}
-\item $S(t)$, $V(t)$, $I(t)$, $R(t)$: susceptible, OCV-vaccinated, symptomatic infectious and recovered humans, with $N(t) = S(t) + V(t) + I(t) + R(t)$.
-\item $W(t)$: free-living \emph{V.~cholerae} concentration in surface water (scaled to half-saturation units $\kappa$).
+\item $S(t)$, $V(t)$, $I(t)$, $R(t)$: susceptible, OCV-vaccinated, symptomatic infectious and recovered humans, with $N(t) = S(t) + V(t) + I(t) + R(t)$
+\item $W(t)$: free-living \emph{V.~cholerae} concentration in surface water (scaled to half-saturation units $\kappa$)
 \end{itemize}
 \end{frame}
 
@@ -354,51 +354,50 @@ To evaluate how daily OCV vaccination ($\nu$) and aquatic \emph{Vibrio cholerae}
 \end{tikzpicture}
 \end{center}
 \vfill
-Note that the dashed arrow $\xi I$ represents bacterial shedding into water rather than movement of humans between compartments.
+Note that the dashed arrow $\xi I$ represents bacterial shedding into water rather than movement of humans between compartments
 \end{frame}
 
 
 \begin{frame}{Governing equations of the \code{SVIWR} system}
 With combined direct and saturating water-borne force of infection
 \[
-\lambda(I, W) = \beta_D \frac{I}{N} + \beta_W \frac{W}{\kappa + W},
+\lambda(I, W) = \beta_D \frac{I}{N} + \beta_W \frac{W}{\kappa + W}
 \]
 the deterministic system reads
 \begin{align*}
-S' &= \Lambda - \lambda(I, W) S - (\nu + \mu) S + \omega V, \\
-V' &= \nu S - (1 - \varepsilon)\lambda(I, W) V - (\omega + \mu) V, \\
-I' &= \lambda(I, W)\bigl(S + (1 - \varepsilon) V\bigr) - (\gamma + \alpha + \mu) I, \\
-R' &= \gamma I - \mu R, \\
-W' &= \xi I - \delta W,
+S' &= \Lambda - \lambda(I, W) S - (\nu + \mu) S + \omega V \\
+V' &= \nu S - (1 - \varepsilon)\lambda(I, W) V - (\omega + \mu) V \\
+I' &= \lambda(I, W)\bigl(S + (1 - \varepsilon) V\bigr) - (\gamma + \alpha + \mu) I \\
+R' &= \gamma I - \mu R \\
+W' &= \xi I - \delta W
 \end{align*}
-where $\varepsilon \in (0, 1)$ is OCV leaky protection efficacy and $\omega \ge 0$ is vaccine waning.
+where $\varepsilon \in (0, 1)$ is OCV leaky protection efficacy and $\omega \ge 0$ is vaccine waning
 \end{frame}
 
 
 \begin{frame}{Why prose algebra fails and neuro-symbolic verification succeeds}
-When prompted to derive the control reproduction number $\R_c$ of this $5$-dimensional system directly in chat prose, language models frequently:
+When prompted to derive the control reproduction number $\R_c$ of this $5$-dimensional system directly in chat prose, language models frequently
 \begin{itemize}
-\item Omit the breakthrough term $(1-\varepsilon)V^*$ in the linearised infection row.
-\item Place bacterial shedding $\xi I$ inside $F$ instead of the transfer matrix $V_{\text{mat}}$ (or invert $\xi/\delta$ into $\delta/\xi$).
-\item Drop disease-induced mortality $\alpha$ from $(\gamma + \alpha + \mu)$.
+\item Omit the breakthrough term $(1-\varepsilon)V^*$ in the linearised infection row
+\item Place bacterial shedding $\xi I$ inside $F$ instead of the transfer matrix $V_{\text{mat}}$ (or invert $\xi/\delta$ into $\delta/\xi$)
+\item Drop disease-induced mortality $\alpha$ from $(\gamma + \alpha + \mu)$
 \end{itemize}
 \vfill
-\boldimportant{Rule of workflow}: never ask the LLM to \emph{be} a computer algebra system.
-Have it write (or run directly) a short \code{SymPy} (\code{CODE/L03-symbolic-r0.py}) and Julia (\code{CODE/L03-symbolic-r0.jl}) script that verifies every algebraic identity mechanically.
+\boldimportant{Rule of workflow}: never ask the LLM to \emph{be} a computer algebra system. Have it write (or run directly) a short \code{SymPy} (\code{CODE/L03-symbolic-r0.py}) and Julia (\code{CODE/L03-symbolic-r0.jl}) script that verifies every algebraic identity mechanically
 \end{frame}
 
 
 \begin{frame}{Positivity, boundedness and disease-free equilibrium}
 \begin{importantproposition}[Well-posedness and DFE of the \code{SVIWR} model]
-For initial data in $\IRplus^5$ with $N(0) > 0$ and strictly positive parameters:
+For initial data in $\IRplus^5$ with $N(0) > 0$ and strictly positive parameters
 \begin{enumerate}
-\item The non-negative cone $\IRplus^5$ is positively invariant ($S'= \Lambda + \omega V > 0$ at $S=0$, $V'=\nu S \ge 0$ at $V=0$, $I'=0$ at $I=W=0$, $R'=\gamma I \ge 0$ at $R=0$ and $W'=\xi I \ge 0$ at $W=0$).
-\item Total human population satisfies $N' = \Lambda - \mu N - \alpha I \le \Lambda - \mu N$, so $\limsup_{t\to\infty} N(t) \le \Lambda/\mu =: N^*$.
+\item The non-negative cone $\IRplus^5$ is positively invariant ($S'= \Lambda + \omega V > 0$ at $S=0$, $V'=\nu S \ge 0$ at $V=0$, $I'=0$ at $I=W=0$, $R'=\gamma I \ge 0$ at $R=0$ and $W'=\xi I \ge 0$ at $W=0$)
+\item Total human population satisfies $N' = \Lambda - \mu N - \alpha I \le \Lambda - \mu N$, so $\limsup_{t\to\infty} N(t) \le \Lambda/\mu =: N^*$
 \item Setting $I = R = W = 0$ yields the unique disease-free equilibrium $E_0 = (S^*, V^*, 0, 0, 0)$ with
 \[
-S^* = \frac{\omega + \mu}{\nu + \omega + \mu}\,N^*,
+S^* = \frac{\omega + \mu}{\nu + \omega + \mu}\,N^*
 \qquad
-V^* = \frac{\nu}{\nu + \omega + \mu}\,N^*.
+V^* = \frac{\nu}{\nu + \omega + \mu}\,N^*
 \]
 \end{enumerate}
 \end{importantproposition}
@@ -408,28 +407,28 @@ V^* = \frac{\nu}{\nu + \omega + \mu}\,N^*.
 \begin{frame}{Next-generation matrices and control reproduction number}
 Ordering the infected subsystem as $(I, W)$ and linearising at $E_0$, both \code{SymPy} and Julia dual-number differentiation confirm
 \[
-F = \begin{pmatrix} \beta_D \chi(\nu) & \dfrac{\beta_W N^*}{\kappa}\chi(\nu) \\[8pt] 0 & 0 \end{pmatrix},
+F = \begin{pmatrix} \beta_D \chi(\nu) & \dfrac{\beta_W N^*}{\kappa}\chi(\nu) \\[8pt] 0 & 0 \end{pmatrix}
 \qquad
-V_{\text{mat}} = \begin{pmatrix} \gamma + \alpha + \mu & 0 \\[6pt] -\xi & \delta \end{pmatrix},
+V_{\text{mat}} = \begin{pmatrix} \gamma + \alpha + \mu & 0 \\[6pt] -\xi & \delta \end{pmatrix}
 \]
-where $\chi(\nu) = \bigl(S^* + (1-\varepsilon)V^*\bigr)/N^* = \bigl(\omega + \mu + (1-\varepsilon)\nu\bigr)/(\nu + \omega + \mu)$ is the effective susceptible fraction.
+where $\chi(\nu) = \bigl(S^* + (1-\varepsilon)V^*\bigr)/N^* = \bigl(\omega + \mu + (1-\varepsilon)\nu\bigr)/(\nu + \omega + \mu)$ is the effective susceptible fraction
 \vfill
 \begin{importanttheorem}[Control reproduction number]
 The next-generation operator $K = F V_{\text{mat}}^{-1}$ has rank $1$ and spectral radius
 \[
-\R_c(\nu, \delta) = \rho(F V_{\text{mat}}^{-1}) = \chi(\nu)\left(\frac{\beta_D}{\gamma + \alpha + \mu} + \frac{\beta_W N^* \xi}{\kappa \delta (\gamma + \alpha + \mu)}\right).
+\R_c(\nu, \delta) = \rho(F V_{\text{mat}}^{-1}) = \chi(\nu)\left(\frac{\beta_D}{\gamma + \alpha + \mu} + \frac{\beta_W N^* \xi}{\kappa \delta (\gamma + \alpha + \mu)}\right)
 \]
 \end{importanttheorem}
 \end{frame}
 
 
 \begin{frame}{Plain-language biological interpretation of $\R_c(\nu, \delta)$}
-Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\bigr)$ has a direct public-health meaning:
+Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\bigr)$ has a direct public-health meaning
 \vfill
 \begin{itemize}
-\item $\R_{0,D} = \beta_D / (\gamma + \alpha + \mu)$ counts secondary infections generated via person-to-person household contact over one infectious period $1/(\gamma + \alpha + \mu)$.
-\item $\R_{0,W}(\delta) = (\beta_W N^* / \kappa) \cdot \xi / (\gamma + \alpha + \mu) \cdot (1/\delta)$ multiplies shedding $\xi / (\gamma+\alpha+\mu)$, aquatic persistence time $1/\delta$ and water-to-human uptake $\beta_W N^* / \kappa$.
-\item Water chlorination and sanitation increase $\delta$, shrinking $\R_{0,W}(\delta)$ hyperbolically without affecting $\R_{0,D}$, whereas oral vaccination $\nu$ scales \emph{both} pathways simultaneously by $\chi(\nu) \in (1-\varepsilon, 1]$.
+\item $\R_{0,D} = \beta_D / (\gamma + \alpha + \mu)$ counts secondary infections generated via person-to-person household contact over one infectious period $1/(\gamma + \alpha + \mu)$
+\item $\R_{0,W}(\delta) = (\beta_W N^* / \kappa) \cdot \xi / (\gamma + \alpha + \mu) \cdot (1/\delta)$ multiplies shedding $\xi / (\gamma+\alpha+\mu)$, aquatic persistence time $1/\delta$ and water-to-human uptake $\beta_W N^* / \kappa$
+\item Water chlorination and sanitation increase $\delta$, shrinking $\R_{0,W}(\delta)$ hyperbolically without affecting $\R_{0,D}$, whereas oral vaccination $\nu$ scales \emph{both} pathways simultaneously by $\chi(\nu) \in (1-\varepsilon, 1]$
 \end{itemize}
 \end{frame}
 
@@ -438,7 +437,7 @@ Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\
 
 
 \begin{frame}[fragile]{Symbolic verification in 14 lines of \code{SymPy}}
-Excerpt from \code{CODE/L03-symbolic-r0.py}:
+Excerpt from \code{CODE/L03-symbolic-r0.py}
 \begin{lstlisting}[style=PythonStyle]
 # Human mass balance check: dS + dV + dI + dR == Lambda - mu * N - alpha * I
 assert sp.simplify(dS + dV + dI + dR - (Lambda - mu * N - alpha * I)) == 0
@@ -454,15 +453,15 @@ K_ngm = sp.simplify(F_mat * V_mat.inv())
 R_c_sym = [sp.factor(ev) for ev in K_ngm.eigenvals() if sp.simplify(ev) != 0][0]
 \end{lstlisting}
 \vfill
-Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_{\text{mat}}^{-1})$ to $<10^{-12}$.
+Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_{\text{mat}}^{-1})$ to $<10^{-12}$
 \end{frame}
 
 
 \begin{frame}{Summary of Lecture 3 and companion scripts}
 \begin{itemize}
-\item \boldimportant{Surveillance extraction}: pair automaton-masked JSON with conservation invariants ($I_{\text{Pf}} + I_{\text{Pv}} = I$, $C_w - C_{w-1} = I_w$) to catch tally errors automatically.
-\item \boldimportant{Parametrisation}: ground every rate in unit-sphere retrieved passages with verbatim quotes and explicit dimensional conversion to $\text{day}^{-1}$.
-\item \boldimportant{Threshold analysis}: delegate next-generation Jacobians and spectral radii to \code{SymPy} and Julia rather than prose completions.
+\item \boldimportant{Surveillance extraction}: pair automaton-masked JSON with conservation invariants ($I_{\text{Pf}} + I_{\text{Pv}} = I$, $C_w - C_{w-1} = I_w$) to catch tally errors automatically
+\item \boldimportant{Parametrisation}: ground every rate in unit-sphere retrieved passages with verbatim quotes and explicit dimensional conversion to $\text{day}^{-1}$
+\item \boldimportant{Threshold analysis}: delegate next-generation Jacobians and spectral radii to \code{SymPy} and Julia rather than prose completions
 \end{itemize}
 \vfill
 \begin{center}

@@ -89,15 +89,15 @@
 \SSsection{From formulation to simulation, calibration and critique}
 
 \begin{frame}{Closing the loop of the modelling cycle}
-In Lecture~3, we examined surveillance extraction, literature-grounded parametrisation and symbolic verification of $\R_c$.
+In Lecture~3, we examined surveillance extraction, literature-grounded parametrisation and symbolic verification of $\R_c$
 \vfill
-Today we examine the second half of the modelling workflow:
+Today we examine the second half of the modelling workflow
 \begin{enumerate}
-\item \boldimportant{Case study 4 (Simulation and calibration)}: Cross-checking deterministic ODEs against exact stochastic simulations in Julia and R, and exposing the \emph{prevalence-versus-incidence calibration trap}.
+\item \boldimportant{Case study 4 (Simulation and calibration)}: Cross-checking deterministic ODEs against exact stochastic simulations in Julia and R, and exposing the \emph{prevalence-versus-incidence calibration trap}
 \vfill
-\item \boldimportant{Case study 5 (Neural-mechanistic hybrids)}: Embedding a $37$-parameter neural network inside a mechanistic \code{SIRS} ODE on a laptop CPU to learn bimodal seasonal transmission $\beta(t)$ in Gamo Zone.
+\item \boldimportant{Case study 5 (Neural-mechanistic hybrids)}: Embedding a $37$-parameter neural network inside a mechanistic \code{SIRS} ODE on a laptop CPU to learn bimodal seasonal transmission $\beta(t)$ in Gamo Zone
 \vfill
-\item \boldimportant{Case study 6 (Spatial coupling and synthesis)}: Auditing conservation laws on a $5$-patch Southern Rift Valley metapopulation model and formulating a practical verification checklist.
+\item \boldimportant{Case study 6 (Spatial coupling and synthesis)}: Auditing conservation laws on a $5$-patch Southern Rift Valley metapopulation model and formulating a practical verification checklist
 \end{enumerate}
 \end{frame}
 
@@ -109,23 +109,23 @@ Today we examine the second half of the modelling workflow:
 \SSsection{Case study 4 -- Multi-language simulation and the incidence trap}
 
 \begin{frame}{Where code generation genuinely accelerates research}
-Translating an interactive R prototype (\code{deSolve}) into a compiled Julia ensemble script (\code{CODE/run-L04-ctmc-check.jl}) or Python optimiser is tedious for non-programmers and well-suited to small coder models (\code{qwen2.5-coder:3b}).
+Translating an interactive R prototype (\code{deSolve}) into a compiled Julia ensemble script (\code{CODE/run-L04-ctmc-check.jl}) or Python optimiser is tedious for non-programmers and well-suited to small coder models (\code{qwen2.5-coder:3b})
 \vfill
-However, syntax that runs without throwing an exception can still be \boldimportant{mathematically wrong}:
+However, syntax that runs without throwing an exception can still be \boldimportant{mathematically wrong}
 \begin{itemize}
-\item Off-by-one indexing in Julia ($1$-based) versus Python ($0$-based).
-\item Confusing standard incidence $\beta S I / N$ with mass-action incidence $\beta S I$ when $N = 192{,}043$.
-\item Fitting the wrong state variable to surveillance data.
+\item Off-by-one indexing in Julia ($1$-based) versus Python ($0$-based)
+\item Confusing standard incidence $\beta S I / N$ with mass-action incidence $\beta S I$ when $N = 192{,}043$
+\item Fitting the wrong state variable to surveillance data
 \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Cross-checking deterministic ODEs against exact CTMC ensembles}
-A reliable safeguard when translating an epidemic model is to compare two independent mathematical formulations of the same process (connecting to J.~Watmough's stochastic epidemic lectures):
+A reliable safeguard when translating an epidemic model is to compare two independent mathematical formulations of the same process (connecting to J.~Watmough's stochastic epidemic lectures)
 \vfill
 \begin{itemize}
-\item In \code{CODE/run-L04-ctmc-check.jl}, $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}) realisations ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$) are compared against fourth-order Runge--Kutta integration.
-\item Notice why the unconditional \code{CTMC} mean sits slightly below the deterministic trajectory: minor outbreaks extinguish early with branching-process probability $\approx (1/\R_0)^{I_0}$, whereas major outbreaks track the fluid limit closely.
+\item In \code{CODE/run-L04-ctmc-check.jl}, $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}) realisations ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$) are compared against fourth-order Runge--Kutta integration
+\item Notice why the unconditional \code{CTMC} mean sits slightly below the deterministic trajectory: minor outbreaks extinguish early with branching-process probability $\approx (1/\R_0)^{I_0}$, whereas major outbreaks track the fluid limit closely
 \end{itemize}
 \end{frame}
 
@@ -134,24 +134,24 @@ A reliable safeguard when translating an epidemic model is to compare two indepe
 
 
 \begin{frame}{The prevalence-versus-incidence calibration trap}
-Prompt almost any language model with: \emph{``Write R code to fit an SIR ODE model to weekly reported malaria cases.''}
+Prompt almost any language model with: \emph{``Write R code to fit an SIR ODE model to weekly reported malaria cases''}
 \vfill
-Nine times out of ten, the generated objective function writes \code{sum((sol\$I - weekly\_cases)\^{}2)}, equating two fundamentally different mathematical objects:
+Nine times out of ten, the generated objective function writes \code{sum((sol\$I - weekly\_cases)\^{}2)}, equating two fundamentally different mathematical objects
 \begin{itemize}
-\item \boldimportant{Point prevalence} $I(t_w)$: number of individuals currently infectious at instant $t_w$ (a \emph{state} with units of persons).
-\item \boldimportant{Integrated weekly incidence} $Y_w$: number of \emph{new} infections occurring over $(t_{w-1}, t_w]$, obtained by augmenting the ODE with an accumulator $C'(t) = \beta S(t) I(t)/N$:
+\item \boldimportant{Point prevalence} $I(t_w)$: number of individuals currently infectious at instant $t_w$ (a \emph{state} with units of persons)
+\item \boldimportant{Integrated weekly incidence} $Y_w$: number of \emph{new} infections occurring over $(t_{w-1}, t_w]$, obtained by augmenting the ODE with an accumulator $C'(t) = \beta S(t) I(t)/N$
 \[
-\IE[Y_w] = \rho \int_{t_{w-1}}^{t_w} \beta \frac{S(u) I(u)}{N}\,du = \rho\bigl(C(t_w) - C(t_{w-1})\bigr).
+\IE[Y_w] = \rho \int_{t_{w-1}}^{t_w} \beta \frac{S(u) I(u)}{N}\,du = \rho\bigl(C(t_w) - C(t_{w-1})\bigr)
 \]
 \end{itemize}
 \vfill
-When the reporting interval $\Delta t = 7\text{ days}$ exceeds the mean infectious stay $1/\gamma = 4\text{ days}$, $\Delta C_w \approx (\gamma \Delta t) I(t_w) = 1.75 \, I(t_w)$!
+When the reporting interval $\Delta t = 7\text{ days}$ exceeds the mean infectious stay $1/\gamma = 4\text{ days}$, $\Delta C_w \approx (\gamma \Delta t) I(t_w) = 1.75 \, I(t_w)$
 \end{frame}
 
 
 \begin{frame}{Synthetic-data parameter recovery audit}
 
-In \code{CODE/L04-incidence-fitting-audit.R}, we simulate Poisson weekly case counts from known ground truth ($\beta = 0.45\text{ day}^{-1}$, $\gamma = 0.25\text{ day}^{-1}$, $\R_0 = 1.80$) and test both objectives:
+In \code{CODE/L04-incidence-fitting-audit.R}, we simulate Poisson weekly case counts from known ground truth ($\beta = 0.45\text{ day}^{-1}$, $\gamma = 0.25\text{ day}^{-1}$, $\R_0 = 1.80$) and test both objectives
 \vfill
 \begin{center}
 \scriptsize
@@ -168,7 +168,7 @@ Correct accumulator fit (Delta C\_w matched via Poisson likelihood) & 0.452 & 0.
 \end{tabular}
 \end{center}
 \vfill
-Look at row~2: matching $I(t_w)$ to weekly cases visually passes through the data points while estimating an infectious period nearly \boldimportant{twice as long as truth} and inflating $\widehat{\R}_0$!
+Look at row~2: matching $I(t_w)$ to weekly cases visually passes through the data points while estimating an infectious period nearly \boldimportant{twice as long as truth} and inflating $\widehat{\R}_0$
 \end{frame}
 
 
@@ -176,7 +176,7 @@ Look at row~2: matching $I(t_w)$ to weekly cases visually passes through the dat
 
 
 \begin{frame}[fragile]{Correct accumulator likelihood in R (\code{deSolve})}
-Excerpt from \code{CODE/L04-incidence-fitting-audit.R}:
+Excerpt from \code{CODE/L04-incidence-fitting-audit.R}
 \begin{lstlisting}[style=RStyle]
 # Augment state (S, I, R) with cumulative infections C'(t) = beta * S * I / N
 sir_accumulator_rhs <- function(t, state, parms) {
@@ -200,16 +200,16 @@ neg_loglik <- sum(weekly_incidence - obs_cases * log(pmax(1e-8, weekly_incidence
 \SSsection{Case study 5 -- Seasonal neural-mechanistic ODEs on a laptop CPU}
 
 \begin{frame}{Combining mechanistic conservation laws with flexible forcing}
-In Gamo Zone and neighbouring South Omo (\code{PMC11769955}), malaria incidence displays asymmetric \boldimportant{bimodal seasonality}:
+In Gamo Zone and neighbouring South Omo (\code{PMC11769955}), malaria incidence displays asymmetric \boldimportant{bimodal seasonality}
 \begin{itemize}
-\item A secondary peak in April--June following the \emph{belg} rains.
-\item A major peak in September--December following the \emph{kiremt} rains.
+\item A secondary peak in April--June following the \emph{belg} rains
+\item A major peak in September--December following the \emph{kiremt} rains
 \end{itemize}
 \vfill
-Compare the limitations of our two earlier tools:
+Compare the limitations of our two earlier tools
 \begin{itemize}
-\item A constant-$\beta$ \code{SIRS} ODE conserves $S+I+R=N$ and keeps states positive, yet damps out to a flat equilibrium.
-\item A black-box feedforward network $\hat{y}(t) = f_{\btheta}(t)$ fits training weeks, yet drifts off on held-out years and reveals nothing about $\beta(t)$.
+\item A constant-$\beta$ \code{SIRS} ODE conserves $S+I+R=N$ and keeps states positive, yet damps out to a flat equilibrium
+\item A black-box feedforward network $\hat{y}(t) = f_{\btheta}(t)$ fits training weeks, yet drifts off on held-out years and reveals nothing about $\beta(t)$
 \end{itemize}
 \end{frame}
 
@@ -218,13 +218,13 @@ Compare the limitations of our two earlier tools:
 \begin{importantdefinition}[Seasonal \code{SIRS} universal differential equation]
 Embed a bounded two-layer neural map $\beta_{\btheta} : \IR \to (0, \beta_{\max})$ inside the mechanistic \code{SIRS} vector field
 \begin{align*}
-S' &= \mu(N - S) - \beta_{\btheta}(t)\frac{S I}{N} + \omega R, \\
-I' &= \beta_{\btheta}(t)\frac{S I}{N} - (\gamma + \mu) I, \\
-R' &= \gamma I - (\omega + \mu) R,
+S' &= \mu(N - S) - \beta_{\btheta}(t)\frac{S I}{N} + \omega R \\
+I' &= \beta_{\btheta}(t)\frac{S I}{N} - (\gamma + \mu) I \\
+R' &= \gamma I - (\omega + \mu) R
 \end{align*}
 where $\bphi(t) = \bigl(\cos(\omega_0 t), \sin(\omega_0 t), \cos(2\omega_0 t), \sin(2\omega_0 t)\bigr)^T \in \IR^4$ ($\omega_0 = 2\pi/365$) and
 \[
-\beta_{\btheta}(t) = \frac{\beta_{\max}}{1 + \exp\!\bigl(-(\bw_2^T \tanh(W_1 \bphi(t) + \bb_1) + b_2)\bigr)}.
+\beta_{\btheta}(t) = \frac{\beta_{\max}}{1 + \exp\!\bigl(-(\bw_2^T \tanh(W_1 \bphi(t) + \bb_1) + b_2)\bigr)}
 \]
 \end{importantdefinition}
 \end{frame}
@@ -232,21 +232,20 @@ where $\bphi(t) = \bigl(\cos(\omega_0 t), \sin(\omega_0 t), \cos(2\omega_0 t), \
 
 \begin{frame}{Structural guarantees and CPU-only training}
 \begin{importantproperty}[Conservation and positivity for all neural weights]
-Because the logistic output layer maps $\IR$ strictly into $(0, \beta_{\max})$ for \emph{every} $\btheta \in \IR^P$:
+Because the logistic output layer maps $\IR$ strictly into $(0, \beta_{\max})$ for \emph{every} $\btheta \in \IR^P$
 \begin{enumerate}
-\item The non-negative cone $\IRplus^3$ remains positively invariant for any weight vector $\btheta$.
-\item Summing the three equations gives $(S + I + R)' = \mu(N - (S+I+R))$, so $S(0)+I(0)+R(0)=N$ implies $S(t)+I(t)+R(t)=N$ for all $t \ge 0$ identically.
+\item The non-negative cone $\IRplus^3$ remains positively invariant for any weight vector $\btheta$
+\item Summing the three equations gives $(S + I + R)' = \mu(N - (S+I+R))$, so $S(0)+I(0)+R(0)=N$ implies $S(t)+I(t)+R(t)=N$ for all $t \ge 0$ identically
 \end{enumerate}
 \end{importantproperty}
 \vfill
-With hidden width $m = 6$, $\btheta = (W_1, \bb_1, \bw_2, b_2)$ contains only \boldimportant{$P = 6\times 4 + 6 + 6 + 1 = 37$ scalar parameters}!
-Trust-region least squares through a fourth-order Runge--Kutta integrator (\code{CODE/run-L04-seasonal-ude-cpu.py}) trains in about a minute on a $2$-core laptop CPU with zero GPU.
+With hidden width $m = 6$, $\btheta = (W_1, \bb_1, \bw_2, b_2)$ contains only \boldimportant{$P = 6\times 4 + 6 + 6 + 1 = 37$ scalar parameters}! Trust-region least squares through a fourth-order Runge--Kutta integrator (\code{CODE/run-L04-seasonal-ude-cpu.py}) trains in about a minute on a $2$-core laptop CPU with zero GPU
 \end{frame}
 
 
 \begin{frame}{Training and Year-3 forecast comparison on CPU}
 
-Models trained on Years~1--2 (Weeks $1$--$104$) of Gamo Zone bimodal weekly cases ($N = 192{,}043$) and evaluated out-of-sample on Year~3 (Weeks $105$--$156$):
+Models trained on Years~1--2 (Weeks $1$--$104$) of Gamo Zone bimodal weekly cases ($N = 192{,}043$) and evaluated out-of-sample on Year~3 (Weeks $105$--$156$)
 \vfill
 \begin{center}
 \scriptsize
@@ -263,7 +262,7 @@ Hybrid seasonal SIRS UDE & 37 & 72.57 & 6.3 & 10.4 & Yes \\
 \end{tabular}
 \end{center}
 \vfill
-The $37$-parameter UDE achieves the lowest out-of-sample forecast error while recovering the unobserved bimodal transmission curve $\beta(t)$.
+The $37$-parameter UDE achieves the lowest out-of-sample forecast error while recovering the unobserved bimodal transmission curve $\beta(t)$
 \end{frame}
 
 
@@ -274,12 +273,12 @@ The $37$-parameter UDE achieves the lowest out-of-sample forecast error while re
 
 
 \begin{frame}{Scope limits of calendar-periodic UDEs}
-Stating plainly what this hybrid model can and cannot do:
+Stating plainly what this hybrid model can and cannot do
 \vfill
 \begin{itemize}
-\item Because $\bphi(t)$ depends on calendar phase $2\pi t/365$, $\beta_{\btheta}(t)$ learns the \emph{recurring seasonal cycle} cleanly and allows calculation of $\R_{\text{eff}}(t) = (\beta_{\btheta}(t)/(\gamma+\mu))(S(t)/N)$.
-\item It \boldimportant{cannot} anticipate an anomalous El Ni\~no flood, a sudden vector invasion (\emph{Anopheles stephensi}) or an unscheduled indoor residual spraying campaign unless $\beta_{\btheta}$ is driven by measured rainfall, temperature and intervention covariates $\bz(t)$ rather than $t \bmod 365$ alone.
-\item Furthermore, reporting fraction $\rho$ and baseline transmission scale $\beta_{\max}$ trade off multiplicatively unless anchored by an external seroprevalence or clinical-care survey.
+\item Because $\bphi(t)$ depends on calendar phase $2\pi t/365$, $\beta_{\btheta}(t)$ learns the \emph{recurring seasonal cycle} cleanly and allows calculation of $\R_{\text{eff}}(t) = (\beta_{\btheta}(t)/(\gamma+\mu))(S(t)/N)$
+\item It \boldimportant{cannot} anticipate an anomalous El Ni\~no flood, a sudden vector invasion (\emph{Anopheles stephensi}) or an unscheduled indoor residual spraying campaign unless $\beta_{\btheta}$ is driven by measured rainfall, temperature and intervention covariates $\bz(t)$ rather than $t \bmod 365$ alone
+\item Furthermore, reporting fraction $\rho$ and baseline transmission scale $\beta_{\max}$ trade off multiplicatively unless anchored by an external seroprevalence or clinical-care survey
 \end{itemize}
 \end{frame}
 
@@ -291,7 +290,7 @@ Stating plainly what this hybrid model can and cannot do:
 \SSsection{Case study 6 -- Southern Rift Valley spatial prototyping}
 
 \begin{frame}{Coupling five cities along the Southern Rift Valley road corridor}
-Highland and mid-altitude Ethiopian cities exchange thousands of daily bus and truck passengers with lowland Rift Valley endemic zones (linking to M.~Y.~Dawed's spatial patch lectures):
+Highland and mid-altitude Ethiopian cities exchange thousands of daily bus and truck passengers with lowland Rift Valley endemic zones (linking to M.~Y.~Dawed's spatial patch lectures)
 \vfill
 \begin{center}
 \begin{tikzpicture}[scale=0.73, every node/.style={transform shape}, >=Latex,
@@ -311,38 +310,38 @@ Highland and mid-altitude Ethiopian cities exchange thousands of daily bus and t
 \end{tikzpicture}
 \end{center}
 \vfill
-Notice the heterogeneity: \textbf{Arba Minch} and \textbf{Jinka} are lowland sources ($\R_{0,p} > 1$), whereas \textbf{Wolaita Sodo} and \textbf{Addis Ababa} are cooler highland sinks ($\R_{0,p} < 1$).
+Notice the heterogeneity: \textbf{Arba Minch} and \textbf{Jinka} are lowland sources ($\R_{0,p} > 1$), whereas \textbf{Wolaita Sodo} and \textbf{Addis Ababa} are cooler highland sinks ($\R_{0,p} < 1$)
 \end{frame}
 
 
 \begin{frame}{Multi-patch movement operator and the transpose bug}
 Stacking patch states into $\bS, \bI, \bR \in \IR^P$ ($P = 5$), the coupled system reads
 \[
-\bS' = -\bLambda(\bS, \bI) + M \bS,
+\bS' = -\bLambda(\bS, \bI) + M \bS
 \qquad
-\bI' = \bLambda(\bS, \bI) - \Gamma \bI + M \bI,
+\bI' = \bLambda(\bS, \bI) - \Gamma \bI + M \bI
 \qquad
-\bR' = \Gamma \bI + M \bR,
+\bR' = \Gamma \bI + M \bR
 \]
-where $\Lambda_p(\bS, \bI) = \beta_p S_p I_p / N_p$, $\Gamma = \diag(\gamma_1, \dots, \gamma_P)$ and $M = [m_{pq}] \in \M_{P,P}(\IR)$ has off-diagonal travel rates $m_{pq} \ge 0$ \boldimportant{into $p$ from $q$}.
+where $\Lambda_p(\bS, \bI) = \beta_p S_p I_p / N_p$, $\Gamma = \diag(\gamma_1, \dots, \gamma_P)$ and $M = [m_{pq}] \in \M_{P,P}(\IR)$ has off-diagonal travel rates $m_{pq} \ge 0$ \boldimportant{into $p$ from $q$}
 \vfill
 \begin{importantremark}[The zero-column-sum conservation check]
-Summing total residents $\sum_{p=1}^P (S_p + I_p + R_p)' = \bone^T M (\bS + \bI + \bR)$ vanishes for all states if and only if \boldimportant{every column of $M$ sums to zero}:
+Summing total residents $\sum_{p=1}^P (S_p + I_p + R_p)' = \bone^T M (\bS + \bI + \bR)$ vanishes for all states if and only if \boldimportant{every column of $M$ sums to zero}
 \[
 m_{qq} = -\sum_{p \neq q} m_{pq}
 \quad\Longleftrightarrow\quad
-\bone^T M = \bzero^T.
+\bone^T M = \bzero^T
 \]
-LLM-generated spatial scripts routinely set $m_{pp} = -\sum_{q\neq p} m_{pq}$ (zero \emph{row} sums), creating or destroying population whenever patch sizes $N_q$ differ!
+LLM-generated spatial scripts routinely set $m_{pp} = -\sum_{q\neq p} m_{pq}$ (zero \emph{row} sums), creating or destroying population whenever patch sizes $N_q$ differ
 \end{importantremark}
 \end{frame}
 
 
 \begin{frame}{Global next-generation threshold and highland spillover}
 
-At the disease-free equilibrium, $F = \diag(\beta_1, \dots, \beta_P)$ and $V_{\text{mat}} = \Gamma - M$ (an invertible M-matrix), giving global threshold $\R_0^{\text{global}} = \rho(F V_{\text{mat}}^{-1}) = 1.996$.
+At the disease-free equilibrium, $F = \diag(\beta_1, \dots, \beta_P)$ and $V_{\text{mat}} = \Gamma - M$ (an invertible M-matrix), giving global threshold $\R_0^{\text{global}} = \rho(F V_{\text{mat}}^{-1}) = 1.996$
 \vfill
-Seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.jl} produces:
+Seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.jl} produces
 \vfill
 \begin{center}
 \footnotesize
@@ -360,7 +359,7 @@ Jinka & 1490 & 98,000 & 2.11 & 44 & 16404.0 \\
 \end{tabular}
 \end{center}
 \vfill
-Even though Wolaita Sodo ($\R_{0,3}=0.89$) and Addis Ababa ($\R_{0,1}=0.44$) cannot sustain endemic transmission alone, road mobility imports substantial delayed spillover cases!
+Even though Wolaita Sodo ($\R_{0,3}=0.89$) and Addis Ababa ($\R_{0,1}=0.44$) cannot sustain endemic transmission alone, road mobility imports substantial delayed spillover cases
 \end{frame}
 
 
@@ -374,34 +373,34 @@ Even though Wolaita Sodo ($\R_{0,3}=0.89$) and Addis Ababa ($\R_{0,1}=0.44$) can
 \SSsection{Closing synthesis -- Scientific temperament in the age of genAI}
 
 \begin{frame}{Pathology 1: sycophancy and ``kitchen-sink'' models}
-Recall from Lecture~1 that preference-aligned assistants are rewarded for agreeable, elaborate answers.
+Recall from Lecture~1 that preference-aligned assistants are rewarded for agreeable, elaborate answers
 \vfill
-If you ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, hospitalised, vector-larval and six age groups to fit 10 weeks of Arba Minch malaria tallies?''}, it will praise the idea and output a $24$-equation system with $45$ unidentifiable parameters!
+If you ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, hospitalised, vector-larval and six age groups to fit 10 weeks of Arba Minch malaria tallies?''}, it will praise the idea and output a $24$-equation system with $45$ unidentifiable parameters
 \vfill
 \begin{itemize}
-\item Adding compartments without matching measurements does \boldimportant{not} make a model more realistic; it destroys structural and practical identifiability.
-\item You, the mathematician, are responsible for parsimony: start with the smallest deliberately simplified model that addresses the biological question.
+\item Adding compartments without matching measurements does \boldimportant{not} make a model more realistic; it destroys structural and practical identifiability
+\item You, the mathematician, are responsible for parsimony: start with the smallest deliberately simplified model that addresses the biological question
 \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Five mandatory checks before trusting AI-assisted work}
 \begin{enumerate}
-\item \boldimportant{Dimensional and conservation unit tests}: assert $\bone^T M = \bzero^T$, $(S+I+R)' = 0$ (or $\Lambda - \mu N$), $f_i(\bx) \ge 0$ at $x_i = 0$ and explicit $\text{year}^{-1} \to \text{day}^{-1}$ scaling in code.
+\item \boldimportant{Dimensional and conservation unit tests}: assert $\bone^T M = \bzero^T$, $(S+I+R)' = 0$ (or $\Lambda - \mu N$), $f_i(\bx) \ge 0$ at $x_i = 0$ and explicit $\text{year}^{-1} \to \text{day}^{-1}$ scaling in code
 \vfill
-\item \boldimportant{Symbolic threshold verification}: verify every DFE and next-generation spectral radius $\rho(F V_{\text{mat}}^{-1})$ in \code{SymPy} or Julia, never in chat prose.
+\item \boldimportant{Symbolic threshold verification}: verify every DFE and next-generation spectral radius $\rho(F V_{\text{mat}}^{-1})$ in \code{SymPy} or Julia, never in chat prose
 \vfill
-\item \boldimportant{Observation-model alignment}: fit integrated incidence $\Delta C_w$ (not point prevalence $I(t_w)$) to weekly case counts and track testing volume $T_w$.
+\item \boldimportant{Observation-model alignment}: fit integrated incidence $\Delta C_w$ (not point prevalence $I(t_w)$) to weekly case counts and track testing volume $T_w$
 \vfill
-\item \boldimportant{Synthetic ground-truth recovery}: simulate noisy synthetic data from known parameters and prove your optimiser recovers them before touching clinic data.
+\item \boldimportant{Synthetic ground-truth recovery}: simulate noisy synthetic data from known parameters and prove your optimiser recovers them before touching clinic data
 \vfill
-\item \boldimportant{Verbatim provenance}: verify every cited DOI and parameter value against the primary PDF text.
+\item \boldimportant{Verbatim provenance}: verify every cited DOI and parameter value against the primary PDF text
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{Complete offline repository map}
-Everything shown across Lectures~1--4 runs offline on an $8\text{ GB}$ laptop from this repository:
+Everything shown across Lectures~1--4 runs offline on an $8\text{ GB}$ laptop from this repository
 \vfill
 \begin{center}
 \scriptsize
@@ -421,7 +420,7 @@ Everything shown across Lectures~1--4 runs offline on an $8\text{ GB}$ laptop fr
 \end{tabular}
 \end{center}
 \vfill
-Thank you, and enjoy experimenting critically with these tools during the Arba Minch school!
+Thank you, and enjoy experimenting critically with these tools during the Arba Minch school
 \end{frame}
 
 \end{document}

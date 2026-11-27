@@ -48,33 +48,32 @@ cat(input_setup)
 \SSsection{Hardware arithmetic on a modest laptop}
 
 \begin{frame}{From mathematical maps to physical memory}
-In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parameterised by $\btheta \in \IR^P$.
+In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parameterised by $\btheta \in \IR^P$
 \vfill
-To run that map on a 2 to 3 year old laptop (4 to 8 CPU cores, $8\text{ GB}$ of system RAM and no discrete GPU), two physical quantities govern everything:
+To run that map on a 2 to 3 year old laptop (4 to 8 CPU cores, $8\text{ GB}$ of system RAM and no discrete GPU), two physical quantities govern everything
 \begin{enumerate}
-\item \boldimportant{Memory capacity} (bytes required to hold parameters $\btheta$ and intermediate prefix matrices in RAM).
+\item \boldimportant{Memory capacity} (bytes required to hold parameters $\btheta$ and intermediate prefix matrices in RAM)
 \vfill
-\item \boldimportant{Memory bandwidth} (bytes per second that the CPU can stream from main memory into its vector registers).
+\item \boldimportant{Memory bandwidth} (bytes per second that the CPU can stream from main memory into its vector registers)
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{Parameter optimisation versus forward evaluation}
-Fitting $\btheta \in \IR^P$ by gradient-based empirical risk minimisation requires storing four distinct objects in memory simultaneously:
+Fitting $\btheta \in \IR^P$ by gradient-based empirical risk minimisation requires storing four distinct objects in memory simultaneously
 \begin{itemize}
-\item The parameter vector $\btheta$ ($2$ to $4$ bytes per scalar).
-\item The reverse-mode gradient vector $\nabla_{\btheta}\L(\btheta)$ ($2$ to $4$ bytes per scalar).
-\item First- and second-moment running averages for adaptive step-size preconditioning ($8$ bytes per scalar).
-\item All intermediate forward activations $\bz^{(\ell)}, \ba^{(\ell)}$ across every layer $\ell$ and sequence position needed by the transposed Jacobians.
+\item The parameter vector $\btheta$ ($2$ to $4$ bytes per scalar)
+\item The reverse-mode gradient vector $\nabla_{\btheta}\L(\btheta)$ ($2$ to $4$ bytes per scalar)
+\item First- and second-moment running averages for adaptive step-size preconditioning ($8$ bytes per scalar)
+\item All intermediate forward activations $\bz^{(\ell)}, \ba^{(\ell)}$ across every layer $\ell$ and sequence position needed by the transposed Jacobians
 \end{itemize}
 \vfill
-Altogether, full parameter training consumes roughly $16 P$ bytes plus activation memory ($\ge 48\text{ GB}$ for a $3\text{B}$ model).
-Forward evaluation (\emph{inference}) discards gradients, optimiser states and intermediate layer histories, reducing the footprint by nearly an order of magnitude.
+Altogether, full parameter training consumes roughly $16 P$ bytes plus activation memory ($\ge 48\text{ GB}$ for a $3\text{B}$ model). Forward evaluation (\emph{inference}) discards gradients, optimiser states and intermediate layer histories, reducing the footprint by nearly an order of magnitude
 \end{frame}
 
 
 \begin{frame}{Floating-point and integer scalar representations}
-On digital hardware, each real entry $w \in \IR$ of a weight matrix $W \in \M_{m,n}(\IR)$ is approximated using a fixed bit-width $b$:
+On digital hardware, each real entry $w \in \IR$ of a weight matrix $W \in \M_{m,n}(\IR)$ is approximated using a fixed bit-width $b$
 \vfill
 \begin{center}
 \scriptsize
@@ -91,34 +90,32 @@ Block \code{INT4} (\code{Q4\_K\_M}) & $\approx 4.65$ & $0.58$ & Standard $8\text
 \end{tabular}
 \end{center}
 \vfill
-Reducing $b$ from $16$ bits to $\approx 4.65$ bits shrinks a $3 \times 10^9$-parameter model from $6.0\text{ GB}$ down to $\approx 1.9\text{ GB}$, allowing it to reside comfortably inside $8\text{ GB}$ of laptop RAM.
+Reducing $b$ from $16$ bits to $\approx 4.65$ bits shrinks a $3 \times 10^9$-parameter model from $6.0\text{ GB}$ down to $\approx 1.9\text{ GB}$, allowing it to reside comfortably inside $8\text{ GB}$ of laptop RAM
 \end{frame}
 
 
 \begin{frame}{Blockwise affine scalar discretisation}
 \begin{importantdefinition}[Blockwise scalar discretisation]
-Partition the flattened entries of $W \in \M_{m,n}(\IR)$ into contiguous blocks $\bw^{(g)} \in \IR^B$ of length $B$ (typically $B = 32$).
-For target bit-width $b \in \IN$ with $q_{\max} = 2^{b-1}-1$, define on each block $g$ the scale factor and integer code vector
+Partition the flattened entries of $W \in \M_{m,n}(\IR)$ into contiguous blocks $\bw^{(g)} \in \IR^B$ of length $B$ (typically $B = 32$). For target bit-width $b \in \IN$ with $q_{\max} = 2^{b-1}-1$, define on each block $g$ the scale factor and integer code vector
 \[
-s_g = \frac{\|\bw^{(g)}\|_\infty}{q_{\max}},
+s_g = \frac{\|\bw^{(g)}\|_\infty}{q_{\max}}
 \qquad
-q_i^{(g)} = \operatorname{round}\!\left(\frac{w_i^{(g)}}{s_g}\right) \in \{-q_{\max}, \dots, q_{\max}\},
+q_i^{(g)} = \operatorname{round}\!\left(\frac{w_i^{(g)}}{s_g}\right) \in \{-q_{\max}, \dots, q_{\max}\}
 \]
-reconstructing $\widetilde{w}_i^{(g)} = s_g \, q_i^{(g)}$ during matrix-vector multiplication.
+reconstructing $\widetilde{w}_i^{(g)} = s_g \, q_i^{(g)}$ during matrix-vector multiplication
 \end{importantdefinition}
 \vfill
-In machine-learning parlance, this piecewise-uniform grid projection is called \emph{block quantisation} (implemented in formats such as \code{GGUF}).
-Storing one $16$-bit scale $s_g$ per $B = 32$ weights adds only $16/32 = 0.5$ bits per parameter.
+In machine-learning parlance, this piecewise-uniform grid projection is called \emph{block quantisation} (implemented in formats such as \code{GGUF}). Storing one $16$-bit scale $s_g$ per $B = 32$ weights adds only $16/32 = 0.5$ bits per parameter
 \end{frame}
 
 
 \begin{frame}{Why blockwise scaling outperforms global scaling}
-Trained self-attention and MLP matrices are empirically heavy-tailed: a handful of coordinate channels have magnitudes $5\times$ to $10\times$ larger than the bulk standard deviation.
+Trained self-attention and MLP matrices are empirically heavy-tailed: a handful of coordinate channels have magnitudes $5\times$ to $10\times$ larger than the bulk standard deviation
 \vfill
 \begin{itemize}
-\item Under a \boldimportant{single global scale} $s = \|W\|_\infty / q_{\max}$, one large outlier inflates $s$, widening the rounding interval $[-s/2, s/2]$ across all $mn$ entries and collapsing small weights to zero.
+\item Under a \boldimportant{single global scale} $s = \|W\|_\infty / q_{\max}$, one large outlier inflates $s$, widening the rounding interval $[-s/2, s/2]$ across all $mn$ entries and collapsing small weights to zero
 \vfill
-\item Under \boldimportant{blockwise scaling} ($B = 32$), an outlier perturbs only the $31$ neighbours sharing its block, keeping the global Frobenius error $\|W - \widetilde{W}\|_F / \|W\|_F$ small even at $b = 4$ bits.
+\item Under \boldimportant{blockwise scaling} ($B = 32$), an outlier perturbs only the $31$ neighbours sharing its block, keeping the global Frobenius error $\|W - \widetilde{W}\|_F / \|W\|_F$ small even at $b = 4$ bits
 \end{itemize}
 \end{frame}
 
@@ -129,33 +126,33 @@ print(build_plot_L02_quantisation_error(use_title = TRUE))
 
 
 \begin{frame}{Growing prefix buffers during autoregressive evaluation}
-Recall from Lecture~1 that generating symbol $t+1$ requires the last row of the causal attention product $P^{(t)} V^{(t)}$, where $K^{(t)} = X^{(t)} W_K$ and $V^{(t)} = X^{(t)} W_V$ have $t$ rows.
+Recall from Lecture~1 that generating symbol $t+1$ requires the last row of the causal attention product $P^{(t)} V^{(t)}$, where $K^{(t)} = X^{(t)} W_K$ and $V^{(t)} = X^{(t)} W_V$ have $t$ rows
 \vfill
 \begin{itemize}
-\item Recomputing $X^{(t)} W_K$ from scratch at every step $t = 1, \dots, n$ would cost $O(n^2 d d_k)$ floating-point operations.
+\item Recomputing $X^{(t)} W_K$ from scratch at every step $t = 1, \dots, n$ would cost $O(n^2 d d_k)$ floating-point operations
 \vfill
-\item Instead, engines append the newly computed row $\bk_t^T, \bv_t^T \in \IR^{d_k}$ to a pre-allocated \defword{prefix matrix buffer} (called the \emph{KV-cache} in local parlance) across all $L$ layers and $H$ heads.
+\item Instead, engines append the newly computed row $\bk_t^T, \bv_t^T \in \IR^{d_k}$ to a pre-allocated \defword{prefix matrix buffer} (called the \emph{KV-cache} in local parlance) across all $L$ layers and $H$ heads
 \end{itemize}
 \vfill
 In $16$-bit precision ($2$ bytes per entry), storing both $K_{\le t}$ and $V_{\le t}$ requires
 \[
-M_{\text{prefix}}(t) = 2 \times 2 \times L \times H \times d_k \times t = 4 L H d_k t \text{ bytes},
+M_{\text{prefix}}(t) = 2 \times 2 \times L \times H \times d_k \times t = 4 L H d_k t \text{ bytes}
 \]
-which grows linearly with sequence length $t$.
+which grows linearly with sequence length $t$
 \end{frame}
 
 
 \begin{frame}{The 8 GB laptop memory budget}
 Combining block-discretised weights, the prefix buffer at context length $t$ and operating-system overhead $M_{\text{OS}}$ (including R, Python or Julia) gives total memory
 \[
-M_{\text{total}}(P, b_{\text{eff}}, t) = \frac{P \, b_{\text{eff}}}{8} + 4 L H d_k t + M_{\text{OS}}.
+M_{\text{total}}(P, b_{\text{eff}}, t) = \frac{P \, b_{\text{eff}}}{8} + 4 L H d_k t + M_{\text{OS}}
 \]
 \vfill
-On an $8\text{ GB}$ student laptop ($M_{\text{OS}} \approx 2.2\text{ GB}$):
+On an $8\text{ GB}$ student laptop ($M_{\text{OS}} \approx 2.2\text{ GB}$)
 \begin{itemize}
-\item A $3\text{B}$ model in $16$-bit float ($b_{\text{eff}} = 16$) needs $\approx 6.0 + 0.3 + 2.2 = 8.5\text{ GB}$ and triggers disk thrashing.
-\item The \emph{same} $3\text{B}$ model in $4$-bit block format ($b_{\text{eff}} \approx 4.65$) needs $\approx 1.9 + 0.3 + 2.2 = 4.4\text{ GB}$, leaving $>3\text{ GB}$ free for ODE solvers and data frames.
-\item Keep \code{num\_ctx} bounded ($2048$ or $4096$) so $M_{\text{prefix}}(t)$ stays below $0.4\text{ GB}$.
+\item A $3\text{B}$ model in $16$-bit float ($b_{\text{eff}} = 16$) needs $\approx 6.0 + 0.3 + 2.2 = 8.5\text{ GB}$ and triggers disk thrashing
+\item The \emph{same} $3\text{B}$ model in $4$-bit block format ($b_{\text{eff}} \approx 4.65$) needs $\approx 1.9 + 0.3 + 2.2 = 4.4\text{ GB}$, leaving $>3\text{ GB}$ free for ODE solvers and data frames
+\item Keep \code{num\_ctx} bounded ($2048$ or $4096$) so $M_{\text{prefix}}(t)$ stays below $0.4\text{ GB}$
 \end{itemize}
 \end{frame}
 
@@ -166,19 +163,17 @@ print(build_plot_L02_memory_budget(use_title = TRUE))
 
 
 \begin{frame}{Why CPU memory bandwidth governs generation speed}
-Autoregressive evaluation splits into two distinct linear-algebraic regimes:
+Autoregressive evaluation splits into two distinct linear-algebraic regimes
 \vfill
 \begin{enumerate}
-\item \boldimportant{Parallel prompt prefill} ($t_0$ input subwords known simultaneously): evaluates matrix-matrix products $W X_0$ with $X_0 \in \M_{d, t_0}(\IR)$.
-Each weight entry read from RAM is reused $t_0$ times in fast CPU cache.
+\item \boldimportant{Parallel prompt prefill} ($t_0$ input subwords known simultaneously): evaluates matrix-matrix products $W X_0$ with $X_0 \in \M_{d, t_0}(\IR)$. Each weight entry read from RAM is reused $t_0$ times in fast CPU cache
 \vfill
-\item \boldimportant{Sequential symbol generation} (one new column $\bx_t \in \IR^d$ at a time): evaluates matrix-vector products $W \bx_t$.
-Every single generated subword forces the CPU to stream the \emph{entire} compressed parameter file ($M_{\text{weights}}$ bytes) from main DRAM!
+\item \boldimportant{Sequential symbol generation} (one new column $\bx_t \in \IR^d$ at a time): evaluates matrix-vector products $W \bx_t$. Every single generated subword forces the CPU to stream the \emph{entire} compressed parameter file ($M_{\text{weights}}$ bytes) from main DRAM
 \end{enumerate}
 \vfill
 If a laptop's dual-channel DDR4 memory delivers $B_{\text{RAM}} \approx 25\text{ GB/s}$ and the $4$-bit weights occupy $M_{\text{weights}} = 2.0\text{ GB}$, sequential generation cannot exceed
 \[
-v_{\max} \approx \frac{B_{\text{RAM}}}{M_{\text{weights}}} \approx \frac{25\text{ GB/s}}{2.0\text{ GB/subword}} \approx 12.5\text{ subwords/s}.
+v_{\max} \approx \frac{B_{\text{RAM}}}{M_{\text{weights}}} \approx \frac{25\text{ GB/s}}{2.0\text{ GB/subword}} \approx 12.5\text{ subwords/s}
 \]
 \end{frame}
 
@@ -190,14 +185,13 @@ v_{\max} \approx \frac{B_{\text{RAM}}}{M_{\text{weights}}} \approx \frac{25\text
 \SSsection{Low-rank matrix perturbations}
 
 \begin{frame}{Adapting a frozen matrix without full retraining}
-Suppose we hold a pre-trained matrix $W_0 \in \M_{m,n}(\IR)$ frozen in compressed form, and wish to adapt the linear map to a specialised domain task without optimising all $mn$ entries.
+Suppose we hold a pre-trained matrix $W_0 \in \M_{m,n}(\IR)$ frozen in compressed form, and wish to adapt the linear map to a specialised domain task without optimising all $mn$ entries
 \vfill
-Recall the classical spectral characterization of best low-rank approximation.
+Recall the classical spectral characterization of best low-rank approximation
 \begin{theorem}[Eckart--Young--Mirsky]
-Let $\Delta W = U \Sigma V^T \in \M_{m,n}(\IR)$ have singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_p \ge 0$ with $p = \min(m,n)$.
-For any target rank $r < p$, the truncated sum $\Delta W_r = \sum_{k=1}^r \sigma_k \bu_k \bv_k^T$ minimises $\|\Delta W - M\|_F$ over all $M \in \M_{m,n}(\IR)$ with $\rank(M) \le r$, achieving
+Let $\Delta W = U \Sigma V^T \in \M_{m,n}(\IR)$ have singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_p \ge 0$ with $p = \min(m,n)$. For any target rank $r < p$, the truncated sum $\Delta W_r = \sum_{k=1}^r \sigma_k \bu_k \bv_k^T$ minimises $\|\Delta W - M\|_F$ over all $M \in \M_{m,n}(\IR)$ with $\rank(M) \le r$, achieving
 \[
-\|\Delta W - \Delta W_r\|_F = \left(\sum_{k=r+1}^p \sigma_k^2\right)^{1/2}.
+\|\Delta W - \Delta W_r\|_F = \left(\sum_{k=r+1}^p \sigma_k^2\right)^{1/2}
 \]
 \end{theorem}
 \end{frame}
@@ -207,17 +201,17 @@ For any target rank $r < p$, the truncated sum $\Delta W_r = \sum_{k=1}^r \sigma
 \begin{importantdefinition}[Low-rank matrix perturbation]
 Given a frozen weight matrix $W_0 \in \M_{m,n}(\IR)$ and integer rank $r \ll \min(m,n)$, parameterise the adapted operator as
 \[
-W(B, A) = W_0 + B A^T,
+W(B, A) = W_0 + B A^T
 \qquad
-B \in \M_{m,r}(\IR), \quad A \in \M_{n,r}(\IR),
+B \in \M_{m,r}(\IR) \quad A \in \M_{n,r}(\IR)
 \]
-initialising $B = \bzero$ and $A$ with small zero-mean entries so that $W(B, A) = W_0$ at iteration $0$.
+initialising $B = \bzero$ and $A$ with small zero-mean entries so that $W(B, A) = W_0$ at iteration $0$
 \end{importantdefinition}
 \vfill
-In machine-learning parlance, this factored update is called \emph{LoRA} (low-rank adaptation):
+In machine-learning parlance, this factored update is called \emph{LoRA} (low-rank adaptation)
 \begin{itemize}
-\item Forward evaluation computes $W_0 \bx + B (A^T \bx)$ in $O(r(m+n))$ extra operations while keeping $W_0$ in $4$-bit block format.
-\item Trainable parameters drop from $mn$ to $r(m+n)$: for $m = n = 4096$ and $r = 8$, $r(m+n)/(mn) = 16/4096 \approx 0.39\%$.
+\item Forward evaluation computes $W_0 \bx + B (A^T \bx)$ in $O(r(m+n))$ extra operations while keeping $W_0$ in $4$-bit block format
+\item Trainable parameters drop from $mn$ to $r(m+n)$: for $m = n = 4096$ and $r = 8$, $r(m+n)/(mn) = 16/4096 \approx 0.39\%$
 \end{itemize}
 \end{frame}
 
@@ -228,13 +222,12 @@ print(build_plot_L02_low_rank(use_title = TRUE))
 
 
 \begin{frame}{Do mathematical modellers need parameter fine-tuning?}
-A candid practical rule saves weeks of wasted compute:
+A candid practical rule saves weeks of wasted compute
 \vfill
 \begin{itemize}
-\item \boldimportant{Do not} optimise low-rank perturbations $B A^T$ merely to teach a model facts from five Ethiopian surveillance papers.
-Injecting retrieved passages directly into the prompt context is faster, exact and verifiable line by line.
+\item \boldimportant{Do not} optimise low-rank perturbations $B A^T$ merely to teach a model facts from five Ethiopian surveillance papers. Injecting retrieved passages directly into the prompt context is faster, exact and verifiable line by line
 \vfill
-\item Low-rank perturbations are appropriate only when you have \emph{hundreds or thousands} of curated input-output pairs for a narrow, repetitive transformation (for instance, normalising scanned Amharic clinic registers) and access to at least one modest GPU.
+\item Low-rank perturbations are appropriate only when you have \emph{hundreds or thousands} of curated input-output pairs for a narrow, repetitive transformation (for instance, normalising scanned Amharic clinic registers) and access to at least one modest GPU
 \end{itemize}
 \end{frame}
 
@@ -246,14 +239,14 @@ Injecting retrieved passages directly into the prompt context is faster, exact a
 \SSsection{Running local models offline in Arba Minch}
 
 \begin{frame}{Anatomy of an offline local inference stack}
-Running a compressed language model locally requires no Python deep-learning framework (\code{PyTorch} or \code{CUDA}):
+Running a compressed language model locally requires no Python deep-learning framework (\code{PyTorch} or \code{CUDA})
 \vfill
 \begin{enumerate}
-\item \boldimportant{\code{GGUF} model file}: a single self-contained binary file storing vocabulary strings, architecture dimensions ($L, d, H, V$) and block-discretised weight arrays mapped directly from disk via \code{mmap}.
+\item \boldimportant{\code{GGUF} model file}: a single self-contained binary file storing vocabulary strings, architecture dimensions ($L, d, H, V$) and block-discretised weight arrays mapped directly from disk via \code{mmap}
 \vfill
-\item \boldimportant{\code{llama.cpp} C/C++ engine}: evaluates block-discretised matrix-vector products using standard laptop SIMD instructions (\code{AVX2} on \code{x86\_64} or \code{NEON} on ARM).
+\item \boldimportant{\code{llama.cpp} C/C++ engine}: evaluates block-discretised matrix-vector products using standard laptop SIMD instructions (\code{AVX2} on \code{x86\_64} or \code{NEON} on ARM)
 \vfill
-\item \boldimportant{Local wrapper}: either \code{Ollama} (background HTTP server on \code{127.0.0.1:11434}) or \code{llamafile} (single-file USB executable).
+\item \boldimportant{Local wrapper}: either \code{Ollama} (background HTTP server on \code{127.0.0.1:11434}) or \code{llamafile} (single-file USB executable)
 \end{enumerate}
 \end{frame}
 
@@ -263,17 +256,17 @@ Running a compressed language model locally requires no Python deep-learning fra
 \begin{column}{0.48\textwidth}
 \begin{block}{1. \code{Ollama} local daemon}
 \begin{itemize}
-\item Runs quietly on \code{http://127.0.0.1:11434}.
-\item Exposes a clean JSON HTTP endpoint callable from Python, R and Julia with zero changes to scientific code.
-\item Pre-downloaded model blobs in \code{\textasciitilde/.ollama/models} can be copied across laptops over a local network or external drive.
+\item Runs quietly on \code{http://127.0.0.1:11434}
+\item Exposes a clean JSON HTTP endpoint callable from Python, R and Julia with zero changes to scientific code
+\item Pre-downloaded model blobs in \code{\textasciitilde/.ollama/models} can be copied across laptops over a local network or external drive
 \end{itemize}
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
 \begin{block}{2. \code{llamafile} single binary}
 \begin{itemize}
-\item Bundles \code{llama.cpp} + \code{GGUF} weights into a \emph{single} Cosmopolitan executable that runs natively on Windows, Linux and macOS.
-\item Requires \boldimportant{no administrator rights} and \boldimportant{no installation}: copy one $2\text{ GB}$ file from a USB stick, mark executable and run offline.
+\item Bundles \code{llama.cpp} + \code{GGUF} weights into a \emph{single} Cosmopolitan executable that runs natively on Windows, Linux and macOS
+\item Requires \boldimportant{no administrator rights} and \boldimportant{no installation}: copy one $2\text{ GB}$ file from a USB stick, mark executable and run offline
 \end{itemize}
 \end{block}
 \end{column}
@@ -298,7 +291,7 @@ Encoder & \code{nomic-embed-text} ($d = 768$) & $0.27\text{ GB}$ & $\mathbb{S}^{
 \end{tabular}
 \end{center}
 \vfill
-On an $8\text{ GB}$ CPU laptop, pairing \code{nomic-embed-text} ($274\text{ MB}$) with one $1.5\text{B}$--$3\text{B}$ generator ($1$--$2\text{ GB}$) hits the sweet spot between memory safety and mathematical accuracy.
+On an $8\text{ GB}$ CPU laptop, pairing \code{nomic-embed-text} ($274\text{ MB}$) with one $1.5\text{B}$--$3\text{B}$ generator ($1$--$2\text{ GB}$) hits the sweet spot between memory safety and mathematical accuracy
 \end{frame}
 
 
@@ -306,7 +299,7 @@ On an $8\text{ GB}$ CPU laptop, pairing \code{nomic-embed-text} ($274\text{ MB}$
 <<L02-bench-table,echo=FALSE>>=
 bench_df <- readr::read_csv("../OUTPUT/L02-cpu-benchmarks.csv", show_col_types = FALSE)
 @
-To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} measures real \code{Ollama} execution on a modest $2$-core, $7.8\text{ GB}$ RAM Linux VM with no GPU:
+To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} measures real \code{Ollama} execution on a modest $2$-core, $7.8\text{ GB}$ RAM Linux VM with no GPU
 \vfill
 \begin{center}
 \scriptsize
@@ -330,7 +323,7 @@ for (i in seq_len(nrow(bench_df))) {
 \end{tabular}
 \end{center}
 \vfill
-Notice how sequential decode speed scales inversely with \code{GGUF} weight size $M_{\text{weights}}$, matching our RAM-bandwidth bound $v_{\max} \approx B_{\text{RAM}} / M_{\text{weights}}$.
+Notice how sequential decode speed scales inversely with \code{GGUF} weight size $M_{\text{weights}}$, matching our RAM-bandwidth bound $v_{\max} \approx B_{\text{RAM}} / M_{\text{weights}}$
 \end{frame}
 
 <<L02-cpu-throughput,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
@@ -346,13 +339,13 @@ print(build_plot_L02_cpu_throughput(use_title = TRUE))
 \SSsection{Zero-cost cloud APIs and intermittent connectivity}
 
 \begin{frame}{When a 3B local model is not enough}
-Small $1.5\text{B}$--$3\text{B}$ models handle structured surveillance extraction, passage lookup and short R/Python functions well, yet they break down on:
+Small $1.5\text{B}$--$3\text{B}$ models handle structured surveillance extraction, passage lookup and short R/Python functions well, yet they break down on
 \begin{itemize}
-\item Multi-page symbolic derivations or subtle cross-language refactoring (e.g., translating R \code{deSolve} callbacks into parallel Julia ensemble runs).
-\item Long-context synthesis across $15$--$20$ full-text manuscripts ($>30{,}000$ subwords).
+\item Multi-page symbolic derivations or subtle cross-language refactoring (e.g., translating R \code{deSolve} callbacks into parallel Julia ensemble runs)
+\item Long-context synthesis across $15$--$20$ full-text manuscripts ($>30{,}000$ subwords)
 \end{itemize}
 \vfill
-When brief or low-bandwidth internet access is available (even a slow mobile hotspot in the evening), \boldimportant{free-tier cloud HTTP APIs} give access to $70\text{B}+$ models at zero monetary cost.
+When brief or low-bandwidth internet access is available (even a slow mobile hotspot in the evening), \boldimportant{free-tier cloud HTTP APIs} give access to $70\text{B}+$ models at zero monetary cost
 \end{frame}
 
 
@@ -364,49 +357,49 @@ When brief or low-bandwidth internet access is available (even a slow mobile hot
 \hline
 \textbf{Provider} & \textbf{Cost / signup} & \textbf{Characteristics for academic modellers} \\
 \hline
-\textbf{Google AI Studio} & Free tier (no card) & Hosts Gemini Flash / Pro models with large context windows and native JSON Schema constraints. \\
-\textbf{GroqCloud} & Free dev tier (no card) & Deterministic LPU chips founded by former Google TPU lead J.~Ross (\emph{unrelated} to xAI's \emph{Grok}); fast open-weight \code{Llama} and \code{Qwen} endpoints. \\
-\textbf{GitHub Models} & Free with GitHub login & Rate-limited prototyping endpoint; pair with GitHub Education student verification. \\
-\textbf{OpenRouter} & \code{:free} model suffix & Single OpenAI-compatible URL routing across rotating zero-cost open-weight endpoints. \\
+\textbf{Google AI Studio} & Free tier (no card) & Hosts Gemini Flash / Pro models with large context windows and native JSON Schema constraints \\
+\textbf{GroqCloud} & Free dev tier (no card) & Deterministic LPU chips founded by former Google TPU lead J.~Ross (\emph{unrelated} to xAI's \emph{Grok}); fast open-weight \code{Llama} and \code{Qwen} endpoints \\
+\textbf{GitHub Models} & Free with GitHub login & Rate-limited prototyping endpoint; pair with GitHub Education student verification \\
+\textbf{OpenRouter} & \code{:free} model suffix & Single OpenAI-compatible URL routing across rotating zero-cost open-weight endpoints \\
 \hline
 \end{tabular}
 \end{center}
 \vfill
-All four speak standard JSON over HTTPS, so switching between local \code{Ollama} and a cloud endpoint changes only the base URL and API key environment variable.
+All four speak standard JSON over HTTPS, so switching between local \code{Ollama} and a cloud endpoint changes only the base URL and API key environment variable
 \end{frame}
 
 
 \begin{frame}{Why raw HTTP JSON beats web interfaces on weak links}
-In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering:
+In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering
 \vfill
 \begin{itemize}
-\item Modern browser chat portals download $10$--$20\text{ MB}$ of JavaScript bundles and maintain persistent WebSocket streams that drop mid-answer when connectivity flickers.
+\item Modern browser chat portals download $10$--$20\text{ MB}$ of JavaScript bundles and maintain persistent WebSocket streams that drop mid-answer when connectivity flickers
 \vfill
-\item A programmatic \code{POST} request carrying a $1.5\text{ KB}$ prompt and returning a $1.5\text{ KB}$ JSON payload transfers \boldimportant{$3\text{ KB}$ total} and can be retried automatically with exponential backoff ($2^k\text{ s}$).
+\item A programmatic \code{POST} request carrying a $1.5\text{ KB}$ prompt and returning a $1.5\text{ KB}$ JSON payload transfers \boldimportant{$3\text{ KB}$ total} and can be retried automatically with exponential backoff ($2^k\text{ s}$)
 \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Deterministic SHA-256 disk caching for offline reproducibility}
-Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/llm-helpers.py}):
+Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/llm-helpers.py})
 \vfill
 \begin{enumerate}
-\item Serialise the complete request tuple $(\text{provider}, \text{model}, \text{system}, \text{prompt}, \tau, \text{schema})$ into canonical key-sorted UTF-8 JSON.
-\item Compute its cryptographic digest $h = \operatorname{SHA256}(\text{canonical JSON}) \in \{0,\dots,9,\text{a},\dots,\text{f}\}^{64}$.
-\item If \code{OUTPUT/cache/<namespace>-<h[1:16]>.json} exists on disk, return it immediately in $<1\text{ ms}$ with \boldimportant{zero network or CPU cost}; otherwise compute once and save.
+\item Serialise the complete request tuple $(\text{provider}, \text{model}, \text{system}, \text{prompt}, \tau, \text{schema})$ into canonical key-sorted UTF-8 JSON
+\item Compute its cryptographic digest $h = \operatorname{SHA256}(\text{canonical JSON}) \in \{0,\dots,9,\text{a},\dots,\text{f}\}^{64}$
+\item If \code{OUTPUT/cache/<namespace>-<h[1:16]>.json} exists on disk, return it immediately in $<1\text{ ms}$ with \boldimportant{zero network or CPU cost}; otherwise compute once and save
 \end{enumerate}
 \vfill
-As a consequence, every slide and script in this repository executes $100\%$ offline in Arba Minch while preserving exact provenance of what the model produced.
+As a consequence, every slide and script in this repository executes $100\%$ offline in Arba Minch while preserving exact provenance of what the model produced
 \end{frame}
 
 
 \begin{frame}{Data governance and credential hygiene}
-Two non-negotiable operational habits apply whenever combining public-health data with external APIs:
+Two non-negotiable operational habits apply whenever combining public-health data with external APIs
 \vfill
 \begin{importantremark}[Local privacy versus external endpoints]
 \begin{enumerate}
-\item \boldimportant{Unpublished line-list or patient-identifiable data} from regional health bureaus must \emph{never} leave the machine: process restricted surveillance records exclusively with local models on \code{127.0.0.1:11434} (and note that free cloud tiers frequently log prompts unless paid zero-retention terms apply).
-\item Store API keys strictly in an untracked \code{.env} file read via \code{Sys.getenv()} or \code{os.environ}, and verify \code{.env} appears in \code{.gitignore} before \code{git commit}.
+\item \boldimportant{Unpublished line-list or patient-identifiable data} from regional health bureaus must \emph{never} leave the machine: process restricted surveillance records exclusively with local models on \code{127.0.0.1:11434} (and note that free cloud tiers frequently log prompts unless paid zero-retention terms apply)
+\item Store API keys strictly in an untracked \code{.env} file read via \code{Sys.getenv()} or \code{os.environ}, and verify \code{.env} appears in \code{.gitignore} before \code{git commit}
 \end{enumerate}
 \end{importantremark}
 \end{frame}
@@ -419,83 +412,79 @@ Two non-negotiable operational habits apply whenever combining public-health dat
 \SSsection{Grammar-constrained decoding, unit-sphere retrieval and tools}
 
 \begin{frame}{Three mathematical scaffolding techniques for small models}
-A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose will frequently misformat tables, invent citations or botch arithmetic.
+A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose will frequently misformat tables, invent citations or botch arithmetic
 \vfill
-Three clean mathematical wrappers eliminate most of those failures without changing a single model weight:
+Three clean mathematical wrappers eliminate most of those failures without changing a single model weight
 \begin{enumerate}
-\item \boldimportant{Automaton-masked simplex projection} (guaranteed formal grammar compliance).
-\item \boldimportant{Unit-sphere inner-product retrieval} (grounding answers in verbatim local literature).
-\item \boldimportant{Delegated deterministic evaluation} (handing algebra and integration to \code{SymPy}, R or Julia).
+\item \boldimportant{Automaton-masked simplex projection} (guaranteed formal grammar compliance)
+\item \boldimportant{Unit-sphere inner-product retrieval} (grounding answers in verbatim local literature)
+\item \boldimportant{Delegated deterministic evaluation} (handing algebra and integration to \code{SymPy}, R or Julia)
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{Automaton-masked simplex projection}
-Suppose our downstream R script expects a record conforming to a context-free grammar $\G$ (for instance, a formal JSON Schema specifying integer counts \code{pf\_cases} and \code{pv\_cases}).
+Suppose our downstream R script expects a record conforming to a context-free grammar $\G$ (for instance, a formal JSON Schema specifying integer counts \code{pf\_cases} and \code{pv\_cases})
 \vfill
 \begin{importantdefinition}[Automaton-masked decoding]
-Compile $\G$ into a pushdown automaton whose state $s_{k-1}$ after prefix $(i_1, \dots, i_{k-1})$ determines the subset of admissible next vocabulary indices $\V_{\G}(s_{k-1}) \subseteq \{1, \dots, V\}$.
-Define the mask vector $\bbm(s_{k-1}) \in \{0, -\infty\}^V$ by
+Compile $\G$ into a pushdown automaton whose state $s_{k-1}$ after prefix $(i_1, \dots, i_{k-1})$ determines the subset of admissible next vocabulary indices $\V_{\G}(s_{k-1}) \subseteq \{1, \dots, V\}$. Define the mask vector $\bbm(s_{k-1}) \in \{0, -\infty\}^V$ by
 \[
 m_j(s_{k-1}) =
 \begin{cases}
-0, & j \in \V_{\G}(s_{k-1}), \\
--\infty, & j \notin \V_{\G}(s_{k-1}),
+0 & j \in \V_{\G}(s_{k-1}) \\
+-\infty & j \notin \V_{\G}(s_{k-1})
 \end{cases}
 \qquad
-\bp^{(k)} = \softmax_\tau\!\bigl(\bz^{(k)} + \bbm(s_{k-1})\bigr).
+\bp^{(k)} = \softmax_\tau\!\bigl(\bz^{(k)} + \bbm(s_{k-1})\bigr)
 \]
 \end{importantdefinition}
 \vfill
-In local parlance, this is called \emph{structured output} or \emph{grammar-constrained decoding}.
-Because $\exp(-\infty) = 0$, every syntactically invalid continuation has exact probability zero, even on a $0.5\text{B}$ model!
+In local parlance, this is called \emph{structured output} or \emph{grammar-constrained decoding}. Because $\exp(-\infty) = 0$, every syntactically invalid continuation has exact probability zero, even on a $0.5\text{B}$ model
 \end{frame}
 
 
 \begin{frame}{Syntax validity does not imply semantic truth}
-Automaton masking guarantees that the output parses cleanly into an R \code{data.frame} or Python \code{pydantic} object, \emph{not} that the numbers inside are epidemiologically consistent.
+Automaton masking guarantees that the output parses cleanly into an R \code{data.frame} or Python \code{pydantic} object, \emph{not} that the numbers inside are epidemiologically consistent
 \vfill
 For example, \code{"confirmed\_cases": 352, "pf\_cases": 249, "pv\_cases": 113} satisfies every type and schema constraint in $\G$, yet
 \[
-249 + 113 = 362 \neq 352.
+249 + 113 = 362 \neq 352
 \]
 \vfill
-Therefore, grammar-constrained extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3).
+Therefore, grammar-constrained extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3)
 \end{frame}
 
 
 \begin{frame}{Unit-sphere inner-product retrieval}
-To prevent a model from fabricating parameters out of parametric memory, we map local literature passages into a shared Euclidean inner-product space.
+To prevent a model from fabricating parameters out of parametric memory, we map local literature passages into a shared Euclidean inner-product space
 \vfill
 \begin{importantdefinition}[Unit-sphere inner-product retrieval]
-Let $\phi : \A^* \to \IR^d$ be a trained text encoder (e.g., \code{nomic-embed-text} with $d = 768$).
-Map each corpus passage $d_i$ ($i = 1, \dots, M$) and query $q$ onto the unit sphere $\mathbb{S}^{d-1} = \{\bu \in \IR^d : \|\bu\|_2 = 1\}$ via
+Let $\phi : \A^* \to \IR^d$ be a trained text encoder (e.g., \code{nomic-embed-text} with $d = 768$). Map each corpus passage $d_i$ ($i = 1, \dots, M$) and query $q$ onto the unit sphere $\mathbb{S}^{d-1} = \{\bu \in \IR^d : \|\bu\|_2 = 1\}$ via
 \[
-\bhat{u}_i = \frac{\phi(d_i)}{\|\phi(d_i)\|_2},
+\bhat{u}_i = \frac{\phi(d_i)}{\|\phi(d_i)\|_2}
 \qquad
-\bhat{q} = \frac{\phi(q)}{\|\phi(q)\|_2}.
+\bhat{q} = \frac{\phi(q)}{\|\phi(q)\|_2}
 \]
-Stacking $\bhat{u}_1^T, \dots, \bhat{u}_M^T$ into $U \in \M_{M,d}(\IR)$, select the indices of the $k$ largest entries of $\bs = U \bhat{q} \in \IR^M$.
+Stacking $\bhat{u}_1^T, \dots, \bhat{u}_M^T$ into $U \in \M_{M,d}(\IR)$, select the indices of the $k$ largest entries of $\bs = U \bhat{q} \in \IR^M$
 \end{importantdefinition}
 \vfill
-Since $\|\bhat{u}_i - \bhat{q}\|_2^2 = 2(1 - \langle \bhat{u}_i, \bhat{q}\rangle)$ on $\mathbb{S}^{d-1}$, maximising inner products is identical to Euclidean nearest-neighbour search (called \emph{RAG}, retrieval-augmented generation, when the top-$k$ passages are prepended to the prompt).
+Since $\|\bhat{u}_i - \bhat{q}\|_2^2 = 2(1 - \langle \bhat{u}_i, \bhat{q}\rangle)$ on $\mathbb{S}^{d-1}$, maximising inner products is identical to Euclidean nearest-neighbour search (called \emph{RAG}, retrieval-augmented generation, when the top-$k$ passages are prepended to the prompt)
 \end{frame}
 
 
 \begin{frame}{Why a dense matrix beats heavy ``vector databases''}
-Tutorials often tell students to install complex client-server ``vector databases'' before searching five PDF papers.
-Do the linear-algebraic arithmetic first:
+Tutorials often tell students to install complex client-server ``vector databases'' before searching five PDF papers. Do the linear-algebraic arithmetic first
 \vfill
 \begin{itemize}
-\item Suppose you split $50$ epidemiological papers into $M = 2{,}000$ overlapping paragraphs encoded in $d = 768$ dimensions using $32$-bit floats ($4$ bytes).
+\item Suppose you split $50$ epidemiological papers into $M = 2{,}000$ overlapping paragraphs encoded in $d = 768$ dimensions using $32$-bit floats ($4$ bytes)
 \item The entire matrix $U \in \M_{2000, 768}(\IR)$ occupies
 \[
-2{,}000 \times 768 \times 4\text{ bytes} \approx 6.1\text{ MB},
+2{,}000 \times 768 \times 4\text{ bytes} \approx 6.1\text{ MB}
 \]
-and evaluating $U \bhat{q}$ in \code{NumPy}, R or Julia takes \boldimportant{under $2$ milliseconds} on a laptop CPU!
+and evaluating $U \bhat{q}$ in \code{NumPy}, R or Julia takes \boldimportant{under $2$ milliseconds} on a laptop CPU
 \end{itemize}
 \vfill
-Plain flat arrays on disk (\code{.npy}, \code{.rds} or CSV) are transparent, portable and trivial to inspect.
+Plain flat arrays on disk (\code{.npy}, \code{.rds} or CSV) are transparent, portable and trivial to inspect
 \end{frame}
 
 <<L02-rag-heatmap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
@@ -505,13 +494,13 @@ print(build_plot_L02_rag_heatmap(use_title = TRUE))
 
 
 \begin{frame}{Delegating deterministic evaluation (``tool calling'')}
-Never ask an autoregressive sequence model to invert a $4 \times 4$ next-generation matrix or integrate an ODE in prose.
+Never ask an autoregressive sequence model to invert a $4 \times 4$ next-generation matrix or integrate an ODE in prose
 \vfill
-Instead, use \defword{delegated deterministic evaluation} (called \emph{tool calling} or \emph{function calling}):
+Instead, use \defword{delegated deterministic evaluation} (called \emph{tool calling} or \emph{function calling})
 \begin{enumerate}
-\item Provide the language model with the formal argument schema of a deterministic routine, such as \code{compute\_sir\_r0(beta, gamma)} or \code{solve\_siwr\_ode(params)}.
-\item Use automaton-masked JSON output so the model emits only the structured parameter tuple.
-\item Execute the actual symbolic algebra or numerical integration in Python (\code{SymPy}/\code{SciPy}), R (\code{deSolve}) or Julia (\code{Symbolics.jl}) and return the verified result.
+\item Provide the language model with the formal argument schema of a deterministic routine, such as \code{compute\_sir\_r0(beta, gamma)} or \code{solve\_siwr\_ode(params)}
+\item Use automaton-masked JSON output so the model emits only the structured parameter tuple
+\item Execute the actual symbolic algebra or numerical integration in Python (\code{SymPy}/\code{SciPy}), R (\code{deSolve}) or Julia (\code{Symbolics.jl}) and return the verified result
 \end{enumerate}
 \end{frame}
 
@@ -523,7 +512,7 @@ Instead, use \defword{delegated deterministic evaluation} (called \emph{tool cal
 \SSsection{Identical local HTTP clients in Python, R and Julia}
 
 \begin{frame}[fragile]{Calling local \code{Ollama} from Python with schema masking}
-Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-local-model-benchmark.py}:
+Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-local-model-benchmark.py}
 \begin{lstlisting}[style=PythonStyle]
 # HTTP POST payload sent to http://127.0.0.1:11434/api/chat
 body = {
@@ -543,7 +532,7 @@ parsed_record = json.loads(resp.json()["message"]["content"])
 
 
 \begin{frame}[fragile]{Calling the exact same local endpoint from R}
-Excerpt from \code{CODE/L02-ollama-client.R} using \code{httr2} and \code{jsonlite}:
+Excerpt from \code{CODE/L02-ollama-client.R} using \code{httr2} and \code{jsonlite}
 \begin{lstlisting}[style=RStyle]
 # Identical JSON dictionary posted from R to localhost:11434/api/chat
 body_list <- list(
@@ -565,7 +554,7 @@ extracted <- fromJSON(resp_body_json(resp)$message$content)
 
 
 \begin{frame}[fragile]{Calling the exact same local endpoint from Julia}
-Excerpt from \code{CODE/L02-ollama-client.jl} using \code{HTTP.jl} and \code{JSON3.jl}:
+Excerpt from \code{CODE/L02-ollama-client.jl} using \code{HTTP.jl} and \code{JSON3.jl}
 \begin{lstlisting}[style=JuliaStyle]
 payload = Dict(
     "model" => "qwen2.5:1.5b",
@@ -585,7 +574,7 @@ parsed_json = JSON3.read(String(JSON3.read(String(resp.body)).message.content))
 
 
 \begin{frame}[fragile]{Unit-sphere inner-product retrieval in 12 lines of Python}
-Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-minimal-local-rag.py}:
+Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-minimal-local-rag.py}
 \begin{lstlisting}[style=PythonStyle]
 # Encode M Ethiopian literature passages and normalise rows onto S^{d-1}
 raw_mat = np.asarray(record["embeddings"], dtype=np.float64)
@@ -597,14 +586,14 @@ scores = U_corpus @ q_unit
 top_indices = np.argsort(-scores)[:2]
 \end{lstlisting}
 \vfill
-No external database server is needed: the entire $6 \times 768$ corpus matrix is $36\text{ KB}$ and verifies $\|\bhat{u}_i\|_2 = 1$ explicitly.
+No external database server is needed: the entire $6 \times 768$ corpus matrix is $36\text{ KB}$ and verifies $\|\bhat{u}_i\|_2 = 1$ explicitly
 \end{frame}
 
 
 \begin{frame}{Summary of Lecture 2 and companion scripts}
 \begin{itemize}
-\item \boldimportant{Blockwise $4$-bit discretisation} ($B = 32$) fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of laptop RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$.
-\item \boldimportant{SHA-256 disk caching}, \boldimportant{automaton-masked JSON} and \boldimportant{unit-sphere inner products} turn small local models and free-tier APIs into reproducible offline tools.
+\item \boldimportant{Blockwise $4$-bit discretisation} ($B = 32$) fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of laptop RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$
+\item \boldimportant{SHA-256 disk caching}, \boldimportant{automaton-masked JSON} and \boldimportant{unit-sphere inner products} turn small local models and free-tier APIs into reproducible offline tools
 \end{itemize}
 \vfill
 \begin{center}
