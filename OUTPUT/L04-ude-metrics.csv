@@ -1,4 +1,0 @@
-model,neural_params,cpu_train_sec,train_rmse_cases,forecast_rmse_cases,min_forecast_cases,conserves_population
-Constant-beta SIRS ODE,0,1.01,103.7,116.3,170.1,True
-Black-box time MLP f_theta(t),43,1.27,3.8,371.6,372.4,False
-Hybrid seasonal SIRS UDE,37,72.57,6.3,10.4,63.4,True

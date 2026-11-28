@@ -1,10 +1,10 @@
 # Lecture 4 figure generation script (Part 1: Case Studies 4 and 5).
 # Builds four figures covering CTMC vs ODE stochastic verification, the
-# prevalence-vs-incidence calibration audit, Gamo Zone seasonal UDE forecasts
-# and recovered bimodal transmission beta_theta(t).
+# prevalence-vs-incidence calibration audit, Gamo Zone multivariate SIRS
+# forecasts and recovered transmission beta_theta(z(t)) across 3 years.
 #
 # Run from the repository root:
-#   Rscript CODE/plot-L04-ude.R
+#   Rscript CODE/plot-L04-forcing.R
 
 repo_root <- if (dir.exists("OUTPUT")) "." else ".."
 source(file.path(repo_root, "CODE/functions-and-definitions.R"))
@@ -86,72 +86,117 @@ build_plot_L04_incidence_trap <- function(output_dir = file.path(repo_root, "OUT
     theme_course(base_size = 12, use_title = use_title)
 }
 
-# 3. Gamo Zone bimodal seasonal malaria: constant ODE vs black-box MLP vs hybrid UDE
-build_plot_L04_ude_forecast <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
-  df <- read_csv(file.path(output_dir, "L04-ude-weekly-predictions.csv"), show_col_types = FALSE)
+# 3. Gamo Zone multivariate malaria forecast under Year-3 El Nino + IRS anomaly
+build_plot_L04_forcing_forecast <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
+  df <- read_csv(file.path(output_dir, "L04-forcing-weekly-predictions.csv"), show_col_types = FALSE)
+
+  model_levels <- c(
+    "Calendar Fourier SIRS (t mod 365)",
+    "Single-layer affine SIRS on z(t)",
+    "Black-box network f_theta(z, t)",
+    "Two-layer ansatz SIRS on z(t) (P = 43)"
+  )
 
   pred_long <- df %>%
-    select(week, const_ode_pred, blackbox_mlp_pred, hybrid_ude_pred) %>%
+    select(week, calendar_sirs_pred, linear_cov_sirs_pred, blackbox_mlp_pred, multivar_sirs_pred) %>%
     pivot_longer(cols = -week, names_to = "model", values_to = "cases") %>%
-    mutate(model_label = recode(
+    mutate(model_label = factor(recode(
       model,
-      const_ode_pred = "Constant-beta SIRS ODE",
-      blackbox_mlp_pred = "Black-box time MLP f_theta(t)",
-      hybrid_ude_pred = "Hybrid seasonal SIRS UDE (37 neural weights)"
-    ))
+      calendar_sirs_pred = model_levels[1],
+      linear_cov_sirs_pred = model_levels[2],
+      blackbox_mlp_pred = model_levels[3],
+      multivar_sirs_pred = model_levels[4]
+    ), levels = model_levels))
+
+  y_top <- max(c(df$observed_cases, pred_long$cases), na.rm = TRUE)
 
   ggplot() +
     annotate("rect", xmin = 104.5, xmax = 156.5, ymin = -Inf, ymax = Inf, fill = "#FEF3C7", alpha = 0.45) +
     geom_vline(xintercept = 104.5, linetype = "dashed", colour = "#475569", linewidth = 0.8) +
-    annotate("text", x = 106.5, y = max(df$observed_cases) * 0.96, label = "Year 3 held-out forecast", hjust = 0, fontface = "bold", size = 3.7, colour = "#334155") +
-    geom_point(data = df, aes(x = week, y = observed_cases), size = 1.4, alpha = 0.55, colour = "#1E293B") +
-    geom_line(data = pred_long, aes(x = week, y = cases, colour = model_label), linewidth = 1.1) +
+    annotate(
+      "text",
+      x = 155.0, y = y_top * 0.93,
+      label = "Year 3:\nEl Nino + IRS",
+      hjust = 1, lineheight = 0.92, fontface = "bold", size = 3.5, colour = "#334155"
+    ) +
+    geom_point(data = df, aes(x = week, y = observed_cases), size = 1.4, alpha = 0.60, colour = "#1E293B") +
+    geom_line(data = pred_long, aes(x = week, y = cases, colour = model_label, linetype = model_label), linewidth = 1.08) +
     scale_colour_manual(values = c(
-      "Constant-beta SIRS ODE" = course_cols[["slate"]],
-      "Black-box time MLP f_theta(t)" = course_cols[["vermilion"]],
-      "Hybrid seasonal SIRS UDE (37 neural weights)" = course_cols[["green"]]
+      "Calendar Fourier SIRS (t mod 365)" = course_cols[["skyblue"]],
+      "Single-layer affine SIRS on z(t)" = course_cols[["orange"]],
+      "Black-box network f_theta(z, t)" = course_cols[["vermilion"]],
+      "Two-layer ansatz SIRS on z(t) (P = 43)" = course_cols[["green"]]
+    )) +
+    scale_linetype_manual(values = c(
+      "Calendar Fourier SIRS (t mod 365)" = "dotdash",
+      "Single-layer affine SIRS on z(t)" = "dotted",
+      "Black-box network f_theta(z, t)" = "dashed",
+      "Two-layer ansatz SIRS on z(t) (P = 43)" = "solid"
     )) +
     labs(
-      title = "Bimodal seasonal malaria forecast on CPU: black-box MLP versus SIRS UDE",
+      title = "Weekly malaria forecast under a Year-3 El Nino and IRS anomaly",
       x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
       y = "Weekly reported malaria cases",
-      colour = NULL
+      colour = NULL,
+      linetype = NULL
     ) +
+    guides(colour = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
     theme_course(base_size = 12, use_title = use_title)
 }
 
-# 4. Latent bimodal transmission rate beta_theta(t) recovered by the 37-parameter UDE
-build_plot_L04_ude_beta <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
-  df <- read_csv(file.path(output_dir, "L04-ude-recovered-beta.csv"), show_col_types = FALSE) %>%
+# 4. Unobserved transmission rate beta(z(t)) recovered across Weeks 1..156
+build_plot_L04_forcing_beta <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
+  raw_df <- read_csv(file.path(output_dir, "L04-forcing-recovered-beta.csv"), show_col_types = FALSE)
+
+  curve_levels <- c(
+    "Ground-truth transmission beta(z(t))",
+    "Identified two-layer beta_theta(z(t)) (P = 43)",
+    "Calendar Fourier beta(t mod 365) (P = 5)",
+    "Single-layer affine beta(z(t)) (P = 6)"
+  )
+
+  df <- raw_df %>%
     pivot_longer(
-      cols = c(true_beta, ude_learned_beta, constant_beta),
+      cols = c(true_beta, identified_multivar_beta, calendar_fourier_beta, linear_cov_beta),
       names_to = "curve",
       values_to = "beta_val"
     ) %>%
-    mutate(curve_label = recode(
+    mutate(curve_label = factor(recode(
       curve,
-      true_beta = "Ground-truth bimodal transmission beta(t)",
-      ude_learned_beta = "UDE neural transmission beta_theta(t) learned from cases",
-      constant_beta = "Fitted constant transmission beta_0"
-    ))
+      true_beta = curve_levels[1],
+      identified_multivar_beta = curve_levels[2],
+      calendar_fourier_beta = curve_levels[3],
+      linear_cov_beta = curve_levels[4]
+    ), levels = curve_levels))
 
-  ggplot(df, aes(x = day_of_year, y = beta_val, colour = curve_label, linetype = curve_label)) +
-    geom_line(linewidth = 1.2) +
-    annotate("text", x = 135, y = 0.088, label = "Post-belg peak\n(Apr-Jun)", size = 3.6, fontface = "bold", colour = "#334155") +
-    annotate("text", x = 300, y = 0.120, label = "Major post-kiremt peak\n(Sep-Dec)", size = 3.6, fontface = "bold", colour = "#334155") +
+  y_top <- max(df$beta_val, na.rm = TRUE)
+
+  ggplot(df, aes(x = week, y = beta_val, colour = curve_label, linetype = curve_label)) +
+    annotate("rect", xmin = 104.5, xmax = 156.5, ymin = -Inf, ymax = Inf, fill = "#FEF3C7", alpha = 0.45) +
+    geom_vline(xintercept = 104.5, linetype = "dashed", colour = "#475569", linewidth = 0.8) +
+    annotate(
+      "text",
+      x = 155.0, y = y_top * 1.00,
+      label = "Year 3:\nEl Nino + IRS",
+      hjust = 1, lineheight = 0.92, fontface = "bold", size = 3.5, colour = "#334155"
+    ) +
+    geom_line(linewidth = 1.12) +
+    scale_y_continuous(expand = expansion(mult = c(0.06, 0.12))) +
     scale_colour_manual(values = c(
-      "Ground-truth bimodal transmission beta(t)" = "#0F172A",
-      "UDE neural transmission beta_theta(t) learned from cases" = course_cols[["green"]],
-      "Fitted constant transmission beta_0" = course_cols[["vermilion"]]
+      "Ground-truth transmission beta(z(t))" = "#0F172A",
+      "Identified two-layer beta_theta(z(t)) (P = 43)" = course_cols[["green"]],
+      "Calendar Fourier beta(t mod 365) (P = 5)" = course_cols[["skyblue"]],
+      "Single-layer affine beta(z(t)) (P = 6)" = course_cols[["orange"]]
     )) +
     scale_linetype_manual(values = c(
-      "Ground-truth bimodal transmission beta(t)" = "solid",
-      "UDE neural transmission beta_theta(t) learned from cases" = "dashed",
-      "Fitted constant transmission beta_0" = "dotted"
+      "Ground-truth transmission beta(z(t))" = "solid",
+      "Identified two-layer beta_theta(z(t)) (P = 43)" = "dashed",
+      "Calendar Fourier beta(t mod 365) (P = 5)" = "dotdash",
+      "Single-layer affine beta(z(t)) (P = 6)" = "dotted"
     )) +
     labs(
-      title = "Unobserved seasonal transmission rate beta(t) recovered by the CPU UDE",
-      x = "Day of calendar year",
+      title = "Unobserved transmission rate beta(z(t)) recovered from weekly cases",
+      x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
       y = "Transmission rate beta(t) (day^-1)",
       colour = NULL,
       linetype = NULL
@@ -164,7 +209,7 @@ if (sys.nframe() == 0L) {
   figs_dir <- file.path(repo_root, "FIGS")
   save_course_plot(build_plot_L04_ctmc_check(use_title = TRUE), "L04-ctmc-vs-ode", figs_dir = figs_dir)
   save_course_plot(build_plot_L04_incidence_trap(use_title = TRUE), "L04-incidence-trap", figs_dir = figs_dir)
-  save_course_plot(build_plot_L04_ude_forecast(use_title = TRUE), "L04-ude-forecast", figs_dir = figs_dir)
-  save_course_plot(build_plot_L04_ude_beta(use_title = TRUE), "L04-ude-recovered-beta", figs_dir = figs_dir)
+  save_course_plot(build_plot_L04_forcing_forecast(use_title = TRUE), "L04-forcing-forecast", figs_dir = figs_dir)
+  save_course_plot(build_plot_L04_forcing_beta(use_title = TRUE), "L04-forcing-recovered-beta", figs_dir = figs_dir)
   cat("Saved Lecture 4 Case Study 4-5 figures in FIGS/\n")
 }

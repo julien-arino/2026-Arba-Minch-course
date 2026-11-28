@@ -95,7 +95,7 @@ Today we examine the second half of the modelling workflow
 \begin{enumerate}
 \item \boldimportant{Case study 4 (Simulation and calibration)}: Cross-checking deterministic ODEs against exact stochastic simulations in Julia and R, and exposing the \emph{prevalence-versus-incidence calibration trap}
 \vfill
-\item \boldimportant{Case study 5 (Neural-mechanistic hybrids)}: Embedding a $37$-parameter neural network inside a mechanistic \code{SIRS} ODE on a laptop CPU to learn bimodal seasonal transmission $\beta(t)$ in Gamo Zone
+\item \boldimportant{Case study 5 (Identifying $\beta(\bz(t))$ in a non-autonomous ODE)}: Estimating an unknown multivariate transmission surface $\beta(\bz)$ in a non-autonomous \code{SIRS} ODE via a $43$-parameter two-layer ansatz on a laptop CPU
 \vfill
 \item \boldimportant{Case study 6 (Spatial coupling and synthesis)}: Auditing conservation laws on a $5$-patch Southern Rift Valley metapopulation model and formulating a practical verification checklist
 \end{enumerate}
@@ -197,88 +197,106 @@ neg_loglik <- sum(weekly_incidence - obs_cases * log(pmax(1e-8, weekly_incidence
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Case study 5 -- Seasonal neural-mechanistic ODEs on a laptop CPU}
+\SSsection{Case study 5 -- Identifying multivariate ODE forcing}
 
-\begin{frame}{Combining mechanistic conservation laws with flexible forcing}
-In Gamo Zone and neighbouring South Omo (\code{PMC11769955}), malaria incidence displays asymmetric \boldimportant{bimodal seasonality}
+\begin{frame}{Weather and vector-control forcing in Gamo Zone}
+In Arba Minch and Gamo Zone (\code{PMC11769955}, \code{PMC11921638}), malaria transmission responds to five measured covariates $\bz(t) \in \IR^5$
 \begin{itemize}
-\item A secondary peak in April--June following the \emph{belg} rains
-\item A major peak in September--December following the \emph{kiremt} rains
+\item Lagged $28$-day rainfall ($\text{mm/day}$), mean air temperature ($^\circ\text{C}$) and relative humidity ($\%$)
+\item Lake Abaya/Chamo shoreline seepage index and indoor residual spraying (\code{IRS}) coverage
 \end{itemize}
 \vfill
-Compare the limitations of our two earlier tools
+Notice why the mapping $\bz \mapsto \beta(\bz)$ is \boldimportant{multivariate and non-monotone}
 \begin{itemize}
-\item A constant-$\beta$ \code{SIRS} ODE conserves $S+I+R=N$ and keeps states positive, yet damps out to a flat equilibrium
-\item A black-box feedforward network $\hat{y}(t) = f_{\btheta}(t)$ fits training weeks, yet drifts off on held-out years and reveals nothing about $\beta(t)$
+\item Moderate rain ($\approx 6.4\text{ mm/day}$) creates larval pools, whereas torrential storms ($> 10.5\text{ mm/day}$) wash \emph{Anopheles} larvae away
+\item Sporogony and biting peak near $27.5\,^\circ\text{C}$, drop in cool or hot extremes and co-vary multiplicatively with rainfall, humidity and \code{IRS}
 \end{itemize}
 \end{frame}
 
 
-\begin{frame}{A compact seasonal Universal Differential Equation (UDE)}
-\begin{importantdefinition}[Seasonal \code{SIRS} universal differential equation]
-Embed a bounded two-layer neural map $\beta_{\btheta} : \IR \to (0, \beta_{\max})$ inside the mechanistic \code{SIRS} vector field
+\begin{frame}{The non-autonomous \code{SIRS} ODE}
+\begin{importantdefinition}[Non-autonomous \code{SIRS} system]
+Given an observed covariate trajectory $\bz : \IRplus \to \IR^5$ and a smooth rate surface $\beta_{\btheta} : \IR^5 \to (0, \beta_{\max})$, consider the non-autonomous \code{SIRS} ODE
 \begin{align*}
-S' &= \mu(N - S) - \beta_{\btheta}(t)\frac{S I}{N} + \omega R \\
-I' &= \beta_{\btheta}(t)\frac{S I}{N} - (\gamma + \mu) I \\
+S' &= \mu(N - S) - \beta_{\btheta}\bigl(\bz(t)\bigr)\frac{S I}{N} + \omega R \\
+I' &= \beta_{\btheta}\bigl(\bz(t)\bigr)\frac{S I}{N} - (\gamma + \mu) I \\
 R' &= \gamma I - (\omega + \mu) R
 \end{align*}
-where $\bphi(t) = \bigl(\cos(\omega_0 t), \sin(\omega_0 t), \cos(2\omega_0 t), \sin(2\omega_0 t)\bigr)^T \in \IR^4$ ($\omega_0 = 2\pi/365$) and
-\[
-\beta_{\btheta}(t) = \frac{\beta_{\max}}{1 + \exp\!\bigl(-(\bw_2^T \tanh(W_1 \bphi(t) + \bb_1) + b_2)\bigr)}
-\]
 \end{importantdefinition}
+\vfill
+Once $\btheta \in \IR^P$ is fixed, $\beta_{\btheta}(\bz(t))$ is an explicit closed-form function of $t$ and running this system is purely classical non-autonomous ODE integration (\emph{universal differential equation} in SciML parlance; Rackauckas et al., 2020)
 \end{frame}
 
 
-\begin{frame}{Structural guarantees and CPU-only training}
-\begin{importantproperty}[Conservation and positivity for all neural weights]
-Because the logistic output layer maps $\IR$ strictly into $(0, \beta_{\max})$ for \emph{every} $\btheta \in \IR^P$
+\begin{frame}{Why use a two-layer ansatz for $\beta_{\btheta}(\bz)$ at all?}
+Ask plainly when a two-layer ridge ansatz (Lecture~1) earns its keep over classical bases
+\begin{itemize}
+\item In $1\text{D}$ ($t \bmod 365$), five Fourier coefficients capture bimodal seasonality and a neural network is unnecessary
+\item On $\bz(t) \in \IR^5$, a $6$-knot tensor-product spline or Fourier grid requires $6^5 = 7{,}776$ parameters, which cannot be identified from $104$ weekly case counts
+\item A single-layer map $\sigma(\bw^T \bz + b)$ ($P = 6$) is monotone in each coordinate, so it cannot represent unimodal thermal peaks or larval wash-out
+\end{itemize}
+\vfill
+Parametrising $\beta_{\btheta} : \IR^5 \to (0, \beta_{\max})$ with layer-$1$ width $m = 6$
+\[
+\beta_{\btheta}(\bz) = \frac{\beta_{\max}}{1 + \exp\!\bigl(-(\bw_2^T \tanh(W_1 \bz + \bb_1) + b_2)\bigr)}
+\]
+captures non-monotone interactions on $\IR^5$ using \boldimportant{$P = 6\times 5 + 6 + 6 + 1 = 43$ scalar weights}
+\end{frame}
+
+
+\begin{frame}{Structural guarantees and parameter identification}
+\begin{importantproperty}[Positivity and conservation for all $\btheta \in \IR^P$]
+Because $\beta_{\btheta}(\bz(t)) \in (0, \beta_{\max})$ is smooth and positive for \emph{every} $\btheta \in \IR^P$, standard non-autonomous ODE theory immediately gives
 \begin{enumerate}
-\item The non-negative cone $\IRplus^3$ remains positively invariant for any weight vector $\btheta$
+\item The non-negative orthant $\IRplus^3$ remains positively invariant for any parameter vector $\btheta$
 \item Summing the three equations gives $(S + I + R)' = \mu(N - (S+I+R))$, so $S(0)+I(0)+R(0)=N$ implies $S(t)+I(t)+R(t)=N$ for all $t \ge 0$ identically
 \end{enumerate}
 \end{importantproperty}
 \vfill
-With hidden width $m = 6$, $\btheta = (W_1, \bb_1, \bw_2, b_2)$ contains only \boldimportant{$P = 6\times 4 + 6 + 6 + 1 = 37$ scalar parameters}! Trust-region least squares through a fourth-order Runge--Kutta integrator (\code{CODE/run-L04-seasonal-ude-cpu.py}) trains in about a minute on a $2$-core laptop CPU with zero GPU
+\begin{itemize}
+\item Lecture~1 supplies only the $43$-parameter functional family $\beta_{\btheta}$ (Cybenko, 1989; Hornik, 1991); no LLM is involved
+\item Fitting $\hat{\btheta}$ uses classical trust-region nonlinear least squares through a fourth-order Runge--Kutta solver (\code{CODE/run-L04-sirs-forcing-cpu.py}) in $\approx 17\text{ s}$ on a laptop CPU
+\end{itemize}
 \end{frame}
 
 
-\begin{frame}{Training and Year-3 forecast comparison on CPU}
+\begin{frame}{Out-of-sample test under an El Ni\~no and IRS anomaly}
 
-Models trained on Years~1--2 (Weeks $1$--$104$) of Gamo Zone bimodal weekly cases ($N = 192{,}043$) and evaluated out-of-sample on Year~3 (Weeks $105$--$156$)
+Trained on Years~1--2 (Weeks $1$--$104$, $N = 192{,}043$) and tested out-of-sample on Year~3 (Weeks $105$--$156$, with an El Ni\~no \emph{belg} rain surge followed by emergency pre-\emph{kiremt} \code{IRS} and larval wash-out)
 \vfill
 \begin{center}
 \scriptsize
-\setlength{\tabcolsep}{4.2pt}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{lccccc}
 \hline
 \textbf{Model} & \textbf{Weights $P$} & \textbf{CPU (s)} & \textbf{Train RMSE} & \textbf{Year-3 RMSE} & \textbf{Conserves $N$?} \\
 \hline
-Constant-beta SIRS ODE & 0 & 1.01 & 103.7 & 116.3 & Yes \\
-Black-box time MLP f\_theta(t) & 43 & 1.27 & 3.8 & 371.6 & No \\
-Hybrid seasonal SIRS UDE & 37 & 72.57 & 6.3 & 10.4 & Yes \\
+Calendar Fourier \code{SIRS} ($t \bmod 365$) & 5 & 0.06 & 15.4 & 187.1 & Yes \\
+Single-layer affine \code{SIRS} on $\bz(t)$ & 6 & 0.06 & 15.8 & 116.8 & Yes \\
+Black-box network $f_{\btheta}(\bz, t)$ & 57 & 0.18 & 5.3 & 148.3 & No \\
+Two-layer ansatz \code{SIRS} on $\bz(t)$ & 43 & 16.58 & 4.1 & 53.4 & Yes \\
 
 \hline
 \end{tabular}
 \end{center}
 \vfill
-The $37$-parameter UDE achieves the lowest out-of-sample forecast error while recovering the unobserved bimodal transmission curve $\beta(t)$
+Calendar harmonics repeat the average cycle blindly, monotone $\beta(\bz)$ misses larval wash-out and the black-box network lacks $(S,I,R)$ memory, whereas the $43$-parameter \code{SIRS} ansatz tracks Year~3
 \end{frame}
 
 
-\maxFrameImage{../FIGS/L04-ude-forecast-1.pdf}
+\maxFrameImage{../FIGS/L04-forcing-forecast-1.pdf}
 
 
-\maxFrameImage{../FIGS/L04-ude-beta-1.pdf}
+\maxFrameImage{../FIGS/L04-forcing-beta-1.pdf}
 
 
-\begin{frame}{Scope limits of calendar-periodic UDEs}
-Stating plainly what this hybrid model can and cannot do
+\begin{frame}{Scope and identifiability limits of $\beta_{\hat{\btheta}}(\bz(t))$}
+Stating plainly what this covariate-forced non-autonomous model can and cannot do
 \vfill
 \begin{itemize}
-\item Because $\bphi(t)$ depends on calendar phase $2\pi t/365$, $\beta_{\btheta}(t)$ learns the \emph{recurring seasonal cycle} cleanly and allows calculation of $\R_{\text{eff}}(t) = (\beta_{\btheta}(t)/(\gamma+\mu))(S(t)/N)$
-\item It \boldimportant{cannot} anticipate an anomalous El Ni\~no flood, a sudden vector invasion (\emph{Anopheles stephensi}) or an unscheduled indoor residual spraying campaign unless $\beta_{\btheta}$ is driven by measured rainfall, temperature and intervention covariates $\bz(t)$ rather than $t \bmod 365$ alone
-\item Furthermore, reporting fraction $\rho$ and baseline transmission scale $\beta_{\max}$ trade off multiplicatively unless anchored by an external seroprevalence or clinical-care survey
+\item Because $\beta_{\hat{\btheta}}$ approximates $\beta(\bz)$ only on the compact covariate domain $\mathcal{Z} \subset \IR^5$ visited during training (Cybenko, 1989; Leshno et al., 1993), an unseen extreme heatwave or new urban vector (\emph{Anopheles stephensi}) outside $\mathcal{Z}$ still extrapolates unreliably
+\item Out-of-sample forecasting requires observed or forecast weather and intervention trajectories $\bz(t)$; meteorological forecast errors propagate directly into $\beta_{\hat{\btheta}}(\bz(t))$ and $\R_{\text{eff}}(t) = (\beta_{\hat{\btheta}}(\bz(t))/(\gamma+\mu))(S(t)/N)$
+\item Reporting fraction $\rho$ and ceiling $\beta_{\max}$ trade off multiplicatively unless anchored by an external seroprevalence or care-seeking survey
 \end{itemize}
 \end{frame}
 
@@ -384,6 +402,31 @@ If you ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, ho
 \end{frame}
 
 
+\begin{frame}{Pathology 2: do not fall for the jargon hype}
+Machine-learning papers routinely coin grandiose names for standard mathematical objects
+\vfill
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{lp{7.6cm}}
+\hline
+\textbf{Inflated ML / SciML label} & \textbf{What the mathematics actually is} \\
+\hline
+Artificial neuron / \code{ReLU} & Affine functional plus positive part $\max(0, \bw^T\bx + b)$ \\
+Backpropagation & Reverse-mode multivariable chain rule ($Df_L \cdots Df_1$) \\
+One-hot vector \& token embedding & Canonical basis vector $\be_t$ multiplying a matrix $E\be_t$ \\
+Causal self-attention & Multiplication by a lower-triangular row-stochastic matrix $P(X)$ \\
+\code{LoRA} fine-tuning & Frozen matrix plus low-rank update $W_0 + B A^T$ ($r \ll d$) \\
+\code{RAG} / vector database & Inner products $U\bhat{q}$ on the unit sphere $\mathbb{S}^{d-1}$ \\
+Universal differential equation & Non-autonomous ODE with a $P$-parameter ansatz for $\beta(\bz(t))$ \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Translate every buzzword back into linear algebra, calculus and ODEs before judging whether anything genuinely new is happening
+\end{frame}
+
+
 \begin{frame}{Five mandatory checks before trusting AI-assisted work}
 \begin{enumerate}
 \item \boldimportant{Dimensional and conservation unit tests}: assert $\bone^T M = \bzero^T$, $(S+I+R)' = 0$ (or $\Lambda - \mu N$), $f_i(\bx) \ge 0$ at $x_i = 0$ and explicit $\text{year}^{-1} \to \text{day}^{-1}$ scaling in code
@@ -412,7 +455,7 @@ Everything shown across Lectures~1--4 runs offline on an $8\text{ GB}$ laptop fr
 \code{SLIDES/L01-*.Rnw} & Affine maps, splines, reverse-mode AD, canonical bases and row-stochastic attention \\
 \code{SLIDES/L02-*.Rnw} & $4$-bit block discretisation, $8\text{ GB}$ RAM budget, \code{Ollama}, schema masks and $\mathbb{S}^{d-1}$ RAG \\
 \code{SLIDES/L03-*.Rnw} & Arba Minch bulletins, conservation audits, RAG parameter tables and \code{SymPy} $\R_c$ \\
-\code{SLIDES/L04-*.Rnw} & CTMC vs ODE, incidence calibration audit, CPU seasonal UDE and Rift Valley model \\
+\code{SLIDES/L04-*.Rnw} & CTMC vs ODE, incidence audit, non-autonomous \code{SIRS} $\beta(\bz(t))$ fit and Rift Valley model \\
 \code{DATA/} & WHO GHO Ethiopia malaria, World Bank \code{ETH}, Arba Minch kebele \& corridor tables \\
 \code{CODE/} & Commented R, Python and Julia scripts (\code{functions-and-definitions.*}, \code{llm-helpers.py}) \\
 \code{OUTPUT/} \& \code{FIGS/} & Pre-computed SHA-256 model cache, simulation CSVs and PDF/PNG figures \\

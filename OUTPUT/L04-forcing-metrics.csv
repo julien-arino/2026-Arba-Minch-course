@@ -1,0 +1,5 @@
+model,neural_params,cpu_train_sec,train_rmse_cases,forecast_rmse_cases,conserves_population
+Calendar Fourier SIRS (t mod 365),5,0.06,15.4,187.1,True
+Single-layer affine SIRS on z(t),6,0.06,15.8,116.8,True
+"Black-box network f_theta(z, t)",57,0.18,5.3,148.3,False
+Two-layer ansatz SIRS on z(t),43,16.58,4.1,53.4,True

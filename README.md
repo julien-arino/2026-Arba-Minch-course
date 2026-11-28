@@ -51,6 +51,6 @@ ollama pull qwen2.5-coder:3b
 - **Lecture 4**:
   - `CODE/run-L04-ctmc-check.jl`: 250-realisation Gillespie CTMC verification against deterministic RK4 SIR
   - `CODE/L04-incidence-fitting-audit.R`: synthetic-data recovery audit exposing the prevalence-versus-incidence calibration trap
-  - `CODE/run-L04-seasonal-ude-cpu.py`: CPU-trained 37-parameter seasonal `SIRS` Universal Differential Equation for bimodal Gamo Zone malaria
+  - `CODE/run-L04-sirs-forcing-cpu.py`: CPU-fitted non-autonomous `SIRS` ODE identifying multivariate Gamo Zone transmission `beta(z(t))` via a 43-parameter two-layer ansatz
   - `CODE/run-L04-rift-valley-metapop.jl`: 5-patch Southern Rift Valley metapopulation simulation and column-conservation check
-  - `CODE/plot-L04-ude.R` and `CODE/plot-L04-metapop.R`: build Lecture 4 figures
+  - `CODE/plot-L04-forcing.R` and `CODE/plot-L04-metapop.R`: build Lecture 4 figures
