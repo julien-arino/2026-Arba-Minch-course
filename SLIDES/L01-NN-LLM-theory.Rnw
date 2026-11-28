@@ -214,6 +214,7 @@ Stripping away the jargon reveals compositions of familiar linear algebra, multi
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsection{Neural networks -- What they are and how they work}
+\label{sec:nn}
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
@@ -289,8 +290,34 @@ Across science, medicine and everyday software, different input structures use t
 \item \textbf{Images and medical diagnostics}: detecting malaria parasites on blood smears, screening chest X-rays for tuberculosis and mapping crop or flood extent from satellite imagery
 \item \textbf{Speech and handwritten documents}: transcribing spoken audio and optical character recognition on scanned clinic registers
 \item \textbf{Scientific surrogates and structural biology}: predicting 3D protein folding from amino-acid sequences (AlphaFold) and learning unknown seasonal forcing inside differential equations (Lecture~04)
-\item \textbf{Text and computer code}: large language models (Sections~3--5 of this lecture)
+\item \textbf{Text and computer code}: large language models (Sections~\ref{sec:llm}--\ref{sec:genai} of this lecture)
 \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Two scales of neural networks in this course}
+The last two uses above represent the two regimes in this course, built from the same mathematics at vastly different scales
+\vfill
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+\textbf{Small task-specific networks}
+\begin{itemize}
+\item \textbf{Scale}: $P \sim 10^1$ to $10^4$ parameters across $L = 2$ to $5$ layers
+\item \textbf{Use}: learning an unknown function inside a model (such as seasonal $\beta(t)$ in an ODE, Lecture~04)
+\item \textbf{Workflow}: built and trained from scratch in seconds on a laptop
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Huge networks (LLMs)}
+\begin{itemize}
+\item \textbf{Scale}: $P \sim 10^9$ to $10^{12}$ parameters ($L = 32$ to $120$), denoted 1B to 1T
+\item \textbf{Use}: next-symbol prediction over text, literature and code
+\item \textbf{Workflow}: pre-trained on industrial clusters; we download frozen weights
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+The same linear algebra and calculus govern both regimes, even though you train the first yourself and use the second pre-trained
 \end{frame}
 
 
@@ -370,6 +397,21 @@ print(build_plot_L01_activations(use_title = TRUE))
 \maxFrameImage{\Sexpr{knitr::fig_chunk("activations", "pdf")}}
 
 
+% Colour-coded point markers for the XOR slides
+\definecolor{xorBlue}{RGB}{0,114,178}
+\definecolor{xorDarkGreen}{RGB}{0,115,75}
+\definecolor{xorMagenta}{RGB}{185,45,130}
+\definecolor{xorGreen}{RGB}{0,158,115}
+\definecolor{xorGold}{RGB}{230,159,0}
+\newcommand{\xorpt}[2]{\fill[#2] (#1) circle[radius=3.5pt];}
+\newcommand{\xorsplit}[3]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[#2] (0, 3.5pt) arc[start angle=90, end angle=270, radius=3.5pt] -- cycle;
+    \fill[#3] (0, -3.5pt) arc[start angle=-90, end angle=90, radius=3.5pt] -- cycle;
+  \end{scope}%
+}
+\newcommand{\xorring}[1]{\draw[black, line width=1.05pt] (#1) circle[radius=5.0pt];}
+
 \begin{frame}{Geometric limitation of a single hyperplane (Minsky \& Papert, 1969)}
 Consider the parity indicator (exclusive OR) on $\{0, 1\}^2$, mapping $(0,0)$ and $(1,1)$ to $0$ while mapping $(1,0)$ and $(0,1)$ to $1$
 \vfill
@@ -390,10 +432,10 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
   \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
   \draw[thick, ->] (-0.25,0) -- (1.45,0) node[right] {$x_1$};
   \draw[thick, ->] (0,-0.25) -- (0,1.45) node[above] {$x_2$};
-  \node[circle, draw, very thick, fill=white, inner sep=2.4pt] at (0,0) {};
-  \fill[othercolour] (1,0) circle[radius=2.6pt];
-  \fill[othercolour] (0,1) circle[radius=2.6pt];
-  \node[circle, draw, very thick, fill=white, inner sep=2.4pt] at (1,1) {};
+  \xorpt{0,0}{xorBlue}
+  \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+  \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+  \xorpt{1,1}{xorBlue}
   \node[font=\footnotesize\bfseries, text=importantcolour] at (0.55, -0.42) {Not linearly separable in $\IR^2$};
 \end{tikzpicture}
 \end{center}
@@ -422,7 +464,7 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
 \end{center}
 \vfill
 \begin{itemize}
-\item \textbf{Architecture}: a single scalar unit (Definition~\ref{def:single-unit}, \defword{single-layer perceptron} in ML parlance when $\sigma$ is the Heaviside function $H$) wires $\bx$ directly to $\hat{y}$ with \textbf{no intermediate layer}
+\item \textbf{Architecture}: a single scalar unit (\defref{def:single-unit}, \defword{single-layer perceptron} in ML parlance when $\sigma$ is the Heaviside function $H$) wires $\bx$ directly to $\hat{y}$ with \textbf{no intermediate layer}
 \vfill
 \item \textbf{Smooth $\sigma$ does not fix it}: for $H$ or any continuous non-decreasing $\sigma$ ($\tanh$, $\sigma_{\text{log}}$ or $z_+$), every non-trivial cut $\{\bx : \sigma(\bw^T \bx + b) > \tau\}$ is still one half-space $\{\bw^T \bx + b > c\}$
 \vfill
@@ -507,7 +549,7 @@ A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ 
 \vfill
 \begin{itemize}
 \item Evaluating $f_\theta$ at $\ba^{(0)} = \bx$ passes through $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and $\ba^{(\ell)} = f_\ell(\ba^{(\ell-1)})$, ending at $\hat{\by} = \ba^{(L)}$
-\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ of layer $\ell$ (Definition~\ref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ scalar parameters; when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
+\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ of layer $\ell$ (\defref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ scalar parameters; when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
 \end{itemize}
 \end{frame}
 
@@ -515,7 +557,7 @@ A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ 
 \begin{frame}{Feedforward network in sample-matrix form}
 \begin{importantdefinition}[Sample-matrix form of a feedforward network]
 \label{def:mlp-matrix}
-Given $f_\theta = f_L \circ \cdots \circ f_1$ (Definition~\ref{def:mlp}) and $n \in \IN_+$ inputs $\bx_1, \ldots, \bx_n \in \IR^{p_0}$, stack their transposes as the rows of $X \in \M_{n, p_0}$. For each $\ell \in \{1, \ldots, L\}$, define $F_\ell : \M_{n, p_{\ell-1}} \to \M_{n, p_\ell}$ by
+Given $f_\theta = f_L \circ \cdots \circ f_1$ (\defref{def:mlp}) and $n \in \IN_+$ inputs $\bx_1, \ldots, \bx_n \in \IR^{p_0}$, stack their transposes as the rows of $X \in \M_{n, p_0}$. For each $\ell \in \{1, \ldots, L\}$, define $F_\ell : \M_{n, p_{\ell-1}} \to \M_{n, p_\ell}$ by
 \[
 F_\ell(A) = \sigma_\ell\!\Big(A \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T\Big)
 \]
@@ -542,20 +584,6 @@ In words, composing $100$ purely affine layers adds zero expressive power beyond
 \end{frame}
 
 
-% Colour-coded point markers for the 5-slide XOR composition example
-\definecolor{xorBlue}{RGB}{0,114,178}
-\definecolor{xorMagenta}{RGB}{185,45,130}
-\definecolor{xorGreen}{RGB}{0,158,115}
-\definecolor{xorGold}{RGB}{230,159,0}
-\newcommand{\xorpt}[2]{\fill[#2] (#1) circle[radius=3.5pt];}
-\newcommand{\xorsplit}[3]{%
-  \begin{scope}[shift={(#1)}]
-    \fill[#2] (0, 3.5pt) arc[start angle=90, end angle=270, radius=3.5pt] -- cycle;
-    \fill[#3] (0, -3.5pt) arc[start angle=-90, end angle=90, radius=3.5pt] -- cycle;
-  \end{scope}%
-}
-\newcommand{\xorring}[1]{\draw[black, line width=1.05pt] (#1) circle[radius=5.0pt];}
-
 \begin{frame}{Solving XOR: setup and two-layer network (1/5)}
 Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
 \vfill
@@ -574,15 +602,6 @@ Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,
   \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
   \xorpt{1,1}{xorGold}
   \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
-
-  \xorpt{-0.22,-0.58}{xorBlue}
-  \node[right, font=\scriptsize] at (-0.13,-0.58) {$(0,0)\mapsto 0$};
-  \xorpt{1.06,-0.58}{xorGold}
-  \node[right, font=\scriptsize] at (1.15,-0.58) {$(1,1)\mapsto 0$};
-  \xorpt{-0.22,-0.95}{xorMagenta}\xorring{-0.22,-0.95}
-  \node[right, font=\scriptsize] at (-0.11,-0.95) {$(1,0)\mapsto 1$};
-  \xorpt{1.06,-0.95}{xorGreen}\xorring{1.06,-0.95}
-  \node[right, font=\scriptsize] at (1.17,-0.95) {$(0,1)\mapsto 1$};
 \end{tikzpicture}
 \end{center}
 \end{column}
@@ -878,23 +897,43 @@ Two standard choices of point-wise discrepancy $\ell$ arise from maximum likelih
 \end{frame}
 
 
-\begin{frame}{From universal approximation to consistent regression (White, 1990)}
-Theorem~\ref{th:universal-approx} is purely deterministic: it guarantees that weights \emph{exist} in $\F_\sigma$ for a known target $g \in C(K)$, with no observation noise and no finite sample $n$
+\begin{frame}{Minimising $\L(\theta)$ by gradient descent}
+Once $\ell$ is chosen and $\L(\theta)$ is defined, how do we find a minimiser $\theta^* \in \IR^P$?
 \vfill
-Suppose that independent pairs $(\bx_i, \by_i)$ satisfy $\IE[\|\by_i\|_2^2] < \infty$, so $g^*(\bx) = \IE[\by_i \mid \bx_i = \bx]$ minimises population squared error. Fitting an unrestricted width $m$ on $n$ noisy points interpolates the noise rather than $g^*$
+\begin{itemize}
+\item Contrary to linear least squares, $\nabla_\theta \L(\theta) = \bzero$ has no closed-form solution because $f_\theta$ is a nonlinear composition
+\item Second-order (Newton) methods require the $P \times P$ Hessian ($O(P^2)$ memory), which is impossible when $P$ is in the millions or billions
+\end{itemize}
 \vfill
-Using Grenander's \defword{method of sieves} for bounded $\sigma$ (such as $\tanh$), White (1990) restricts least squares to compact parameter sets $\F_{m_n, \beta_n}$ whose width $m_n \to \infty$ and weight bound $\beta_n \to \infty$ grow slowly enough with $n$ (made distribution-free by Lugosi and Zeger, 1995) that on an independent draw $\bx$
+We therefore use \defword{first-order gradient descent}: starting from a random $\theta^{(0)} \in \IR^P$, iterate
 \[
-\lim_{n \to \infty} \IE\!\left[\big\|\hat{f}_n(\bx) - g^*(\bx)\big\|_2^2\right] = 0
+\theta^{(t+1)} = \theta^{(t)} - \eta_t \nabla_\theta \L\big(\theta^{(t)}\big) \qquad \eta_t > 0
 \]
-In words, $m_n \to \infty$ drives approximation bias to zero while slow growth of $(m_n, \beta_n)$ keeps estimation variance bounded; finding the global minimiser $\hat{f}_n$, though, remains a non-convex problem
+\vfill
+This raises two computational questions: how to evaluate $\nabla_\theta \L \in \IR^P$ when $P$ is huge (next) and how to avoid summing over all $n$ data points at every step (immediately after)
+\end{frame}
+
+
+\begin{frame}{Why compute $\nabla_\theta \L$ backward?}
+Finite differences $(\L(\theta + h\be_r) - \L(\theta))/h$ require $P + 1$ forward passes per step, which is intractable when $P = 4 \times 10^9$ (a small 4-billion-parameter language model, denoted 4B in ML parlance)
+\vfill
+For one observation $(\bx, \by)$, $\ell \circ f_L \circ \cdots \circ f_1 : \IR^{p_0} \to \IR$ is scalar, so the chain rule yields
+\[
+D\ell\big(\ba^{(L)}\big)\,Df_L\big(\ba^{(L-1)}\big) \cdots Df_1\big(\ba^{(0)}\big)
+\]
+\begin{itemize}
+\item \textbf{Forward mode ($1 \to L$)}: propagates derivatives with respect to all $P$ parameters forward, costing $O(P^2)$
+\item \textbf{Reverse mode ($L \to 1$)}: starts from the $1 \times p_L$ row vector $D\ell(\ba^{(L)})$ and propagates one sensitivity vector backward by matrix--vector products, costing $O(P)$
+\end{itemize}
+\vfill
+The network maps \textbf{forward} ($1 \to L$), while its \textbf{adjoint} sensitivity runs \textbf{backward} ($L \to 1$) because $\ell \in \IR$ is scalar ($1 \ll P$), just like the costate in optimal control
 \end{frame}
 
 
 \begin{frame}{Computing $\nabla_\theta \L$ via reverse-mode differentiation}
-Why not approximate $\partial \L / \partial \theta_r$ by finite differences $(\L(\theta + h\be_r) - \L(\theta))/h$? When $P = 4 \times 10^9$ (a small 4B model), finite differences require $4 \times 10^9$ forward passes per step
+Along a forward pass $\bx = \ba^{(0)} \mapsto \bz^{(1)} \mapsto \ba^{(1)} \mapsto \cdots \mapsto \ba^{(L)} \mapsto \ell \in \IR$, store $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and $\ba^{(\ell)} = \sigma_\ell(\bz^{(\ell)})$
 \vfill
-For $\bx = \ba^{(0)} \mapsto \bz^{(1)} \mapsto \ba^{(1)} \mapsto \cdots \mapsto \ba^{(L)} \mapsto \ell \in \IR$, define the \defword{adjoint sensitivity covectors} $\bm{\delta}^{(\ell)} = (\partial \ell / \partial \bz^{(\ell)})^T \in \IR^{p_\ell}$. Applying the multivariable chain rule from layer $L$ down to $1$ gives
+Define the \defword{adjoint sensitivity covectors} $\bm{\delta}^{(\ell)} = (\partial \ell / \partial \bz^{(\ell)})^T \in \IR^{p_\ell}$, initialised at the output layer by $\bm{\delta}^{(L)} = \nabla_{\ba^{(L)}} \ell \circ \sigma'_L(\bz^{(L)})$. Applying the chain rule from layer $L$ down to $1$ gives
 \begin{align*}
 \bm{\delta}^{(\ell-1)} &= \Big(\big(W^{(\ell)}\big)^T \bm{\delta}^{(\ell)}\Big) \circ \sigma'_{\ell-1}\big(\bz^{(\ell-1)}\big) \\
 \nabla_{W^{(\ell)}} \ell &= \bm{\delta}^{(\ell)} \big(\ba^{(\ell-1)}\big)^T \qquad
@@ -902,7 +941,7 @@ For $\bx = \ba^{(0)} \mapsto \bz^{(1)} \mapsto \ba^{(1)} \mapsto \cdots \mapsto 
 \end{align*}
 where $\circ$ denotes the Hadamard (entrywise) product
 \vfill
-Evaluating transposed Jacobians right-to-left (\emph{backpropagation} in ML parlance) yields \textbf{all $P$ partial derivatives in one forward and one backward pass}
+Averaging over $i = 1, \ldots, n$ yields $\nabla_\theta \L(\theta)$: evaluating transposed Jacobians backward (\emph{backpropagation} in ML parlance) computes \textbf{all $P$ partial derivatives in one forward and one backward pass}
 \end{frame}
 
 
@@ -932,15 +971,16 @@ print(build_plot_L01_gd_loss(output_dir = "../OUTPUT", use_title = TRUE))
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsection{Large language models -- Turning text into mathematics}
+\label{sec:llm}
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsubsection{Motivation -- What a language model is and does}
 
 \begin{frame}{From numbers to words: what is a language model?}
-Everything in Section~2 mapped a numeric vector $\bx \in \IR^p$ to a numeric vector $\hat{\by} \in \IR^q$. How does a neural network appear to read questions and write prose or R code?
+Everything in \secref{sec:nn} mapped a numeric vector $\bx \in \IR^p$ to a numeric vector $\hat{\by} \in \IR^q$. How does a neural network appear to read questions and write prose or R code?
 \vfill
-Strip away the mystique: a \defword{language model} is a probability model over text built around one elementary task, \textbf{predicting the next piece of text given everything written so far}
+A \defword{language model} is a probability model over text built around one elementary task, \textbf{predicting the next piece of text given everything written so far}
 \vfill
 \begin{center}
 \begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex]
@@ -1067,7 +1107,7 @@ Numeric parameters & $56$ & $56$ & $29$ & $29$ \\
 \end{tabular}
 \end{center}
 \vfill
-Because Ethiopic characters use $3$ UTF-8 bytes and had tiny share in web corpora, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop
+Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web corpora, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop
 \end{frame}
 
 
@@ -1090,6 +1130,20 @@ R_{m, r} = \begin{pmatrix} \cos(m\omega_r) & -\sin(m\omega_r) \\ \sin(m\omega_r)
 \big(R_m \bq\big)^T \big(R_j \bk\big) = \bq^T R_{j - m} \bk
 \]
 so pairwise inner products depend cleanly on relative lag $j - m$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{From numerical sequences to probability over text}
+We have now solved the first hurdle: any text string becomes an index sequence $(t_1, \ldots, t_n) \in \{1, \ldots, V\}^n$ and, via $E \in \M_{dV}$, an ordered matrix $X^{(0)} \in \M_{nd}$ that a neural network can process
+\vfill
+Turn now to the second hurdle: how do we formulate ``predicting the next piece'' as a probability model over whole texts?
+\begin{itemize}
+\item View a document as a realisation $(t_1, \ldots, t_n)$ of a discrete random sequence $(T_1, \ldots, T_n)$ taking values in $\{1, \ldots, V\}^n$
+\vfill
+\item Assigning probabilities directly to all $V^n$ possible sequences is hopeless: for $V = 10^5$ and $n = 1{,}000$, there are $10^{5{,}000}$ outcomes
+\vfill
+\item We therefore factor the joint distribution of the whole text into one-step conditional probabilities of the next symbol given the prefix
 \end{itemize}
 \end{frame}
 
@@ -1125,7 +1179,7 @@ for any prefix length $k - 1 \le N_{\max}$ using a \textbf{fixed} parameter set 
 \begin{frame}{Why a standard neural network cannot read a whole document}
 Suppose we have converted a surveillance report or mathematical paper into a sequence of $n$ vectors $\bx_1, \bx_2, \ldots, \bx_n \in \IR^d$
 \vfill
-Why can we not simply concatenate those vectors and feed them into a Section~2 feedforward network?
+Why can we not simply concatenate those vectors and feed them into a \secref{sec:nn} feedforward network?
 \begin{enumerate}
 \item \textbf{Variable length}: one prompt may contain $6$ pieces while another contains $20{,}000$ pieces, whereas a fixed matrix $W^{(1)} \in \M_{p_1, p_0}$ requires a fixed input dimension $p_0$
 \vfill
@@ -1306,6 +1360,7 @@ At the final layer $L$, multiplying row $n$ by $W_{\text{out}} \in \M_{Vd}$ (oft
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsection{Generative AI, chat assistants and why they fail}
+\label{sec:genai}
 
 \begin{frame}{What ``generative AI'' means beyond classification}
 Most classical machine-learning tools solve \defword{predictive} (or \emph{discriminative}) tasks: given a complicated input $\bx$, output a single label or scalar $y$ (such as blood-smear image $\mapsto$ parasite present or absent)
@@ -1407,10 +1462,6 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 \end{frame}
 
 
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsubsection{Optional offline code walkthrough}
-
 \begin{frame}[yellow]{Companion offline scripts for Lecture 01 in \code{CODE/}}
 All numerical experiments and figures in this lecture are generated offline by four heavily commented scripts inside \code{CODE/}
 \vfill
@@ -1428,44 +1479,6 @@ File in \code{CODE/} & Language & Mathematical experiment \\
 \bottomrule
 \end{tabular}
 \end{center}
-\end{frame}
-
-
-\begin{frame}[fragile,yellow]{Reverse-mode transposed Jacobians in 12 lines of R}
-Excerpt from \code{train\_two\_layer\_mlp\_gd()} in \code{CODE/functions-and-definitions.R}
-\begin{lstlisting}[style=RStyle]
-# Forward pass: Z1 = W1 %*% X + b1 %*% 1^T, A1 = tanh(Z1), Y_hat = W2 %*% A1 + b2
-Z1 <- W1 %*% x_scaled + b1 %*% one_row
-A1 <- tanh(Z1)
-Y_hat <- W2 %*% A1 + b2 %*% one_row
-
-# Reverse-mode chain rule (adjoint sensitivities from scalar risk back to W1):
-delta2 <- (Y_hat - y_scaled) / n_obs             # dL / dY_hat   (1 x n_obs)
-grad_W2 <- delta2 %*% t(A1)                      # dL / dW2      (1 x m)
-delta1 <- (t(W2) %*% delta2) * (1 - A1^2)        # dL / dZ1      (m x n_obs)
-grad_W1 <- delta1 %*% t(x_scaled)                # dL / dW1      (m x 1)
-\end{lstlisting}
-\vfill
-Every gradient in deep learning reduces to this exact pattern of transposed weight multiplications and entrywise derivatives
-\end{frame}
-
-
-\begin{frame}[fragile,yellow]{Causal row-stochastic attention in pure \code{NumPy}}
-Excerpt from \code{CODE/L01-attention-markov-demo.py} (no machine-learning framework needed)
-\begin{lstlisting}[style=PythonStyle]
-# Scaled pairwise bilinear scores S = (Q K^T) / sqrt(d_k) in M_{n, n}
-scores = (Q @ K.T) / np.sqrt(d_k)
-
-# Mask future positions j > i with -inf so exp(-inf) = 0 after row-wise rescaling
-causal_mask = np.triu(np.full((n_seq, n_seq), -np.inf), k=1)
-row_max = np.max(scores + causal_mask, axis=1, keepdims=True)
-weights = np.exp(scores + causal_mask - row_max)
-P = weights / np.sum(weights, axis=1, keepdims=True)
-
-# Verify stochastic matrix invariants: P >= 0, strict upper triangle 0, P * 1 = 1
-assert np.allclose(np.triu(P, k=1), 0.0) and np.allclose(P @ np.ones(n_seq), 1.0)
-Y = P @ V
-\end{lstlisting}
 \end{frame}
 
 

@@ -4,6 +4,15 @@
   \IfFileExists{#1.aux}{\zexternaldocument{#1}}{}%
 }
 
+% Clickable theorem-like and section references (wraps both the label word and number)
+\newcommand{\thmref}[1]{\hyperref[#1]{Theorem~\ref*{#1}}}
+\newcommand{\defref}[1]{\hyperref[#1]{Definition~\ref*{#1}}}
+\newcommand{\propref}[1]{\hyperref[#1]{Proposition~\ref*{#1}}}
+\newcommand{\remref}[1]{\hyperref[#1]{Remark~\ref*{#1}}}
+\newcommand{\lemref}[1]{\hyperref[#1]{Lemma~\ref*{#1}}}
+\newcommand{\corref}[1]{\hyperref[#1]{Corollary~\ref*{#1}}}
+\newcommand{\secref}[1]{\hyperref[#1]{Section~\ref*{#1}}}
+
 \newwrite\thmcountfile
 \newcommand{\savetheoremcount}{%
   \immediate\openout\thmcountfile=\jobname.thmcount\relax

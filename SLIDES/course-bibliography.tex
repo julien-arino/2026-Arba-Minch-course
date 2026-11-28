@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage[colorlinks=true, linkcolor=linkblue, urlcolor=linkblue, citecolor=linkblue]{hyperref}
+
+% Okabe-Ito colourblind-safe palette matching the course slides
+\definecolor{linkblue}{RGB}{0,114,178}
+\definecolor{pdforange}{RGB}{213,94,0}
+\definecolor{taggreen}{RGB}{0,115,75}
+\definecolor{mutedgrey}{RGB}{90,90,90}
+
+\titleformat{\section}{\large\bfseries\color{linkblue}}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\newcommand{\lectag}[1]{\textcolor{taggreen}{\textsf{\scriptsize\bfseries [#1]}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\pdflink}[1]{\href{#1}{\textcolor{pdforange}{\textsf{\bfseries [PDF]}}}}
+\newcommand{\oalink}[2]{\href{#1}{\textcolor{pdforange}{\textsf{\bfseries [#2]}}}}
+
+\newlist{reflist}{itemize}{1}
+\setlist[reflist]{label={}, leftmargin=1.4em, itemindent=-1.4em, itemsep=6pt, topsep=4pt, before={\interlinepenalty=10000}}
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Course bibliography}\\[4pt]
+  {\large Neural networks, LLMs and generative AI in mathematical epidemiology}\\[3pt]
+  {\normalsize 3MC-PIMS-SIMONS Summer School -- Arba Minch University, Ethiopia -- December 2026}\\[2pt]
+  {\small Julien Arino (\href{mailto:julien.arino@umanitoba.ca}{\texttt{julien.arino@umanitoba.ca}})}
+\end{center}
+
+\vspace{4pt}
+\noindent{\small\color{mutedgrey}
+This document collects all papers, books and technical reports cited across Lectures~01 to 04.
+Each entry carries lecture tags (\lectag{L01}--\lectag{L04}), a clickable DOI when assigned and a direct open-access \textcolor{pdforange}{\textsf{\bfseries [PDF]}} or repository link whenever freely available.
+A companion BibTeX database is provided in \texttt{SLIDES/course-bibliography.bib}.}
+
+\section{Course background and mathematical epidemiology}
+
+\begin{reflist}
+  \item Arino, J. (2020).
+  Mathematical epidemiology in a data-rich world.
+  \emph{Infectious Disease Modelling} \textbf{5}:161--188.
+  \lectag{L01, L03}\\*
+  \doilink{10.1016/j.idm.2019.12.008} \quad \oalink{https://pmc.ncbi.nlm.nih.gov/articles/PMC6962708/}{Open access (PMC6962708)}
+
+  \item Code\c{c}o, C. T. (2001).
+  Endemic and epidemic dynamics of cholera: the role of the aquatic reservoir.
+  \emph{BMC Infectious Diseases} \textbf{1}:1.
+  \lectag{L03}\\*
+  \doilink{10.1186/1471-2334-1-1} \quad \pdflink{https://link.springer.com/content/pdf/10.1186/1471-2334-1-1.pdf}
+
+  \item Doob, J. L. (1945).
+  Markoff chains--denumerable case.
+  \emph{Transactions of the American Mathematical Society} \textbf{58}(3):455--473.
+  \lectag{L04}\\*
+  \doilink{10.1090/S0002-9947-1945-0013857-4} \quad \pdflink{https://www.ams.org/journals/tran/1945-058-03/S0002-9947-1945-0013857-4/S0002-9947-1945-0013857-4.pdf}
+
+  \item Gillespie, D. T. (1977).
+  Exact stochastic simulation of coupled chemical reactions.
+  \emph{Journal of Physical Chemistry} \textbf{81}(25):2340--2361.
+  \lectag{L04}\\*
+  \doilink{10.1021/j100540a008}
+
+  \item van den Driessche, P. and Watmough, J. (2002).
+  Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission.
+  \emph{Mathematical Biosciences} \textbf{180}(1--2):29--48.
+  \lectag{L03}\\*
+  \doilink{10.1016/S0025-5564(02)00108-6}
+\end{reflist}
+
+\section{Neural networks, universal approximation and optimisation}
+
+\begin{reflist}
+  \item Cybenko, G. (1989).
+  Approximation by superpositions of a sigmoidal function.
+  \emph{Mathematics of Control, Signals and Systems} \textbf{2}(4):303--314.
+  \lectag{L01}\\*
+  \doilink{10.1007/BF02551274}
+
+  \item Hendrycks, D. and Gimpel, K. (2016).
+  Gaussian error linear units (GELUs).
+  arXiv:1606.08415.
+  \lectag{L01}\\**
+  \doilink{10.48550/arXiv.1606.08415} \quad \pdflink{https://arxiv.org/pdf/1606.08415}
+
+  \item Hornik, K. (1991).
+  Approximation capabilities of multilayer feedforward networks.
+  \emph{Neural Networks} \textbf{4}(2):251--257.
+  \lectag{L01}\\*
+  \doilink{10.1016/0893-6080(91)90009-T}
+
+  \item Jumper, J., Evans, R., Pritzel, A., Green, T., Figurnov, M., Ronneberger, O., Tunyasuvunakool, K., Bates, R., \v{Z}\'idek, A., Potapenko, A. et al. (2021).
+  Highly accurate protein structure prediction with AlphaFold.
+  \emph{Nature} \textbf{596}:583--589.
+  \lectag{L01}\\*
+  \doilink{10.1038/s41586-021-03819-2} \quad \pdflink{https://www.nature.com/articles/s41586-021-03819-2.pdf}
+
+  \item Kingma, D. P. and Ba, J. (2015).
+  Adam: a method for stochastic optimization.
+  \emph{Proceedings of the 3rd International Conference on Learning Representations (ICLR 2015)}, arXiv:1412.6980.
+  \lectag{L01}\\*
+  \doilink{10.48550/arXiv.1412.6980} \quad \pdflink{https://arxiv.org/pdf/1412.6980}
+
+  \item LeCun, Y., Boser, B., Denker, J. S., Henderson, D., Howard, R. E., Hubbard, W. and Jackel, L. D. (1989).
+  Backpropagation applied to handwritten zip code recognition.
+  \emph{Neural Computation} \textbf{1}(4):541--551.
+  \lectag{L01}\\*
+  \doilink{10.1162/neco.1989.1.4.541}
+
+  \item Leshno, M., Lin, V. Y., Pinkus, A. and Schocken, S. (1993).
+  Multilayer feedforward networks with a nonpolynomial activation function can approximate any function.
+  \emph{Neural Networks} \textbf{6}(6):861--867.
+  \lectag{L01}\\*
+  \doilink{10.1016/S0893-6080(05)80131-5}
+
+  \item McCulloch, W. S. and Pitts, W. (1943).
+  A logical calculus of the ideas immanent in nervous activity.
+  \emph{Bulletin of Mathematical Biophysics} \textbf{5}(4):115--133.
+  \lectag{L01}\\*
+  \doilink{10.1007/BF02459570}
+
+  \item Minsky, M. and Papert, S. (1969).
+  \emph{Perceptrons: an introduction to computational geometry}.
+  MIT Press, Cambridge, MA (expanded edition 1988; ISBN 978-0-262-13043-1).
+  \lectag{L01}\\*
+  \doilink{10.7551/mitpress/11301.001.0001}
+
+  \item Robbins, H. and Monro, S. (1951).
+  A stochastic approximation method.
+  \emph{Annals of Mathematical Statistics} \textbf{22}(3):400--407.
+  \lectag{L01}\\*
+  \doilink{10.1214/aoms/1177729586} \quad \oalink{https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-22/issue-3/A-Stochastic-Approximation-Method/10.1214/aoms/1177729586.full}{Open access (Project Euclid)}
+
+  \item Rosenblatt, F. (1957).
+  \emph{The Perceptron: a perceiving and recognizing automaton (Project Para)}.
+  Technical Report 85-460-1, Cornell Aeronautical Laboratory, Buffalo, NY.
+  (Journal version: \emph{Psychological Review} \textbf{65}(6):386--408, 1958.)
+  \lectag{L01}\\*
+  \doilink{10.1037/h0042519} \textsf{\footnotesize (1958 journal article)}
+
+  \item Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986).
+  Learning representations by back-propagating errors.
+  \emph{Nature} \textbf{323}:533--536.
+  \lectag{L01}\\*
+  \doilink{10.1038/323533a0}
+\end{reflist}
+
+\section{Language models, tokenisation and Transformers}
+
+\begin{reflist}
+  \item Bradley, R. A. and Terry, M. E. (1952).
+  Rank analysis of incomplete block designs: I. The method of paired comparisons.
+  \emph{Biometrika} \textbf{39}(3--4):324--345.
+  \lectag{L01}\\*
+  \doilink{10.1093/biomet/39.3-4.324}
+
+  \item Chen, R. T. Q., Rubanova, Y., Bettencourt, J. and Duvenaud, D. (2018).
+  Neural ordinary differential equations.
+  \emph{Advances in Neural Information Processing Systems} \textbf{31} (NeurIPS 2018), arXiv:1806.07366.
+  \lectag{L01}\\*
+  \doilink{10.48550/arXiv.1806.07366} \quad \pdflink{https://arxiv.org/pdf/1806.07366}
+
+  \item Gage, P. (1994).
+  A new algorithm for data compression.
+  \emph{The C Users Journal} \textbf{12}(2):23--38.
+  \lectag{L01}\\*
+  \oalink{https://dl.acm.org/doi/10.5555/177910.177914}{ACM Digital Library record}
+
+  \item He, K., Zhang, X., Ren, S. and Sun, J. (2016).
+  Deep residual learning for image recognition.
+  \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR 2016)}, pp. 770--778, arXiv:1512.03385.
+  \lectag{L01}\\*
+  \doilink{10.1109/CVPR.2016.90} \quad \pdflink{https://arxiv.org/pdf/1512.03385}
+
+  \item Su, J., Ahmed, M., Lu, Y., Pan, S., Bo, W. and Liu, Y. (2024).
+  RoFormer: enhanced transformer with rotary position embedding.
+  \emph{Neurocomputing} \textbf{568}:127063, arXiv:2104.09864.
+  \lectag{L01}\\*
+  \doilink{10.1016/j.neucom.2023.127063} \quad \pdflink{https://arxiv.org/pdf/2104.09864}
+
+  \item Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, \L. and Polosukhin, I. (2017).
+  Attention is all you need.
+  \emph{Advances in Neural Information Processing Systems} \textbf{30} (NeurIPS 2017), arXiv:1706.03762.
+  \lectag{L01}\\*
+  \doilink{10.48550/arXiv.1706.03762} \quad \pdflink{https://arxiv.org/pdf/1706.03762}
+\end{reflist}
+
+\section{Low-rank approximation, adaptation and retrieval}
+
+\begin{reflist}
+  \item Eckart, C. and Young, G. (1936).
+  The approximation of one matrix by another of lower rank.
+  \emph{Psychometrika} \textbf{1}(3):211--218.
+  \lectag{L02}\\*
+  \doilink{10.1007/BF02288367}
+
+  \item Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L. and Chen, W. (2022).
+  LoRA: low-rank adaptation of large language models.
+  \emph{Proceedings of the 10th International Conference on Learning Representations (ICLR 2022)}, arXiv:2106.09685.
+  \lectag{L02}\\*
+  \doilink{10.48550/arXiv.2106.09685} \quad \pdflink{https://arxiv.org/pdf/2106.09685}
+
+  \item Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., K\"uttler, H., Lewis, M., Yih, W., Rockt\"aschel, T., Riedel, S. and Kiela, D. (2020).
+  Retrieval-augmented generation for knowledge-intensive NLP tasks.
+  \emph{Advances in Neural Information Processing Systems} \textbf{33} (NeurIPS 2020), arXiv:2005.11401.
+  \lectag{L02}\\*
+  \doilink{10.48550/arXiv.2005.11401} \quad \pdflink{https://arxiv.org/pdf/2005.11401}
+
+  \item Mirsky, L. (1960).
+  Symmetric gauge functions and unitarily invariant norms.
+  \emph{Quarterly Journal of Mathematics} \textbf{11}(1):50--59.
+  \lectag{L02}\\*
+  \doilink{10.1093/qmath/11.1.50}
+\end{reflist}
+
+\section{Ethiopian epidemiological case studies and neural--mechanistic hybrids}
+
+\begin{reflist}
+  \item Dana, D. D., Belay, M. M., Ango, T. S., Zegene, G. M., Getachew, S. and Deressa, W. (2026).
+  Epidemiological investigation of a possible malaria outbreak in Arba Minch town, Gamo Zone, Southern Ethiopia, 2023.
+  \emph{Malaria Journal} \textbf{25}(1):29.
+  \lectag{L03}\\*
+  \doilink{10.1186/s12936-025-05714-x} \quad \pdflink{https://link.springer.com/content/pdf/10.1186/s12936-025-05714-x.pdf} \quad \oalink{https://pmc.ncbi.nlm.nih.gov/articles/PMC12797795/}{PMC12797795}
+
+  \item Demoze, L., Gubena, F., Akalewold, E., Brhan, H., Kifle, T. and Yitageasu, G. (2025).
+  Spatial, temporal, and spatiotemporal cluster detection of malaria incidence in Southwest Ethiopia.
+  \emph{Frontiers in Public Health} \textbf{12}:1466610.
+  \lectag{L04}\\*
+  \doilink{10.3389/fpubh.2024.1466610} \quad \pdflink{https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2024.1466610/pdf} \quad \oalink{https://pmc.ncbi.nlm.nih.gov/articles/PMC11769955/}{PMC11769955}
+
+  \item Rackauckas, C., Ma, Y., Martensen, J., Warner, C., Zubov, K., Supekar, R., Skinner, D., Ramadhan, A. and Edelman, A. (2020).
+  Universal differential equations for scientific machine learning.
+  Preprint, arXiv:2001.04385.
+  \lectag{L04}\\*
+  \doilink{10.48550/arXiv.2001.04385} \quad \pdflink{https://arxiv.org/pdf/2001.04385}
+\end{reflist}
+
+\end{document}
