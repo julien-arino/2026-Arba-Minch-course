@@ -474,6 +474,27 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
 \end{frame}
 
 
+\begin{frame}{Recursive definition vs forward composition}
+In the machine-learning literature, feedforward networks are often defined \defword{recursively}, starting from the output $\ba^{(L)}$ and unwinding back to the input
+\[
+\ba^{(\ell)} = \sigma_\ell\big(W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}\big) \qquad
+\ell = L, L-1, \ldots, 1 \qquad
+\ba^{(0)} = \bx
+\]
+\vfill
+Mathematically, it makes more sense to think of the action of a network as a \defword{forward mapping} built by composing explicit layer maps $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$
+\[
+\IR^{p_0} \xrightarrow{\;f_1\;} \IR^{p_1} \xrightarrow{\;f_2\;} \cdots \xrightarrow{\;f_L\;} \IR^{p_L}
+\]
+\vfill
+\begin{itemize}
+\item Each layer is a standalone function between Euclidean spaces rather than a recurrence relation
+\vfill
+\item Writing $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1$ matches the left-to-right flow of the diagram and makes the chain rule transparent later on
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{Feedforward network in vector form}
 \begin{importantdefinition}[Feedforward neural network]
 \label{def:mlp}
@@ -852,7 +873,7 @@ Two standard choices of point-wise discrepancy $\ell$ arise from maximum likelih
 \begin{itemize}
 \item \textbf{Squared Euclidean norm} $\ell(\hat{\by}, \by) = (1/2)\|\hat{\by} - \by\|_2^2$ for continuous regression under additive Gaussian noise
 \vfill
-\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp \in \Delta_{C-1}^\circ$ predicts probabilities over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp)$ up to the constant entropy of $\by$)
+\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp$ belongs to the open probability simplex $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp)$ up to the constant entropy of $\by$)
 \end{itemize}
 \end{frame}
 
@@ -1084,7 +1105,7 @@ Any joint probability mass function on sequences $(t_1, \ldots, t_n) \in \{1, \l
 \vfill
 \item Instead of storing a transition table, an \defword{autoregressive language model} learns a smooth parametric map
 \[
-f_\theta : \{1, \ldots, V\}^{k-1} \longrightarrow \Delta_{V-1}^\circ = \left\{ \bp \in \IR_{>0}^V : \sum_{j=1}^V p_j = 1 \right\}
+f_\theta : \{1, \ldots, V\}^{k-1} \longrightarrow \mathring{\Delta}_{V-1} = \left\{ \bp \in \IR_{>0}^V : \sum_{j=1}^V p_j = 1 \right\}
 \]
 for any prefix length $k - 1 \le N_{\max}$ using a \textbf{fixed} parameter set $\theta \in \IR^P$
 \end{itemize}
@@ -1141,11 +1162,11 @@ That architecture is the \defword{Transformer} (the ``T'' in GPT and the engine 
 \SSsubsection{Weighted averages as row-stochastic matrices}
 
 \begin{frame}{The Boltzmann--Gibbs map onto the open simplex}
-How do we map an unconstrained real vector $\bz \in \IR^V$ onto the open probability simplex $\Delta_{V-1}^\circ$?
+How do we map an unconstrained real vector $\bz \in \IR^V$ onto the open probability simplex $\mathring{\Delta}_{V-1}$?
 \vfill
 \begin{importantdefinition}[Boltzmann--Gibbs simplex map]
 \label{def:boltzmann}
-For temperature parameter $T > 0$, the \defword{Boltzmann--Gibbs map} $\softmax_T : \IR^V \to \Delta_{V-1}^\circ$ is defined component-wise by
+For temperature parameter $T > 0$, the \defword{Boltzmann--Gibbs map} $\softmax_T : \IR^V \to \mathring{\Delta}_{V-1}$ is defined component-wise by
 \[
 \big[\softmax_T(\bz)\big]_j = \frac{\exp(z_j / T)}{\sum_{m=1}^V \exp(z_m / T)} \qquad j \in \{1, \ldots, V\}
 \]
@@ -1276,7 +1297,7 @@ Observe the two complementary axes of coupling and the ODE connection
 \end{tikzpicture}
 \end{center}
 \vfill
-At the final layer $L$, multiplying row $n$ by $W_{\text{out}} \in \M_{Vd}$ (often tied to $E^T$) and applying $\softmax_T$ yields the next-symbol probability vector $\bp^{(n+1)} \in \Delta_{V-1}^\circ$
+At the final layer $L$, multiplying row $n$ by $W_{\text{out}} \in \M_{Vd}$ (often tied to $E^T$) and applying $\softmax_T$ yields the next-symbol probability vector $\bp^{(n+1)} \in \mathring{\Delta}_{V-1}$
 \end{frame}
 
 
@@ -1326,7 +1347,7 @@ Turning that base predictor into a conversational assistant adds two much cheape
 \begin{frame}{Autoregressive generation and temperature asymptotics}
 At inference time, parameters $\theta$ are frozen and generation iterates over $k = m+1, m+2, \ldots$
 \begin{enumerate}
-\item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \Delta_{V-1}^\circ$
+\item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$
 \item Optionally zero out tail indices outside the smallest set $S_p$ with $\sum_{j \in S_p} p_j^{(k)} \ge p$ and renormalise (\emph{nucleus truncation})
 \item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the sequence and stop at $t_{\text{EOS}}$
 \end{enumerate}
@@ -1349,7 +1370,7 @@ print(build_plot_L01_boltzmann(output_dir = "../OUTPUT", use_title = TRUE))
 \begin{frame}{Why ``hallucination'' is a mathematical property, not a glitch}
 \begin{importantremark}[Surface plausibility vs truth]
 \label{rem:hallucination}
-At every step $k$, $\softmax_T(\bz^{(k)}) \in \Delta_{V-1}^\circ$ assigns strictly positive mass to every continuation that resembles high-likelihood training text
+At every step $k$, $\softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$ assigns strictly positive mass to every continuation that resembles high-likelihood training text
 \begin{itemize}
 \item An invented bibliographic reference ``\emph{Alemu \& Bekele (2022), J. Math. Biol. 84:12}'' has very high conditional probability under academic-prose statistics even if no such paper exists
 \item A sign error in row $3$ of a next-generation matrix $\V$ changes one symbol (\code{+} vs \code{-}) with almost identical local log-likelihood while flipping stability of the disease-free equilibrium
@@ -1381,7 +1402,7 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 \vfill
 \item Causal self-attention multiplies values by a \textbf{lower-triangular state-dependent row-stochastic matrix} $P(X) \in \M_{nn}$, embedded inside \textbf{forward Euler residual steps}
 \vfill
-\item Generation samples from $\softmax_T(\bz) \in \Delta_{V-1}^\circ$; plausible-sounding falsehoods follow directly from optimising surface log-likelihood rather than domain invariants
+\item Generation samples from $\softmax_T(\bz) \in \mathring{\Delta}_{V-1}$; plausible-sounding falsehoods follow directly from optimising surface log-likelihood rather than domain invariants
 \end{enumerate}
 \end{frame}
 
