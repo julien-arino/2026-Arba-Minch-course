@@ -1447,21 +1447,6 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 \end{frame}
 
 
-\begin{frame}{Summary of Lecture 01: five mathematical takeaways}
-\begin{enumerate}
-\item Feedforward networks are compositions of \textbf{affine maps} and \textbf{entrywise non-linearities}; without non-linearity, depth collapses to a single rank-bounded matrix
-\vfill
-\item Universal approximation holds \textbf{only on compact training sets $K$}: outside $K$, unconstrained networks violate positivity, mass conservation and asymptotic equilibria
-\vfill
-\item Subword compression (BPE) maps strings to $\{1, \ldots, V\}^n$, splitting numbers arbitrarily and inflating $n$ by $> 7\times$ on under-represented scripts such as Amharic Fid\"al
-\vfill
-\item Causal self-attention multiplies values by a \textbf{lower-triangular state-dependent row-stochastic matrix} $P(X) \in \M_{nn}$, embedded inside \textbf{forward Euler residual steps}
-\vfill
-\item Generation samples from $\softmax_T(\bz) \in \mathring{\Delta}_{V-1}$; plausible-sounding falsehoods follow directly from optimising surface log-likelihood rather than domain invariants
-\end{enumerate}
-\end{frame}
-
-
 \begin{frame}[yellow]{Companion offline scripts for Lecture 01 in \code{CODE/}}
 All numerical experiments and figures in this lecture are generated offline by four heavily commented scripts inside \code{CODE/}
 \vfill

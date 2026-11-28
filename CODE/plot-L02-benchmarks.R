@@ -8,36 +8,53 @@
 repo_root <- if (dir.exists("OUTPUT")) "." else ".."
 source(file.path(repo_root, "CODE/functions-and-definitions.R"))
 
-# 1. Laptop RAM budget across parameter sizes and scalar precisions vs 8 GB ceiling
+# 1. System RAM budget across parameter sizes (4-bit Q4_K_M) vs 8 GB ceiling
 build_plot_L02_memory_budget <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
-  df <- read_csv(file.path(output_dir, "L02-memory-budget.csv"), show_col_types = FALSE) %>%
+  df_q4 <- read_csv(file.path(output_dir, "L02-memory-budget.csv"), show_col_types = FALSE) %>%
+    filter(precision == "Q4_K_M (4-bit block)") %>%
     mutate(
       param_label = factor(
         paste0(params_billions, "B"),
         levels = paste0(sort(unique(params_billions)), "B")
-      ),
-      precision = factor(precision, levels = c(
-        "FP16 (16-bit float)",
-        "Q8_0 (8-bit block)",
-        "Q4_K_M (4-bit block)"
-      ))
+      )
     )
 
-  ggplot(df, aes(x = param_label, y = total_ram_gb, fill = precision)) +
-    geom_col(position = position_dodge(width = 0.78), width = 0.70) +
+  df_stack <- df_q4 %>%
+    select(param_label, weights_gb, kv_cache_gb, os_overhead_gb) %>%
+    pivot_longer(
+      cols = c(weights_gb, kv_cache_gb, os_overhead_gb),
+      names_to = "component",
+      values_to = "gb"
+    ) %>%
+    mutate(
+      component = factor(
+        component,
+        levels = c("weights_gb", "kv_cache_gb", "os_overhead_gb"),
+        labels = c("4-bit weights (Q4_K_M)", "Prefix cache (KV-cache)", "OS overhead")
+      )
+    )
+
+  ggplot(df_stack, aes(x = param_label, y = gb, fill = component)) +
+    geom_col(width = 0.62) +
+    geom_text(
+      data = df_q4,
+      aes(x = param_label, y = total_ram_gb, label = sprintf("%.1f GB", total_ram_gb)),
+      inherit.aes = FALSE,
+      vjust = -0.45, fontface = "bold", size = 3.6, colour = "#1E293B"
+    ) +
     geom_hline(yintercept = 8.0, colour = course_cols[["vermilion"]], linetype = "dashed", linewidth = 0.95) +
     annotate(
-      "text", x = 1.65, y = 8.85,
-      label = "8 GB student laptop physical RAM ceiling",
+      "text", x = 0.65, y = 8.55,
+      label = "8 GB physical RAM ceiling",
       colour = course_cols[["vermilion"]], fontface = "bold", size = 3.9, hjust = 0
     ) +
-    coord_cartesian(ylim = c(0, 18)) +
-    scale_fill_manual(values = unname(course_cols[c("slate", "skyblue", "green")])) +
+    coord_cartesian(ylim = c(0, 12.5)) +
+    scale_fill_manual(values = unname(course_cols[c("green", "skyblue", "slate")])) +
     labs(
-      title = "Total system RAM required on a laptop (OS + prefix cache + weights)",
+      title = "Total system RAM required for 4-bit models (OS + prefix cache + weights)",
       x = "Model parameter count P",
       y = "Total memory required (GB)",
-      fill = "Scalar representation"
+      fill = "Memory component"
     ) +
     theme_course(base_size = 13, use_title = use_title)
 }
