@@ -566,6 +566,21 @@ Three clean mathematical wrappers eliminate most of those failures without chang
 \end{frame}
 
 
+\begin{frame}{What grammar-constrained decoding actually does}
+Suppose you want a small model to extract \code{\{"pf\_cases": 249, "pv\_cases": 113\}} from a messy weekly bulletin so R or Python can load it directly
+\vfill
+Without constraints, the model emits one piece at a time and may open with ``Sure! Here are the counts:'' or spell out ``two hundred''
+\vfill
+To stop that, we pair the model with a small deterministic parser for our required JSON template
+\begin{itemize}
+\item At every generation step $k$, the parser inspects the text emitted so far and lists which vocabulary pieces are syntactically legal next
+\item Immediately after \code{"pf\_cases": }, only digits (\code{0}--\code{9}) are allowed; all letters, prose and stray punctuation are blocked before sampling
+\end{itemize}
+\vfill
+Next, we write down how that blocking acts on the model's probability vector
+\end{frame}
+
+
 \begin{frame}{Automaton-masked simplex projection}
 Suppose our downstream R script expects a record conforming to a context-free grammar $\G$ (for instance, a formal JSON Schema specifying integer counts \code{pf\_cases} and \code{pv\_cases})
 \vfill
@@ -595,6 +610,20 @@ For example, \code{"confirmed\_cases": 352, "pf\_cases": 249, "pv\_cases": 113} 
 \]
 \vfill
 Therefore, grammar-constrained extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3)
+\end{frame}
+
+
+\begin{frame}{What literature retrieval actually does step by step}
+A model's weights are frozen at training time, so it cannot know your unpublished district bulletins or a recent Ethiopian malaria paper
+\vfill
+Instead of asking the model to recall parameters from memory, we index our own folder of verified PDFs once
+\begin{enumerate}
+\item Split every PDF into short paragraphs $d_1, \dots, d_M$ (roughly $100$--$200$ words each)
+\item Pass each paragraph through a small fixed encoder (\code{nomic-embed-text}) that maps similar topics to nearby vectors in $\IR^{768}$
+\item When you ask a question $q$, encode $q$ with the same encoder, find the $k$ paragraphs whose vectors point closest to $q$ and paste those exact paragraphs into the prompt
+\end{enumerate}
+\vfill
+The language model then reads and summarises the pasted passages rather than guessing from memory
 \end{frame}
 
 
@@ -632,6 +661,20 @@ Plain flat arrays on disk (\code{.npy}, \code{.rds} or CSV) are transparent, por
 
 
 \maxFrameImage{../FIGS/L02-rag-heatmap-1.pdf}
+
+
+\begin{frame}{What delegated evaluation looks like in a modelling script}
+Suppose a collaborator types: \emph{``Compute $\R_0$ for an SIR model with $\beta = 0.4\text{ day}^{-1}$ and $\gamma = 0.1\text{ day}^{-1}$''}
+\vfill
+Rather than letting the LLM attempt arithmetic in prose, your script runs a three-step handoff
+\begin{enumerate}
+\item Your script shows the model the names and input types of tested functions you already wrote (e.g., \code{compute\_sir\_r0(beta, gamma)})
+\item Using grammar masking, the model emits \textbf{only} the structured call \code{\{"fn": "compute\_sir\_r0", "beta": 0.4, "gamma": 0.1\}}
+\item Your R, Python or Julia code executes \code{0.4 / 0.1 = 4.0} deterministically and returns the exact value
+\end{enumerate}
+\vfill
+The language model translates messy prose into typed function arguments; your scientific software performs every calculation
+\end{frame}
 
 
 \begin{frame}{Delegating deterministic evaluation (``tool calling'')}
