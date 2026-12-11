@@ -767,6 +767,74 @@ No external database server is needed: the entire $6 \times 768$ corpus matrix i
 \end{frame}
 
 
+\begin{frame}{One HTTP pattern for GroqCloud, Gemini and OpenRouter}
+GroqCloud, Google AI Studio (Gemini), OpenRouter and even local \code{Ollama} all accept the \boldimportant{same OpenAI-compatible JSON payload}
+\vfill
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\hline
+\textbf{Provider} & \textbf{Endpoint URL} & \textbf{Env key / example model} \\
+\hline
+Local \code{Ollama} & \code{http://127.0.0.1:11434/v1/chat/completions} & (none) \\
+ & & \code{qwen2.5:1.5b} \\[2pt]
+\textbf{GroqCloud} & \code{https://api.groq.com/openai/v1/chat/completions} & \code{GROQ\_API\_KEY} \\
+ & & \code{llama-3.3-70b-versatile} \\[2pt]
+\textbf{Google AI Studio} & \code{https://generativelanguage.googleapis.com} & \code{GEMINI\_API\_KEY} \\
+ & \code{/v1beta/openai/chat/completions} & \code{gemini-2.5-flash} \\[2pt]
+\textbf{OpenRouter} & \code{https://openrouter.ai/api/v1/chat/completions} & \code{OPENROUTER\_API\_KEY} \\
+ & & \code{meta-llama/llama-3.3-70b-instruct:free} \\
+\hline
+\end{tabular}}
+\end{center}
+\vfill
+Switching providers changes only three strings: the URL, the bearer token environment variable and the model name (see \code{CODE/L02-free-api-clients.py})
+\end{frame}
+
+
+\begin{frame}[fragile]{Calling GroqCloud or Gemini from Python (zero extra SDKs)}
+Excerpt from \code{CODE/L02-free-api-clients.py} (needs only \code{requests})
+\begin{lstlisting}[style=PythonStyle]
+import os, requests
+
+url = "https://api.groq.com/openai/v1/chat/completions"
+headers = {"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}
+payload = {
+    "model": "llama-3.3-70b-versatile",
+    "messages": [{"role": "user", "content": "State R0 for an SIR ODE."}],
+    "temperature": 0.0,
+}
+resp = requests.post(url, headers=headers, json=payload, timeout=60)
+reply = resp.json()["choices"][0]["message"]["content"]
+\end{lstlisting}
+\vfill
+For Google AI Studio, replace only \code{url}, \code{GEMINI\_API\_KEY} and \code{"model": "gemini-2.5-flash"}
+\end{frame}
+
+
+\begin{frame}[fragile]{Calling GroqCloud or Gemini from R (\code{httr2})}
+The exact same endpoint works directly from R with no Python bridge
+\begin{lstlisting}[style=RStyle]
+library(httr2)
+
+resp <- request("https://api.groq.com/openai/v1/chat/completions") %>%
+  req_auth_bearer_token(Sys.getenv("GROQ_API_KEY")) %>%
+  req_body_json(list(
+    model = "llama-3.3-70b-versatile",
+    messages = list(list(role = "user", content = "State R0 for an SIR ODE.")),
+    temperature = 0
+  )) %>%
+  req_perform()
+
+reply <- resp_body_json(resp)$choices[[1]]$message$content
+\end{lstlisting}
+\vfill
+Never hardcode API keys in scripts; store them in \code{\textasciitilde/.Renviron} or an untracked \code{.env} file
+\end{frame}
+
+
 \begin{frame}{Summary of Lecture 2 and companion scripts}
 \begin{itemize}
 \item \boldimportant{4-bit block compression} fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$
@@ -785,6 +853,7 @@ No external database server is needed: the entire $6 \times 768$ corpus matrix i
 \code{CODE/L02-minimal-local-rag.py} & Unit-sphere retrieval on Ethiopian malaria/cholera corpus \\
 \code{CODE/L02-ollama-client.R} & R (\code{httr2}) grammar-constrained local client + ratio check \\
 \code{CODE/L02-ollama-client.jl} & Julia (\code{HTTP.jl}) grammar-constrained local client \\
+\code{CODE/L02-free-api-clients.py} & Zero-SDK client for GroqCloud, Gemini and OpenRouter \\
 \code{CODE/plot-L02-benchmarks.R} & Generates all Lecture~2 figures in \code{FIGS/} \\
 \hline
 \end{tabular}
