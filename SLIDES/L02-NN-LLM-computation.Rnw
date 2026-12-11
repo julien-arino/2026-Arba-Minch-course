@@ -444,6 +444,37 @@ All four speak standard JSON over HTTPS, so switching between local \code{Ollama
 \end{frame}
 
 
+\begin{frame}{GitHub Education: free student and faculty access}
+Verified students and academic faculty at accredited universities worldwide (including Ethiopian universities, with no geoblocking) qualify for \boldimportant{GitHub Education} at zero cost and without a credit card
+\vfill
+What verification unlocks for mathematical modelling
+\begin{itemize}
+\item \boldimportant{GitHub Copilot Pro}: AI code assistance inside VS~Code, Positron, JetBrains and the terminal
+\vfill
+\item \boldimportant{GitHub Models}: programmatic access to hosted models via a GitHub token (\code{GITHUB\_TOKEN}) using the same OpenAI-compatible HTTP endpoint
+\vfill
+\item \boldimportant{GitHub Pro and Codespaces}: unlimited private repositories plus free monthly cloud Linux containers when a local laptop is not enough
+\vfill
+\item \boldimportant{Partner offers}: Student Developer Pack tools (e.g., JetBrains IDEs and Azure for Students)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{How to get verified for GitHub Education smoothly}
+Apply at \code{https://education.github.com/pack} (students) or \code{education.github.com/teachers} (faculty)
+\vfill
+\begin{enumerate}
+\item \boldimportant{Prepare your account}: enable two-factor authentication (2FA), add your institutional email (e.g., \code{.edu.et}) under \emph{Settings $\to$ Emails} and enter your exact full name under \emph{Settings $\to$ Billing}
+\vfill
+\item \boldimportant{Proof of current status}: photograph a dated student ID, current class schedule, transcript or enrolment verification letter (with English text or university letterhead)
+\vfill
+\item \boldimportant{Avoid automated rejections}: disable any VPN, allow browser location sharing and ideally submit from your university campus so your location matches your institution
+\vfill
+\item \boldimportant{Unrecognised domain?}: if your university does not issue email addresses or its \code{.edu.et} domain is not yet listed, attach an official letter on university letterhead or contact GitHub Education Support
+\end{enumerate}
+\end{frame}
+
+
 \begin{frame}{Why raw HTTP JSON beats web interfaces on weak links}
 In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering
 \vfill
