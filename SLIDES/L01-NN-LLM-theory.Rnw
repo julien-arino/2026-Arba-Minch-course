@@ -24,8 +24,8 @@ source("../CODE/plot-L01-figures.R")
 cat(input_setup)
 @
 
-% Override lecture date here once exact schedule is finalised
-\date{Arba Minch University, Ethiopia -- December 2026}
+% Tentative lecture date (edit if schedule changes)
+\date{Arba Minch University, Ethiopia -- 14 December 2026}
 
 \begin{document}
 
