@@ -134,7 +134,7 @@ Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investiga
 Today we walk through the first half of the modelling cycle using tools that run on a laptop
 \vfill
 \begin{enumerate}
-\item \boldimportant{Case study 1 (Data wrangling)}: Automaton-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits
+\item \boldimportant{Case study 1 (Data wrangling)}: Schema-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits
 \vfill
 \item \boldimportant{Case study 2 (Parametrisation)}: Unit-sphere local literature retrieval versus zero-shot fabrication, plus explicit annual-to-daily dimensional conversion
 \vfill
@@ -178,7 +178,7 @@ Consider the two naive extremes for parsing $50$ such weekly dispatches
 \item \boldimportant{Unconstrained small LLM chat}: wraps answers in markdown commentary, renames columns from week to week or ``helpfully'' alters arithmetic silently
 \end{itemize}
 \vfill
-Instead, \code{CODE/L03-bulletin-extraction.py} applies \boldimportant{automaton-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema
+Instead, \code{CODE/L03-bulletin-extraction.py} applies \boldimportant{schema-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema
 \end{frame}
 
 
@@ -263,7 +263,7 @@ Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent
 \vfill
 \begin{enumerate}
 \item \boldimportant{Unit-sphere retrieval}: project local open-access passages (\code{DATA/ethiopia-literature-passages.json}) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} and retrieve the highest inner-product passage $\bhat{u}_{i^*}$
-\item \boldimportant{Automaton-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}
+\item \boldimportant{Schema-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}
 \item \boldimportant{Substring provenance test}: verify deterministically in Python that \code{verbatim\_quote} occurs inside passage $d_{i^*}$
 \item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit Python rules
 \end{enumerate}
@@ -459,7 +459,7 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 
 \begin{frame}{Summary of Lecture 3 and companion scripts}
 \begin{itemize}
-\item \boldimportant{Surveillance extraction}: pair automaton-masked JSON with conservation invariants ($I_{\text{Pf}} + I_{\text{Pv}} = I$, $C_w - C_{w-1} = I_w$) to catch tally errors automatically
+\item \boldimportant{Surveillance extraction}: pair schema-masked JSON with conservation invariants ($I_{\text{Pf}} + I_{\text{Pv}} = I$, $C_w - C_{w-1} = I_w$) to catch tally errors automatically
 \item \boldimportant{Parametrisation}: ground every rate in unit-sphere retrieved passages with verbatim quotes and explicit dimensional conversion to $\text{day}^{-1}$
 \item \boldimportant{Threshold analysis}: delegate next-generation Jacobians and spectral radii to \code{SymPy} and Julia rather than prose completions
 \end{itemize}

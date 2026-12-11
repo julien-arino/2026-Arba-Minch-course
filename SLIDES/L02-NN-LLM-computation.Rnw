@@ -532,7 +532,7 @@ A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question i
 \vfill
 Three clean mathematical wrappers eliminate most of those failures without changing a single model weight
 \begin{enumerate}
-\item \boldimportant{Automaton-masked simplex projection} (guaranteed formal grammar compliance)
+\item \boldimportant{Schema-masked simplex projection} (guaranteed output format compliance)
 \item \boldimportant{Unit-sphere inner-product retrieval} (grounding answers in verbatim local literature)
 \item \boldimportant{Delegated deterministic evaluation} (handing algebra and integration to \code{SymPy}, R or Julia)
 \end{enumerate}
@@ -544,9 +544,9 @@ Suppose you want a small model to extract \code{\{"pf\_cases": 249, "pv\_cases":
 \vfill
 Without constraints, the model emits one piece at a time and may open with ``Sure! Here are the counts:'' or spell out ``two hundred''
 \vfill
-To stop that, we pair the model with a small deterministic parser for our required JSON template
+To stop that, we pair the model with a small deterministic syntax checker for our required JSON template
 \begin{itemize}
-\item At every generation step $k$, the parser inspects the text emitted so far and lists which vocabulary pieces are syntactically legal next
+\item At every generation step $k$, the checker inspects the text emitted so far and lists which vocabulary pieces are syntactically legal next
 \item Immediately after \code{"pf\_cases": }, only digits (\code{0}--\code{9}) are allowed; all letters, prose and stray punctuation are blocked before sampling
 \end{itemize}
 \vfill
@@ -554,35 +554,35 @@ Next, we write down how that blocking acts on the model's probability vector
 \end{frame}
 
 
-\begin{frame}{Automaton-masked simplex projection}
-Suppose our downstream R script expects a record conforming to a context-free grammar $\G$ (for instance, a formal JSON Schema specifying integer counts \code{pf\_cases} and \code{pv\_cases})
+\begin{frame}{Schema-masked simplex projection}
+Let $\S$ be the set of valid output strings specified by our template (for instance, JSON records with integer fields \code{pf\_cases} and \code{pv\_cases})
 \vfill
-\begin{importantdefinition}[Automaton-masked decoding]
-Compile $\G$ into a pushdown automaton whose state $s_{k-1}$ after prefix $(i_1, \dots, i_{k-1})$ determines the subset of admissible next vocabulary indices $\V_{\G}(s_{k-1}) \subseteq \{1, \dots, V\}$. Define the mask vector $\bbm(s_{k-1}) \in \{0, -\infty\}^V$ by
+\begin{importantdefinition}[Schema-masked decoding]
+After prefix $\bw_{k-1} = (i_1, \dots, i_{k-1})$, let $\V_{\S}(\bw_{k-1}) \subseteq \{1, \dots, V\}$ be the set of next vocabulary indices that can still extend $\bw_{k-1}$ to a valid string in $\S$. Define the mask vector $\bbm(\bw_{k-1}) \in \{0, -\infty\}^V$ by
 \[
-m_j(s_{k-1}) =
+m_j(\bw_{k-1}) =
 \begin{cases}
-0 & j \in \V_{\G}(s_{k-1}) \\
--\infty & j \notin \V_{\G}(s_{k-1})
+0 & j \in \V_{\S}(\bw_{k-1}) \\
+-\infty & j \notin \V_{\S}(\bw_{k-1})
 \end{cases}
 \qquad
-\bp^{(k)} = \softmax_\tau\!\bigl(\bz^{(k)} + \bbm(s_{k-1})\bigr)
+\bp^{(k)} = \softmax_\tau\!\bigl(\bz^{(k)} + \bbm(\bw_{k-1})\bigr)
 \]
 \end{importantdefinition}
 \vfill
-In local parlance, this is called \emph{structured output} or \emph{grammar-constrained decoding}. Because $\exp(-\infty) = 0$, every syntactically invalid continuation has exact probability zero, even on a $0.5\text{B}$ model
+In practice, \code{Ollama} tracks $\V_{\S}(\bw_{k-1})$ automatically via a small finite-state transition table built from the JSON template you pass in \code{format}. Because $\exp(-\infty) = 0$, every invalid continuation gets probability zero (called \emph{structured output} or \emph{grammar-constrained decoding} in ML parlance)
 \end{frame}
 
 
 \begin{frame}{Syntax validity does not imply semantic truth}
-Automaton masking guarantees that the output parses cleanly into an R \code{data.frame} or Python \code{pydantic} object, \emph{not} that the numbers inside are epidemiologically consistent
+Schema masking guarantees that the output parses cleanly into an R \code{data.frame} or Python \code{pydantic} object, \emph{not} that the numbers inside are epidemiologically consistent
 \vfill
-For example, \code{"confirmed\_cases": 352, "pf\_cases": 249, "pv\_cases": 113} satisfies every type and schema constraint in $\G$, yet
+For example, \code{"confirmed\_cases": 352, "pf\_cases": 249, "pv\_cases": 113} belongs to the valid set $\S$, yet
 \[
 249 + 113 = 362 \neq 352
 \]
 \vfill
-Therefore, grammar-constrained extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3)
+Therefore, schema-masked extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3)
 \end{frame}
 
 
@@ -658,7 +658,7 @@ Never ask an autoregressive sequence model to invert a $4 \times 4$ next-generat
 Instead, use \defword{delegated deterministic evaluation} (\emph{tool calling} or \emph{function calling} in ML parlance)
 \begin{enumerate}
 \item Provide the language model with the formal argument schema of a deterministic routine, such as \code{compute\_sir\_r0(beta, gamma)} or \code{solve\_siwr\_ode(params)}
-\item Use automaton-masked JSON output so the model emits only the structured parameter tuple
+\item Use schema-masked JSON output so the model emits only the structured parameter tuple
 \item Execute the actual symbolic algebra or numerical integration in Python (\code{SymPy}/\code{SciPy}), R (\code{deSolve}) or Julia (\code{Symbolics.jl}) and return the verified result
 \end{enumerate}
 \end{frame}
@@ -698,7 +698,7 @@ body = {
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": prompt_json},
     ],
-    "format": epi_schema,   # Pushdown automaton grammar mask on Delta^{V-1}
+    "format": epi_schema,   # Schema mask on Delta^{V-1}
     "stream": False,
     "options": {"temperature": 0.0, "seed": 2026, "num_ctx": 2048},
 }
@@ -770,7 +770,7 @@ No external database server is needed: the entire $6 \times 768$ corpus matrix i
 \begin{frame}{Summary of Lecture 2 and companion scripts}
 \begin{itemize}
 \item \boldimportant{4-bit block compression} fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$
-\item \boldimportant{SHA-256 disk caching}, \boldimportant{automaton-masked JSON} and \boldimportant{unit-sphere inner products} turn small local models and free-tier APIs into reproducible offline tools
+\item \boldimportant{SHA-256 disk caching}, \boldimportant{schema-masked JSON} and \boldimportant{unit-sphere inner products} turn small local models and free-tier APIs into reproducible offline tools
 \end{itemize}
 \vfill
 \begin{center}
