@@ -61,28 +61,29 @@ Here, I examine where these tools help in the mathematical modelling process, wh
 \end{frame}
 
 
-\begin{frame}{The mathematical modelling cycle}
-\begin{center}
-\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex,
-  box/.style={draw, rounded corners, thick, fill=othercolour!12, minimum width=3.2cm, minimum height=1.05cm, align=center, font=\small\bfseries}]
-  \node[box] (q) at (0, 2.0) {1. Biological\\question};
-  \node[box] (f) at (4.8, 2.0) {2. Mechanistic\\formulation};
-  \node[box] (a) at (9.6, 2.0) {3. Qualitative\\analysis ($\R_0$, equilibria)};
-  \node[box] (d) at (9.6, -0.6) {4. Data wrangling\\and parametrisation};
-  \node[box] (s) at (4.8, -0.6) {5. Simulation and\\calibration};
-  \node[box] (c) at (0, -0.6) {6. Public-health\\interpretation};
-
-  \draw[->, very thick, UMbrown] (q) -- (f);
-  \draw[->, very thick, UMbrown] (f) -- (a);
-  \draw[->, very thick, UMbrown] (a) -- (d);
-  \draw[->, very thick, UMbrown] (d) -- (s);
-  \draw[->, very thick, UMbrown] (s) -- (c);
-  \draw[->, very thick, dashed, importantcolour] (c) -- node[left, font=\footnotesize\bfseries] {refine} (q);
-\end{tikzpicture}
-\end{center}
-\vfill
-Companion mini-courses in this school treat steps 1--5 in depth (S.~Portet, J.~Watmough, P.~Tchepmo Djomegni, M.~Y.~Dawed and L.~L.~Obsu). Our question is how neural networks and LLMs interact with each box without corrupting the mathematics
-\end{frame}
+% Temporarily hidden until companion mini-course scope is confirmed
+% \begin{frame}{The mathematical modelling cycle}
+% \begin{center}
+% \begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex,
+%   box/.style={draw, rounded corners, thick, fill=othercolour!12, minimum width=3.2cm, minimum height=1.05cm, align=center, font=\small\bfseries}]
+%   \node[box] (q) at (0, 2.0) {1. Biological\\question};
+%   \node[box] (f) at (4.8, 2.0) {2. Mechanistic\\formulation};
+%   \node[box] (a) at (9.6, 2.0) {3. Qualitative\\analysis ($\R_0$, equilibria)};
+%   \node[box] (d) at (9.6, -0.6) {4. Data wrangling\\and parametrisation};
+%   \node[box] (s) at (4.8, -0.6) {5. Simulation and\\calibration};
+%   \node[box] (c) at (0, -0.6) {6. Public-health\\interpretation};
+%
+%   \draw[->, very thick, UMbrown] (q) -- (f);
+%   \draw[->, very thick, UMbrown] (f) -- (a);
+%   \draw[->, very thick, UMbrown] (a) -- (d);
+%   \draw[->, very thick, UMbrown] (d) -- (s);
+%   \draw[->, very thick, UMbrown] (s) -- (c);
+%   \draw[->, very thick, dashed, importantcolour] (c) -- node[left, font=\footnotesize\bfseries] {refine} (q);
+% \end{tikzpicture}
+% \end{center}
+% \vfill
+% Companion mini-courses in this school treat steps 1--5 in depth (S.~Portet, J.~Watmough, P.~Tchepmo Djomegni, M.~Y.~Dawed and L.~L.~Obsu). Our question is how neural networks and LLMs interact with each box without corrupting the mathematics
+% \end{frame}
 
 
 \begin{frame}{What ``data-rich'' meant in January 2020}
