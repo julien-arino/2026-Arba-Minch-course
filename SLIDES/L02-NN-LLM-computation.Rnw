@@ -61,6 +61,21 @@ You do not need a factory to ride a bicycle: once another lab has paid to comput
 \end{frame}
 
 
+\begin{frame}{Baseline hardware assumed throughout this course}
+Whenever I refer to running models on \boldimportant{a laptop} from here on, I mean a typical 2 to 3 year old mid-range machine
+\vfill
+\begin{itemize}
+\item \boldimportant{Processor}: $4$ to $8$ CPU cores (\code{x86\_64} or ARM), with no discrete GPU
+\vfill
+\item \boldimportant{Memory}: $8\text{ GB}$ of system RAM (leaving roughly $5.5$--$6\text{ GB}$ free after the operating system)
+\vfill
+\item \boldimportant{Storage and network}: a standard SSD and intermittent or absent internet access
+\end{itemize}
+\vfill
+All local workflows in this repository are sized for this baseline. Where having $16\text{ GB}$ of RAM opens up larger models, I will note that explicitly
+\end{frame}
+
+
 \begin{frame}{Closed web services versus downloadable open-weight models}
 How do those trained parameter matrices reach a researcher or student? Today there are two distinct routes
 \vfill
@@ -103,7 +118,7 @@ Rounding weights onto a coarse $4$-bit grid ($16$ levels per small block, called
 \begin{frame}{From mathematical maps to physical memory}
 In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parametrised by $\btheta \in \IR^P$
 \vfill
-To run that map on a 2 to 3 year old laptop (4 to 8 CPU cores, $8\text{ GB}$ of system RAM and no discrete GPU), two physical quantities govern everything
+To run that map on a laptop, two physical quantities govern everything
 \begin{enumerate}
 \item \boldimportant{Memory capacity} (bytes required to hold parameters $\btheta$ and intermediate prefix matrices in RAM)
 \vfill
@@ -244,7 +259,7 @@ A candid practical rule saves weeks of wasted compute
 \SSsection{Running local models offline}
 
 \begin{frame}{What does ``running a model locally'' mean in practice?}
-Until 2023, running a language model on your own computer meant installing gigabytes of fragile deep-learning libraries (\code{PyTorch}, NVIDIA \code{CUDA} drivers and conflicting Python environments) that failed on ordinary CPU laptops
+Until 2023, running a language model on your own computer meant installing gigabytes of fragile deep-learning libraries (\code{PyTorch}, NVIDIA \code{CUDA} drivers and conflicting Python environments) that failed on a laptop
 \vfill
 Observe why none of that training machinery is needed once $\btheta$ is frozen
 \begin{itemize}

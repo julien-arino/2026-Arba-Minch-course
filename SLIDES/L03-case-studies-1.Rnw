@@ -94,7 +94,7 @@ print(build_plot_L03_kebele_burden(use_title = TRUE))
 
 
 \begin{frame}{Three case studies in Lecture 3}
-Today we walk through the first half of the modelling cycle using tools that run on an $8\text{ GB}$ laptop
+Today we walk through the first half of the modelling cycle using tools that run on a laptop
 \vfill
 \begin{enumerate}
 \item \boldimportant{Case study 1 (Data wrangling)}: Automaton-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits

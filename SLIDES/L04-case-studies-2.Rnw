@@ -443,7 +443,7 @@ Translate every buzzword back into linear algebra, calculus and ODEs before judg
 
 
 \begin{frame}{Complete offline repository map}
-Everything shown across Lectures~1--4 runs offline on an $8\text{ GB}$ laptop from this repository
+Everything shown across Lectures~1--4 runs offline on a laptop from this repository
 \vfill
 \begin{center}
 \scriptsize
