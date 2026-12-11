@@ -880,6 +880,63 @@ In words, composing $100$ purely affine layers adds zero expressive power beyond
 \end{frame}
 
 
+\begin{frame}{Example by hand: collapsing a 2-layer linear network}
+\textbf{Problem:} consider a 2-layer linear network mapping $\IR^3 \to \IR^2 \to \IR^3$ ($\sigma_1 = \sigma_2 = \mathrm{id}$) with
+\[
+W^{(1)} = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix} \qquad
+\bb^{(1)} = \begin{pmatrix} 1 \\ -1 \end{pmatrix} \qquad
+W^{(2)} = \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix} \qquad
+\bb^{(2)} = \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+\]
+Find the collapsed affine map $f(\bx) = W\bx + \bb$ and determine $\rank(W)$
+\vfill
+\textbf{Solution:} by \thmref{th:affine-collapse}
+\begin{align*}
+W &= W^{(2)} W^{(1)} =
+\begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix}
+=
+\begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix} \\
+\bb &= W^{(2)} \bb^{(1)} + \bb^{(2)} =
+\begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix}
++
+\begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+=
+\begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
+\end{align*}
+\end{frame}
+
+
+\begin{frame}{Example by hand: verifying the rank bottleneck}
+Although $W \in \M_3$ is a $3 \times 3$ matrix, \thmref{th:affine-collapse} guarantees that because the hidden layer has width $p_1 = 2$
+\[
+\rank(W) \le \min(3, 2, 3) = 2 < 3
+\]
+so $W$ \textbf{cannot be invertible} ($\det(W) = 0$)
+\vfill
+Indeed, inspecting the rows $R_1, R_2, R_3$ of
+\[
+W = \begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix}
+\]
+we see that $R_1 + R_2 = (2 - 1,\; 5 - 2,\; -1 + 1) = (1, 3, 0) = R_3$. Since $R_1$ and $R_2$ are not scalar multiples of each other, $\rank(W) = 2$
+\end{frame}
+
+
+\begin{frame}{How $\max(0, z)$ (ReLU) breaks the rank bound on XOR}
+In our XOR example, the hidden pre-activation matrix was
+\[
+Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]
+Here column $2$ equals $(\text{column } 1) - \11_4$, so no affine combination of the columns of $Z^{(1)}$ can yield $\by = (0, 1, 1, 0)^T$
+\vfill
+Applying $\max(0, z)$ zeroed out only the $-1$ entry in row $1$, producing
+\[
+A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]
+whose columns span $\by$ (specifically, $\by = A^{(1)}(1, -2)^T$)
+\end{frame}
+
+
 \begin{frame}{Universal approximation on compact sets}
 \begin{importanttheorem}[Cybenko, 1989; Hornik, 1991; Leshno et al., 1993]
 \label{th:universal-approx}
@@ -1197,19 +1254,29 @@ Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web \emph{c
 \maxFrameImage{../FIGS/L01-tokenisation-1.pdf}
 
 
-\begin{frame}{Mapping discrete symbols into $\IR^d$ and encoding order}
+\begin{frame}{Mapping discrete symbols into $\IR^d$}
 Let $\be_t \in \IR^V$ denote the $t$th \defword{canonical basis vector} (\emph{one-hot vector} in ML parlance) and let $E \in \M_{dV}$ be a learnable parameter matrix with $d \ll V$ (for instance $d = 2{,}048$, $V = 150{,}000$)
 \vfill
 \begin{itemize}
-\item Multiplying $E \be_t \in \IR^d$ simply extracts column $t$ of $E$. Stacking a sequence $(t_1, \ldots, t_n)$ as transposed rows yields $X^{(0)} \in \M_{nd}$
+\item Multiplying $E \be_t \in \IR^d$ simply extracts column $t$ of $E$
 \vfill
-\item Without position information, row operations cannot distinguish ``$S$ infects $I$'' from ``$I$ infects $S$''. Modern architectures apply an orthogonal block-diagonal $SO(2)^{d_k/2}$ rotation $R_m$ at sequence index $m \in \{1, \ldots, n\}$ (Su et al., 2024, ``RoPE''), with $2 \times 2$ blocks
+\item Stacking a sequence $(t_1, \ldots, t_n)$ as transposed rows yields the initial sequence matrix $X^{(0)} \in \M_{nd}$
+\vfill
+\item However, row-wise operations treat $X^{(0)}$ as an unordered set of rows and cannot yet distinguish ``$S$ infects $I$'' from ``$I$ infects $S$''
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Encoding order and relative lag via $SO(2)$ rotations}
+In text or code, the grammatical link between two symbols at sequence positions $m$ and $j$ depends on their \defword{relative lag} $j - m$ (their signed separation in positions), not on whether the sentence starts at position $1$ or position $500$
+\vfill
+Modern architectures apply an orthogonal block-diagonal $SO(2)^{d_k/2}$ rotation $R_m$ at index $m \in \{1, \ldots, n\}$ (Su et al., 2024, ``RoPE''), with $2 \times 2$ blocks
 \[
 R_{m, r} = \begin{pmatrix} \cos(m\omega_r) & -\sin(m\omega_r) \\ \sin(m\omega_r) & \cos(m\omega_r) \end{pmatrix} \qquad
 \big(R_m \bq\big)^T \big(R_j \bk\big) = \bq^T R_{j - m} \bk
 \]
-so pairwise inner products depend cleanly on relative lag $j - m$
-\end{itemize}
+\vfill
+Because $R_m^T R_j = R_{j - m}$, pairwise inner products depend only on the relative lag $j - m$ between positions $m$ and $j$
 \end{frame}
 
 
