@@ -92,7 +92,7 @@ In scientific computing (\code{deSolve} in R or \code{DifferentialEquations.jl} 
 \vfill
 Frozen neural network weights behave very differently
 \begin{itemize}
-\item Each weight $w_{ij}$ is already a noisy statistical estimate fitted to messy text corpora
+\item Each weight $w_{ij}$ is already a noisy statistical estimate fitted to messy text \emph{corpora}
 \item Forward evaluation has fixed, shallow composition depth ($L \approx 28$ layers, not $10{,}000$ time steps) with row normalisations at every block
 \end{itemize}
 \vfill

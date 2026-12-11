@@ -202,7 +202,7 @@ A neural network fitted to data approximates an empirical input--output map; it 
 
 
 \begin{frame}{Neural networks as text predictors (LLMs)}
-A large language model is a particular empirical function approximator $f_\theta$ trained on massive corpora of text and code
+A large language model is a particular empirical function approximator $f_\theta$ trained on massive \emph{corpora} of text and code
 \vfill
 \begin{itemize}
 \item Its input is a finite sequence of discrete symbols (words or word pieces)
@@ -212,9 +212,9 @@ A large language model is a particular empirical function approximator $f_\theta
 \item All ``reasoning'', code generation and biological prose arise from iterating this single prediction map
 \end{itemize}
 \vfill
-\begin{importantremark}[Prediction vs understanding]
+\begin{alertblock}{Prediction vs understanding}
 An LLM predicts conditional distributions over discrete symbols; it does not understand epidemiology
-\end{importantremark}
+\end{alertblock}
 \end{frame}
 
 
@@ -576,53 +576,6 @@ Mathematically, it makes more sense to think of the action of a network as a \de
 \end{frame}
 
 
-\begin{frame}{Feedforward network in vector form}
-\begin{importantdefinition}[Feedforward neural network]
-\label{def:mlp}
-Fix a number of layers $L \in \IN_+$ (the \defword{depth}), an input dimension $p_0 \in \IN_+$ and a number of scalar units (\emph{neurons}) $p_\ell \in \IN_+$ in each layer $\ell \in \{1, \ldots, L\}$ (the layer \defword{widths}). With $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$, $\bb^{(\ell)} \in \IR^{p_\ell}$ and entrywise map $\sigma_\ell : \IR \to \IR$, define $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$ by
-\[
-f_\ell(\bu) = \sigma_\ell\big(W^{(\ell)} \bu + \bb^{(\ell)}\big)
-\]
-A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$
-\end{importantdefinition}
-\vfill
-\begin{itemize}
-\item Evaluating $f_\theta$ at $\ba^{(0)} = \bx$ passes through $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and $\ba^{(\ell)} = f_\ell(\ba^{(\ell-1)})$, ending at $\hat{\by} = \ba^{(L)}$
-\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ of layer $\ell$ (\defref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ scalar parameters; when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Feedforward network in sample-matrix form}
-\begin{importantdefinition}[Sample-matrix form of a feedforward network]
-\label{def:mlp-matrix}
-Given $f_\theta = f_L \circ \cdots \circ f_1$ (\defref{def:mlp}) and $n \in \IN_+$ inputs $\bx_1, \ldots, \bx_n \in \IR^{p_0}$, stack their transposes as the rows of $X \in \M_{n, p_0}$. For each $\ell \in \{1, \ldots, L\}$, define $F_\ell : \M_{n, p_{\ell-1}} \to \M_{n, p_\ell}$ by
-\[
-F_\ell(A) = \sigma_\ell\!\Big(A \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T\Big)
-\]
-Evaluating all $n$ inputs simultaneously is the composition $\hat{Y} = \big(F_L \circ F_{L-1} \circ \cdots \circ F_1\big)(X) \in \M_{n, p_L}$, storing $\hat{\by}_i^T = f_\theta(\bx_i)^T$ in row $i$
-\end{importantdefinition}
-\vfill
-Setting $A^{(0)} = X$, we write $Z^{(\ell)} = A^{(\ell-1)} (W^{(\ell)})^T + \11_n (\bb^{(\ell)})^T$ and $A^{(\ell)} = F_\ell(A^{(\ell-1)})$ for the intermediate matrices. Note that $\11_n (\bb^{(\ell)})^T$ is a rank-$1$ outer product replicating $\bb^{(\ell)}$ across all $n$ rows, while $P$ remains independent of $n$
-\end{frame}
-
-
-\begin{frame}{Why non-linearity is mandatory: collapse and rank bottleneck}
-What happens if every $\sigma_\ell$ is the identity map on $\IR^{p_\ell}$?
-\vfill
-\begin{importanttheorem}[Affine collapse and rank bound]
-\label{th:affine-collapse}
-Let $f_\ell(\bu) = W^{(\ell)} \bu + \bb^{(\ell)}$ with $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$ for $\ell = 1, \ldots, L$. Then $f = f_L \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$ collapses to a single affine map $f(\bx) = W \bx + \bb$ with
-\[
-W = W^{(L)} W^{(L-1)} \cdots W^{(1)} \qquad
-\rank(W) \le \min_{1 \le \ell \le L} \rank\big(W^{(\ell)}\big) \le \min_{0 \le \ell \le L} p_\ell
-\]
-\end{importanttheorem}
-\vfill
-In words, composing $100$ purely affine layers adds zero expressive power beyond a single matrix. Any narrow intermediate width $p_\ell < p_0$ permanently restricts the image to an affine subspace of dimension at most $p_\ell$
-\end{frame}
-
-
 \begin{frame}{Solving XOR: setup and two-layer network (1/5)}
 Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
 \vfill
@@ -734,7 +687,7 @@ Since $\rank(W^{(1)}) = 1$, all four points collapse onto the line $z_2^{(1)} = 
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
 \ba^{(1)} = \sigma_1\big(\bz^{(1)}\big) \quad\text{with}\quad \sigma_1(z) = \max(0, z) \qquad\quad
-A^{(1)} = F_1(X) = \max\big(0, Z^{(1)}\big) =
+A^{(1)} = \max\big(0, Z^{(1)}\big) =
 \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]}
 \vfill
@@ -839,7 +792,7 @@ Both $(0, 0)$ and $(2, 1)$ lie on $2a_1^{(1)} - 4a_2^{(1)} - 1 = -1$, so they co
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
 \hat{y} = \sigma_2\big(z^{(2)}\big) \quad\text{with}\quad \sigma_2(z) = \max(0, z) \qquad\quad
-\hat{\by} = \big(F_2 \circ F_1\big)(X) = \max\big(0, \bz^{(2)}\big) =
+\hat{\by} = \max\big(0, \bz^{(2)}\big) =
 \begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix} = \by
 \]}
 \vfill
@@ -880,6 +833,53 @@ Applying $\sigma_2(z) = \max(0, z)$ (or the Heaviside function $H$) maps $-1 \ma
 \end{frame}
 
 
+\begin{frame}{Feedforward network in vector form}
+\begin{importantdefinition}[Feedforward neural network]
+\label{def:mlp}
+Fix a number of layers $L \in \IN_+$ (the \defword{depth}), an input dimension $p_0 \in \IN_+$ and a number of scalar units (\emph{neurons}) $p_\ell \in \IN_+$ in each layer $\ell \in \{1, \ldots, L\}$ (the layer \defword{widths}). With $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$, $\bb^{(\ell)} \in \IR^{p_\ell}$ and entrywise map $\sigma_\ell : \IR \to \IR$, define $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$ by
+\[
+f_\ell(\bu) = \sigma_\ell\big(W^{(\ell)} \bu + \bb^{(\ell)}\big)
+\]
+A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$
+\end{importantdefinition}
+\vfill
+\begin{itemize}
+\item Evaluating $f_\theta$ at $\ba^{(0)} = \bx$ passes through $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and $\ba^{(\ell)} = f_\ell(\ba^{(\ell-1)})$, ending at $\hat{\by} = \ba^{(L)}$
+\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ of layer $\ell$ (\defref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ scalar parameters; when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Feedforward network in sample-matrix form}
+\begin{importantdefinition}[Sample-matrix form of a feedforward network]
+\label{def:mlp-matrix}
+Given $f_\theta = f_L \circ \cdots \circ f_1$ (\defref{def:mlp}) and $n \in \IN_+$ inputs $\bx_1, \ldots, \bx_n \in \IR^{p_0}$, stack their transposes as the rows of $X \in \M_{n, p_0}$. For each $\ell \in \{1, \ldots, L\}$, define $F_\ell : \M_{n, p_{\ell-1}} \to \M_{n, p_\ell}$ by
+\[
+F_\ell(A) = \sigma_\ell\!\Big(A \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T\Big)
+\]
+Evaluating all $n$ inputs simultaneously is the composition $\hat{Y} = \big(F_L \circ F_{L-1} \circ \cdots \circ F_1\big)(X) \in \M_{n, p_L}$, storing $\hat{\by}_i^T = f_\theta(\bx_i)^T$ in row $i$
+\end{importantdefinition}
+\vfill
+Setting $A^{(0)} = X$, we write $Z^{(\ell)} = A^{(\ell-1)} (W^{(\ell)})^T + \11_n (\bb^{(\ell)})^T$ and $A^{(\ell)} = F_\ell(A^{(\ell-1)})$ for the intermediate matrices. Note that $\11_n (\bb^{(\ell)})^T$ is a rank-$1$ outer product replicating $\bb^{(\ell)}$ across all $n$ rows, while $P$ remains independent of $n$
+\end{frame}
+
+
+\begin{frame}{Why non-linearity is mandatory: collapse and rank bottleneck}
+What happens if every $\sigma_\ell$ is the identity map on $\IR^{p_\ell}$?
+\vfill
+\begin{importanttheorem}[Affine collapse and rank bound]
+\label{th:affine-collapse}
+Let $f_\ell(\bu) = W^{(\ell)} \bu + \bb^{(\ell)}$ with $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$ for $\ell = 1, \ldots, L$. Then $f = f_L \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$ collapses to a single affine map $f(\bx) = W \bx + \bb$ with
+\[
+W = W^{(L)} W^{(L-1)} \cdots W^{(1)} \qquad
+\rank(W) \le \min_{1 \le \ell \le L} \rank\big(W^{(\ell)}\big) \le \min_{0 \le \ell \le L} p_\ell
+\]
+\end{importanttheorem}
+\vfill
+In words, composing $100$ purely affine layers adds zero expressive power beyond a single matrix. Any narrow intermediate width $p_\ell < p_0$ permanently restricts the image to an affine subspace of dimension at most $p_\ell$
+\end{frame}
+
+
 \begin{frame}{Universal approximation on compact sets}
 \begin{importanttheorem}[Cybenko, 1989; Hornik, 1991; Leshno et al., 1993]
 \label{th:universal-approx}
@@ -916,6 +916,52 @@ Mathematically, nothing mysterious happens once the layer widths $p_0, \ldots, p
 \item We measure how badly $f_\theta(\bx_i)$ misses the known target $\by_i$ across the training dataset
 \item ``Training'' is simply numerical optimisation: nudging $\theta$ downhill along the negative gradient of that average error
 \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Error-correction learning: the Widrow--Hoff rule}
+Before differentiating multi-layer networks, consider how a single threshold unit learns its homogeneous weight vector $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ from labelled pairs $\{(\bx_i, y_i)\}_{i=1}^n$ with $y_i \in \{0, 1\}$
+\vfill
+In \defword{supervised error-correction learning} (Widrow and Hoff, 1960; Rosenblatt, 1957), when $\hat{\bx}_i = (\bx_i^T, 1)^T$ gives output $\hat{y}_i = H\big((\hat{\bw}^{(t)})^T \hat{\bx}_i\big)$, we update
+\[
+\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \big(y_i - \hat{y}_i\big) \hat{\bx}_i
+\]
+with step size $\eta > 0$ (\emph{learning rate} in ML parlance)
+\vfill
+\begin{itemize}
+\item If $\hat{y}_i = y_i$, then $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)}$ (no change)
+\item If $y_i = 1$ and $\hat{y}_i = 0$, then $(\hat{\bw}^{(t+1)})^T \hat{\bx}_i = (\hat{\bw}^{(t)})^T \hat{\bx}_i + \eta \|\hat{\bx}_i\|_2^2 > (\hat{\bw}^{(t)})^T \hat{\bx}_i$, tilting the hyperplane normal towards $\hat{\bx}_i$ (and away when $y_i = 0, \hat{y}_i = 1$)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Worked trace: two Widrow--Hoff updates to learn OR}
+Trace $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta(y_i - \hat{y}_i)\hat{\bx}_i$ on the logical OR gate with $\eta = 0.1$, $\hat{\bx} = (x_1, x_2, 1)^T$ and $\hat{\bw}^{(0)} = (0, 0, 0)^T$
+\vfill
+\begin{enumerate}
+\item \textbf{Step 1}: present $\bx = (1, 1)^T$ ($y = 1$). Since $(\hat{\bw}^{(0)})^T \hat{\bx} = 0 \le 0$, we predict $\hat{y} = 0$ (error $y - \hat{y} = 1$)
+\[
+\hat{\bw}^{(1)} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} + 0.1(1 - 0)\begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix}
+\]
+\vfill
+\item \textbf{Step 2}: present $\bx = (0, 0)^T$ ($y = 0$). Since $(\hat{\bw}^{(1)})^T \hat{\bx} = 0.1 > 0$, we predict $\hat{y} = 1$ (error $y - \hat{y} = -1$)
+\[
+\hat{\bw}^{(2)} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix} + 0.1(0 - 1)\begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0 \end{pmatrix}
+\]
+\end{enumerate}
+\vfill
+With $\bw = (0.1, 0.1)^T$ and $b = 0$, $H(0.1 x_1 + 0.1 x_2)$ classifies all four OR inputs correctly
+\end{frame}
+
+
+\begin{frame}{Caveat: sensitivity to the order of presentation}
+Two practical reservations already appear on this tiny $3$-parameter problem
+\vfill
+\begin{itemize}
+\item \textbf{Data order changes the trajectory and limit}: presenting $(1,1)$ then $(0,0)$ solves OR in $2$ updates, whereas presenting the standard table order $(0,0), (1,0), (0,1), (1,1)$ requires $4$ updates across $3$ passes. On general linearly separable data, different orders converge at different rates to \textbf{different} separating hyperplanes because the feasible cone is non-unique
+\vfill
+\item \textbf{Why OR and not XOR here}: because no single hyperplane separates XOR, applying Widrow--Hoff to a single unit on XOR never terminates. To train multi-layer compositions ($L \ge 2$), we replace the discontinuous step $H$ with a differentiable empirical risk $\L(\theta)$
+\end{itemize}
 \end{frame}
 
 
@@ -1142,7 +1188,7 @@ Numeric parameters & $56$ & $56$ & $29$ & $29$ \\
 \end{tabular}
 \end{center}
 \vfill
-Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web corpora, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop
+Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web \emph{corpora}, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop
 \end{frame}
 
 
