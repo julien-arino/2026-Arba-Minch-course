@@ -52,7 +52,7 @@ build_plot_L02_memory_budget <- function(output_dir = file.path(repo_root, "OUTP
     scale_fill_manual(values = unname(course_cols[c("green", "skyblue", "slate")])) +
     labs(
       title = "Analytical system RAM budget for 4-bit models (OS + prefix cache + weights)",
-      x = "Model parameter count P",
+      x = expression(bold(paste("Model parameter count ", italic(P)))),
       y = "Total memory required (GB)",
       fill = "Memory component"
     ) +
@@ -62,17 +62,24 @@ build_plot_L02_memory_budget <- function(output_dir = file.path(repo_root, "OUTP
 # 2. Global vs blockwise (B = 32) scalar discretisation error on outlier-heavy weights
 build_plot_L02_quantisation_error <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
   df <- read_csv(file.path(output_dir, "L02-quantisation-errors.csv"), show_col_types = FALSE)
+  scheme_keys <- c("Blockwise scale (B = 32)", "Global single scale")
+  scheme_labels <- c(
+    expression(paste("Blockwise scale (", italic(B) == 32, ")")),
+    "Global single scale"
+  )
+  df <- df %>% mutate(scheme = factor(scheme, levels = scheme_keys))
 
   ggplot(df, aes(x = effective_bits_per_weight, y = rel_frobenius_error, colour = scheme, shape = scheme)) +
     geom_line(linewidth = 1.15) +
     geom_point(size = 3.2) +
     scale_y_log10() +
     scale_x_continuous(breaks = 2:9) +
-    scale_colour_manual(values = unname(course_cols[c("green", "vermilion")])) +
+    scale_colour_manual(breaks = scheme_keys, values = unname(course_cols[c("green", "vermilion")]), labels = scheme_labels) +
+    scale_shape_manual(breaks = scheme_keys, values = c(16, 17), labels = scheme_labels) +
     labs(
       title = "Blockwise affine scaling suppresses outlier discretisation error",
       x = "Effective bits per weight (including block scale storage)",
-      y = "Relative Frobenius error",
+      y = expression(bold(paste("Relative error ", "||" * italic(W) - hat(italic(W)) * "||"[italic(F)] / "||" * italic(W) * "||"[italic(F)]))),
       colour = "Discretisation scheme",
       shape = "Discretisation scheme"
     ) +
@@ -123,6 +130,7 @@ build_plot_L02_cpu_throughput <- function(output_dir = file.path(repo_root, "OUT
 
 # 4. Low-rank perturbation W = W_0 + B A^T parameter fraction vs spectral energy
 build_plot_L02_low_rank <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
+  metric_keys <- c("spectral_energy_pct", "param_fraction_pct")
   df <- read_csv(file.path(output_dir, "L02-low-rank-budget.csv"), show_col_types = FALSE) %>%
     select(rank_r, param_fraction_pct, spectral_energy_pct) %>%
     pivot_longer(
@@ -130,22 +138,22 @@ build_plot_L02_low_rank <- function(output_dir = file.path(repo_root, "OUTPUT"),
       names_to = "metric",
       values_to = "pct"
     ) %>%
-    mutate(metric = factor(metric, levels = c("spectral_energy_pct", "param_fraction_pct")))
+    mutate(metric = factor(metric, levels = metric_keys))
 
   legend_labels <- c(
-    spectral_energy_pct = expression(paste("Captured Frobenius norm ", "||", Delta, W[r], "||"[F]^2 / "||", Delta, W, "||"[F]^2, " (%)")),
-    param_fraction_pct = expression(paste("Trainable parameter share ", 2 * r / d, " (%)"))
+    expression(paste("Captured Frobenius norm ", "||" * Delta * italic(W)[italic(r)] * "||"[italic(F)]^2 / "||" * Delta * italic(W) * "||"[italic(F)]^2, " (%)")),
+    expression(paste("Trainable parameter share ", 2 * italic(r) / italic(d), " (%)"))
   )
 
   ggplot(df, aes(x = rank_r, y = pct, colour = metric, shape = metric)) +
     geom_line(linewidth = 1.15) +
     geom_point(size = 3.1) +
     scale_x_log10(breaks = c(1, 2, 4, 8, 16, 32, 64, 128)) +
-    scale_colour_manual(values = unname(course_cols[c("purple", "green")]), labels = legend_labels) +
-    scale_shape_manual(values = c(16, 17), labels = legend_labels) +
+    scale_colour_manual(breaks = metric_keys, values = unname(course_cols[c("purple", "green")]), labels = legend_labels) +
+    scale_shape_manual(breaks = metric_keys, values = c(16, 17), labels = legend_labels) +
     labs(
-      title = expression(paste("Synthetic rank-", r, " trade-off for ", W[0] + B * A^T, " (", sigma[k] == k^{-1.35}, ", ", d == 512, ")")),
-      x = expression(paste("Perturbation rank ", r, " (log scale, ", d == 512, ")")),
+      title = expression(bold(paste("Synthetic rank-", italic(r), " trade-off for ", italic(W)[0] + italic(B) * italic(A)^italic(T), " (", sigma[italic(k)] == italic(k)^{-1.35}, ", ", italic(d) == 512, ")"))),
+      x = expression(bold(paste("Perturbation rank ", italic(r), " (log scale, ", italic(d) == 512, ")"))),
       y = "Percentage (%)",
       colour = NULL,
       shape = NULL
@@ -177,9 +185,9 @@ build_plot_L02_rag_heatmap <- function(output_dir = file.path(repo_root, "OUTPUT
     ) +
     scale_fill_gradient(low = "#EFF6FF", high = course_cols[["skyblue"]]) +
     labs(
-      title = "Unit-sphere inner products <u_i, q_j> isolate relevant Ethiopian passages",
-      x = "Epidemiological query vector q_j on S^{767}",
-      y = "Corpus passage u_i on S^{767}",
+      title = expression(bold(paste("Unit-sphere inner products ", symbol("\341") * bold(u)[italic(i)] * ", " * hat(bold(q))[italic(j)] * symbol("\361"), " isolate relevant Ethiopian passages"))),
+      x = expression(bold(paste("Epidemiological query vector ", hat(bold(q))[italic(j)], " on ", italic(S)^{767}))),
+      y = expression(bold(paste("Corpus passage vector ", bold(u)[italic(i)], " on ", italic(S)^{767}))),
       fill = "Inner product"
     ) +
     theme_course(base_size = 12, use_title = use_title)

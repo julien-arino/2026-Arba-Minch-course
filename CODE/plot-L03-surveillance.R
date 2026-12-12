@@ -83,23 +83,27 @@ build_plot_L03_bulletin_audit <- function(output_dir = file.path(repo_root, "OUT
 
   ggplot(df, aes(x = epi_week)) +
     geom_col(aes(y = confirmed_cases, fill = status_label), width = 0.66) +
-    geom_point(aes(y = species_total, shape = "Sum pf_cases + pv_cases"), size = 3.6, colour = "#0F172A") +
+    geom_point(aes(y = species_total, shape = "species_sum"), size = 3.6, colour = "#0F172A") +
     geom_segment(
       data = filter(df, !species_sum_ok),
       aes(x = epi_week, xend = epi_week, y = confirmed_cases, yend = species_total + 45),
       colour = course_cols[["vermilion"]], linewidth = 0.9
     ) +
     annotate(
-      "text", x = 6.2, y = 440,
-      label = "W06: 249 + 113 = 362 != 352\nW06-W07: (-10, +10) cum jump",
-      colour = course_cols[["vermilion"]], fontface = "bold", size = 3.5
+      "text", x = 6.2, y = 458,
+      label = 'atop(bold(paste("W06: 249 + 113 = ", bold("362") != bold("352"))), bold("W06-W07: (-10, +10) cumulative jump"))',
+      parse = TRUE, colour = course_cols[["vermilion"]], size = 3.5
     ) +
     scale_x_continuous(breaks = df$epi_week, labels = paste0("W0", df$epi_week)) +
     scale_fill_manual(values = c(
       "Passed conservation checks" = course_cols[["green"]],
       "Flagged by species-sum or cumulative-step invariant" = course_cols[["vermilion"]]
     )) +
-    scale_shape_manual(values = c("Sum pf_cases + pv_cases" = 18)) +
+    scale_shape_manual(
+      breaks = "species_sum",
+      values = c("species_sum" = 18),
+      labels = c(expression(paste("Species sum ", italic(I)[Pf] + italic(I)[Pv])))
+    ) +
     labs(
       title = "Deterministic conservation checks catch tally errors inside valid JSON",
       x = "Epidemiological week of 2023 (Arba Minch Town)",
@@ -128,18 +132,26 @@ build_plot_L03_unit_trap <- function(data_dir = file.path(repo_root, "DATA"), us
   d_wrong <- d_raw / 1000
   N_wrong <- N0 * exp((b_wrong - d_wrong) * days)
 
-  df <- bind_rows(
-    tibble(day = days, pop_thousands = N_correct / 1000, model = "Correct daily rate: (b - d) / (1000 * 365) day^-1"),
-    tibble(day = days, pop_thousands = N_wrong / 1000, model = "Unconverted annual proportion: (b - d) / 1000 applied per day")
+  model_keys <- c("daily_correct", "annual_wrong")
+  model_labels <- c(
+    expression(paste("Correct daily rate: ", (italic(b) - italic(d)) / (1000 %*% 365), " ", day^{-1})),
+    expression(paste("Unconverted annual proportion: ", (italic(b) - italic(d)) / 1000, " applied per day"))
   )
+
+  df <- bind_rows(
+    tibble(day = days, pop_thousands = N_correct / 1000, model = model_keys[1]),
+    tibble(day = days, pop_thousands = N_wrong / 1000, model = model_keys[2])
+  ) %>%
+    mutate(model = factor(model, levels = model_keys))
 
   ggplot(df, aes(x = day, y = pop_thousands, colour = model, linetype = model)) +
     geom_line(linewidth = 1.2) +
-    scale_colour_manual(values = unname(course_cols[c("green", "vermilion")])) +
+    scale_colour_manual(breaks = model_keys, values = unname(course_cols[c("green", "vermilion")]), labels = model_labels) +
+    scale_linetype_manual(breaks = model_keys, values = c("solid", "dashed"), labels = model_labels) +
     labs(
       title = "Dimensional error: applying annual demographic proportions at daily ODE steps",
-      x = "Simulation time (days)",
-      y = "Host population (thousands)",
+      x = expression(bold(paste("Simulation time ", italic(t), " (days)"))),
+      y = expression(bold(paste("Host population ", italic(N)(italic(t)), " (thousands)"))),
       colour = NULL,
       linetype = NULL
     ) +
@@ -157,13 +169,13 @@ build_plot_L03_cholera_contours <- function(output_dir = file.path(repo_root, "O
     geom_contour(breaks = 1.0, colour = "#0F172A", linewidth = 1.35) +
     annotate(
       "label", x = 0.72, y = 0.46,
-      label = "Elimination regime: R_c < 1\n(combined OCV + safe water)",
-      fill = "white", colour = "#0F172A", fontface = "bold", size = 3.6
+      label = 'atop(bold(paste("Elimination regime: ", italic(R)[italic(c)] < 1)), bold("(combined OCV + safe water)"))',
+      parse = TRUE, fill = "white", colour = "#0F172A", size = 3.6
     ) +
     annotate(
       "label", x = 0.22, y = 0.24,
-      label = "Endemic / outbreak regime:\nR_c > 1",
-      fill = "white", colour = course_cols[["vermilion"]], fontface = "bold", size = 3.6
+      label = 'atop(bold("Endemic / outbreak regime:"), bold(italic(R)[italic(c)] > 1))',
+      parse = TRUE, fill = "white", colour = course_cols[["vermilion"]], size = 3.6
     ) +
     scale_fill_gradient2(
       low = course_cols[["green"]],
@@ -172,10 +184,10 @@ build_plot_L03_cholera_contours <- function(output_dir = file.path(repo_root, "O
       midpoint = 1.0
     ) +
     labs(
-      title = "Control reproduction number R_c(nu, delta) for SVIWR cholera (illustrative parameters)",
-      x = "Daily oral cholera vaccination rate nu (% of susceptibles per day)",
-      y = "Aquatic clearance rate delta (day^-1)",
-      fill = expression(R[c])
+      title = expression(bold(paste("Control reproduction number ", italic(R)[italic(c)](nu, delta), " for SVIWR cholera (illustrative parameters)"))),
+      x = expression(bold(paste("Daily oral cholera vaccination rate ", nu, " (% of susceptibles per day)"))),
+      y = expression(bold(paste("Aquatic clearance rate ", delta, " (", day^{-1}, ")"))),
+      fill = expression(bold(italic(R)[italic(c)]))
     ) +
     theme_course(base_size = 12.5, use_title = use_title)
 }

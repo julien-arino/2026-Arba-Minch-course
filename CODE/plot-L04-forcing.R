@@ -17,6 +17,13 @@ build_plot_L04_ctmc_check <- function(output_dir = file.path(repo_root, "OUTPUT"
     select(day, ctmc_sample1_I, ctmc_sample2_I, ctmc_sample3_I) %>%
     pivot_longer(cols = -day, names_to = "sample_id", values_to = "I_val")
 
+  line_keys <- c("ode", "ctmc_mean", "gillespie_sample")
+  line_labels <- c(
+    expression(paste("Deterministic RK4 ODE ", italic(I)(italic(t)))),
+    "Unconditional CTMC ensemble mean",
+    "Individual Gillespie realisations"
+  )
+
   ggplot(df, aes(x = day)) +
     geom_ribbon(
       aes(ymin = ctmc_q10_I, ymax = ctmc_q90_I, fill = "CTMC 10%-90% interdecile band (250 runs)"),
@@ -24,21 +31,25 @@ build_plot_L04_ctmc_check <- function(output_dir = file.path(repo_root, "OUTPUT"
     ) +
     geom_line(
       data = samples_df,
-      aes(y = I_val, group = sample_id, colour = "Individual Gillespie realisations"),
+      aes(y = I_val, group = sample_id, colour = "gillespie_sample"),
       linewidth = 0.55, alpha = 0.65
     ) +
-    geom_line(aes(y = ctmc_mean_I, colour = "Unconditional CTMC ensemble mean"), linewidth = 1.15, linetype = "dashed") +
-    geom_line(aes(y = ode_prevalence_I, colour = "Deterministic RK4 ODE I(t)"), linewidth = 1.25) +
-    scale_colour_manual(values = c(
-      "Deterministic RK4 ODE I(t)" = course_cols[["vermilion"]],
-      "Unconditional CTMC ensemble mean" = course_cols[["skyblue"]],
-      "Individual Gillespie realisations" = "#64748B"
-    )) +
+    geom_line(aes(y = ctmc_mean_I, colour = "ctmc_mean"), linewidth = 1.15, linetype = "dashed") +
+    geom_line(aes(y = ode_prevalence_I, colour = "ode"), linewidth = 1.25) +
+    scale_colour_manual(
+      breaks = line_keys,
+      values = c(
+        "ode" = course_cols[["vermilion"]],
+        "ctmc_mean" = course_cols[["skyblue"]],
+        "gillespie_sample" = "#64748B"
+      ),
+      labels = line_labels
+    ) +
     scale_fill_manual(values = c("CTMC 10%-90% interdecile band (250 runs)" = course_cols[["skyblue"]])) +
     labs(
       title = "Cross-checking 250 synthetic Gillespie CTMC runs against deterministic SIR ODE",
-      x = "Time (days)",
-      y = "Infectious count I(t)",
+      x = expression(bold(paste("Time ", italic(t), " (days)"))),
+      y = expression(bold(paste("Infectious count ", italic(I)(italic(t))))),
       colour = NULL,
       fill = NULL
     ) +
@@ -50,16 +61,19 @@ build_plot_L04_ctmc_check <- function(output_dir = file.path(repo_root, "OUTPUT"
 build_plot_L04_incidence_trap <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
   df <- read_csv(file.path(output_dir, "L04-incidence-vs-prevalence-fit.csv"), show_col_types = FALSE)
 
+  curve_keys <- c("correct_inc", "naive_prev", "naive_implied")
+  curve_labels <- c(
+    expression(paste("Correct fit: weekly incidence ", Delta * italic(C)[italic(w)])),
+    expression(paste("Naive LLM fit: point prevalence ", italic(I)(italic(t)[italic(w)]), " matched to cases")),
+    "True weekly incidence implied by naive parameters"
+  )
+
   lines_df <- bind_rows(
-    tibble(week = df$week, cases = df$correct_fitted_incidence, curve = "Correct fit: weekly incidence Delta C_w"),
-    tibble(week = df$week, cases = df$naive_fitted_prevalence, curve = "Naive LLM fit: point prevalence I(t_w) matched to cases"),
-    tibble(week = df$week, cases = df$naive_implied_incidence, curve = "True weekly incidence implied by naive parameters!")
+    tibble(week = df$week, cases = df$correct_fitted_incidence, curve = curve_keys[1]),
+    tibble(week = df$week, cases = df$naive_fitted_prevalence, curve = curve_keys[2]),
+    tibble(week = df$week, cases = df$naive_implied_incidence, curve = curve_keys[3])
   ) %>%
-    mutate(curve = factor(curve, levels = c(
-      "Correct fit: weekly incidence Delta C_w",
-      "Naive LLM fit: point prevalence I(t_w) matched to cases",
-      "True weekly incidence implied by naive parameters!"
-    )))
+    mutate(curve = factor(curve, levels = curve_keys))
 
   ggplot() +
     geom_point(
@@ -73,11 +87,19 @@ build_plot_L04_incidence_trap <- function(output_dir = file.path(repo_root, "OUT
       linewidth = 1.18
     ) +
     scale_x_continuous(breaks = 1:12, labels = paste0("W", 1:12)) +
-    scale_colour_manual(values = unname(course_cols[c("green", "orange", "vermilion")])) +
-    scale_linetype_manual(values = c("solid", "dashed", "dotdash")) +
+    scale_colour_manual(
+      breaks = curve_keys,
+      values = unname(course_cols[c("green", "orange", "vermilion")]),
+      labels = curve_labels
+    ) +
+    scale_linetype_manual(
+      breaks = curve_keys,
+      values = c("solid", "dashed", "dotdash"),
+      labels = curve_labels
+    ) +
     labs(
-      title = "Synthetic recovery audit: fitting point prevalence I(t_w) biases parameters",
-      x = "Reporting week (7-day aggregation, true 1/gamma = 4 days)",
+      title = expression(bold(paste("Synthetic recovery audit: fitting point prevalence ", italic(I)(italic(t)[italic(w)]), " biases parameters"))),
+      x = expression(bold(paste("Reporting week (7-day aggregation, true ", 1 / gamma == 4, " days)"))),
       y = "Weekly cases or prevalence count",
       colour = NULL,
       linetype = NULL
@@ -90,23 +112,23 @@ build_plot_L04_incidence_trap <- function(output_dir = file.path(repo_root, "OUT
 build_plot_L04_forcing_forecast <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
   df <- read_csv(file.path(output_dir, "L04-forcing-weekly-predictions.csv"), show_col_types = FALSE)
 
-  model_levels <- c(
-    "Calendar Fourier SIRS (t mod 365)",
-    "Single-layer affine SIRS on z(t)",
-    "Black-box network f_theta(z, t)",
-    "Two-layer ansatz SIRS on z(t) (P = 43)"
+  model_keys <- c(
+    "calendar_sirs_pred",
+    "linear_cov_sirs_pred",
+    "blackbox_mlp_pred",
+    "multivar_sirs_pred"
+  )
+  model_labels <- c(
+    expression(paste("Calendar Fourier SIRS (", italic(t) ~ plain(mod) ~ 365, ")")),
+    expression(paste("Single-layer affine SIRS on ", bold(z)(italic(t)))),
+    expression(paste("Black-box network ", italic(f)[theta](bold(z), italic(t)))),
+    expression(paste("Two-layer ansatz SIRS on ", bold(z)(italic(t)), " (", italic(P) == 43, ")"))
   )
 
   pred_long <- df %>%
-    select(week, calendar_sirs_pred, linear_cov_sirs_pred, blackbox_mlp_pred, multivar_sirs_pred) %>%
+    select(week, all_of(model_keys)) %>%
     pivot_longer(cols = -week, names_to = "model", values_to = "cases") %>%
-    mutate(model_label = factor(recode(
-      model,
-      calendar_sirs_pred = model_levels[1],
-      linear_cov_sirs_pred = model_levels[2],
-      blackbox_mlp_pred = model_levels[3],
-      multivar_sirs_pred = model_levels[4]
-    ), levels = model_levels))
+    mutate(model = factor(model, levels = model_keys))
 
   y_top <- max(c(df$observed_cases, pred_long$cases), na.rm = TRUE)
 
@@ -116,25 +138,23 @@ build_plot_L04_forcing_forecast <- function(output_dir = file.path(repo_root, "O
     annotate(
       "text",
       x = 155.0, y = y_top * 0.93,
-      label = "Year 3:\nEl Nino + IRS",
+      label = "Year 3:\nEl Ni\u00f1o + IRS",
       hjust = 1, lineheight = 0.92, fontface = "bold", size = 3.5, colour = "#334155"
     ) +
     geom_point(data = df, aes(x = week, y = observed_cases), size = 1.4, alpha = 0.60, colour = "#1E293B") +
-    geom_line(data = pred_long, aes(x = week, y = cases, colour = model_label, linetype = model_label), linewidth = 1.08) +
-    scale_colour_manual(values = c(
-      "Calendar Fourier SIRS (t mod 365)" = course_cols[["skyblue"]],
-      "Single-layer affine SIRS on z(t)" = course_cols[["orange"]],
-      "Black-box network f_theta(z, t)" = course_cols[["vermilion"]],
-      "Two-layer ansatz SIRS on z(t) (P = 43)" = course_cols[["green"]]
-    )) +
-    scale_linetype_manual(values = c(
-      "Calendar Fourier SIRS (t mod 365)" = "dotdash",
-      "Single-layer affine SIRS on z(t)" = "dotted",
-      "Black-box network f_theta(z, t)" = "dashed",
-      "Two-layer ansatz SIRS on z(t) (P = 43)" = "solid"
-    )) +
+    geom_line(data = pred_long, aes(x = week, y = cases, colour = model, linetype = model), linewidth = 1.08) +
+    scale_colour_manual(
+      breaks = model_keys,
+      values = unname(course_cols[c("skyblue", "orange", "vermilion", "green")]),
+      labels = model_labels
+    ) +
+    scale_linetype_manual(
+      breaks = model_keys,
+      values = c("dotdash", "dotted", "dashed", "solid"),
+      labels = model_labels
+    ) +
     labs(
-      title = "Synthetic Gamo Zone weekly malaria forecast under Year-3 El Nino and IRS",
+      title = "Synthetic Gamo Zone weekly malaria forecast under Year-3 El Ni\u00f1o and IRS",
       x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
       y = "Weekly reported malaria cases",
       colour = NULL,
@@ -148,56 +168,54 @@ build_plot_L04_forcing_forecast <- function(output_dir = file.path(repo_root, "O
 build_plot_L04_forcing_beta <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
   raw_df <- read_csv(file.path(output_dir, "L04-forcing-recovered-beta.csv"), show_col_types = FALSE)
 
-  curve_levels <- c(
-    "Ground-truth transmission beta(z(t))",
-    "Identified two-layer beta_theta(z(t)) (P = 43)",
-    "Calendar Fourier beta(t mod 365) (P = 5)",
-    "Single-layer affine beta(z(t)) (P = 6)"
+  curve_keys <- c(
+    "true_beta",
+    "identified_multivar_beta",
+    "calendar_fourier_beta",
+    "linear_cov_beta"
+  )
+  curve_labels <- c(
+    expression(paste("Ground-truth transmission ", beta(bold(z)(italic(t))))),
+    expression(paste("Identified two-layer ", beta[theta](bold(z)(italic(t))), " (", italic(P) == 43, ")")),
+    expression(paste("Calendar Fourier ", beta(italic(t) ~ plain(mod) ~ 365), " (", italic(P) == 5, ")")),
+    expression(paste("Single-layer affine ", beta(bold(z)(italic(t))), " (", italic(P) == 6, ")"))
   )
 
   df <- raw_df %>%
     pivot_longer(
-      cols = c(true_beta, identified_multivar_beta, calendar_fourier_beta, linear_cov_beta),
+      cols = all_of(curve_keys),
       names_to = "curve",
       values_to = "beta_val"
     ) %>%
-    mutate(curve_label = factor(recode(
-      curve,
-      true_beta = curve_levels[1],
-      identified_multivar_beta = curve_levels[2],
-      calendar_fourier_beta = curve_levels[3],
-      linear_cov_beta = curve_levels[4]
-    ), levels = curve_levels))
+    mutate(curve = factor(curve, levels = curve_keys))
 
   y_top <- max(df$beta_val, na.rm = TRUE)
 
-  ggplot(df, aes(x = week, y = beta_val, colour = curve_label, linetype = curve_label)) +
+  ggplot(df, aes(x = week, y = beta_val, colour = curve, linetype = curve)) +
     annotate("rect", xmin = 104.5, xmax = 156.5, ymin = -Inf, ymax = Inf, fill = "#FEF3C7", alpha = 0.45) +
     geom_vline(xintercept = 104.5, linetype = "dashed", colour = "#475569", linewidth = 0.8) +
     annotate(
       "text",
       x = 155.0, y = y_top * 1.00,
-      label = "Year 3:\nEl Nino + IRS",
+      label = "Year 3:\nEl Ni\u00f1o + IRS",
       hjust = 1, lineheight = 0.92, fontface = "bold", size = 3.5, colour = "#334155"
     ) +
     geom_line(linewidth = 1.12) +
     scale_y_continuous(expand = expansion(mult = c(0.06, 0.12))) +
-    scale_colour_manual(values = c(
-      "Ground-truth transmission beta(z(t))" = "#0F172A",
-      "Identified two-layer beta_theta(z(t)) (P = 43)" = course_cols[["green"]],
-      "Calendar Fourier beta(t mod 365) (P = 5)" = course_cols[["skyblue"]],
-      "Single-layer affine beta(z(t)) (P = 6)" = course_cols[["orange"]]
-    )) +
-    scale_linetype_manual(values = c(
-      "Ground-truth transmission beta(z(t))" = "solid",
-      "Identified two-layer beta_theta(z(t)) (P = 43)" = "dashed",
-      "Calendar Fourier beta(t mod 365) (P = 5)" = "dotdash",
-      "Single-layer affine beta(z(t)) (P = 6)" = "dotted"
-    )) +
+    scale_colour_manual(
+      breaks = curve_keys,
+      values = c("#0F172A", course_cols[["green"]], course_cols[["skyblue"]], course_cols[["orange"]]),
+      labels = curve_labels
+    ) +
+    scale_linetype_manual(
+      breaks = curve_keys,
+      values = c("solid", "dashed", "dotdash", "dotted"),
+      labels = curve_labels
+    ) +
     labs(
-      title = "Recovering true synthetic transmission beta(z(t)) from weekly cases",
+      title = expression(bold(paste("Recovering true synthetic transmission ", beta(bold(z)(italic(t))), " from weekly cases"))),
       x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
-      y = "Transmission rate beta(t) (day^-1)",
+      y = expression(bold(paste("Transmission rate ", beta(italic(t)), " (", day^{-1}, ")"))),
       colour = NULL,
       linetype = NULL
     ) +

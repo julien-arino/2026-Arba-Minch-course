@@ -11,26 +11,42 @@ source(file.path(repo_root, "CODE/functions-and-definitions.R"))
 build_plot_L04_metapop <- function(output_dir = file.path(repo_root, "OUTPUT"), use_title = TRUE) {
   df <- read_csv(file.path(output_dir, "L04-rift-valley-trajectories.csv"), show_col_types = FALSE) %>%
     mutate(
-      city_label = sprintf("%s (%d m, R0 = %.2f)", city, elevation_m, local_R0),
-      regime = ifelse(local_R0 > 1.0, "Source patch (local R0 > 1)", "Highland sink (local R0 < 1, spillover only)")
+      city_key = paste0("p", patch_id),
+      regime_key = ifelse(local_R0 > 1.0, "source", "sink")
     )
 
-  ordered_labels <- df %>%
-    distinct(patch_id, city_label) %>%
-    arrange(patch_id) %>%
-    pull(city_label)
-  df$city_label <- factor(df$city_label, levels = ordered_labels)
+  city_meta <- df %>%
+    distinct(patch_id, city_key, city, elevation_m, local_R0) %>%
+    arrange(patch_id)
+  df$city_key <- factor(df$city_key, levels = city_meta$city_key)
+  df$regime_key <- factor(df$regime_key, levels = c("source", "sink"))
 
-  ggplot(df, aes(x = day, y = prevalence_per_1000, colour = city_label, linetype = regime)) +
+  city_labels <- as.expression(lapply(seq_len(nrow(city_meta)), function(idx) {
+    bquote(paste(
+      .(city_meta$city[idx]), " (", .(city_meta$elevation_m[idx]), " m, ",
+      italic(R)[0] == .(sprintf("%.2f", city_meta$local_R0[idx])), ")"
+    ))
+  }))
+  regime_labels <- c(
+    expression(paste("Source patch (local ", italic(R)[0] > 1, ")")),
+    expression(paste("Highland sink (local ", italic(R)[0] < 1, ", spillover only)"))
+  )
+
+  ggplot(df, aes(x = day, y = prevalence_per_1000, colour = city_key, linetype = regime_key)) +
     geom_line(linewidth = 1.18) +
-    scale_colour_manual(values = unname(course_cols[c("slate", "orange", "purple", "vermilion", "skyblue")])) +
-    scale_linetype_manual(values = c(
-      "Source patch (local R0 > 1)" = "solid",
-      "Highland sink (local R0 < 1, spillover only)" = "dashed"
-    )) +
+    scale_colour_manual(
+      breaks = city_meta$city_key,
+      values = unname(course_cols[c("slate", "orange", "purple", "vermilion", "skyblue")]),
+      labels = city_labels
+    ) +
+    scale_linetype_manual(
+      breaks = c("source", "sink"),
+      values = c("source" = "solid", "sink" = "dashed"),
+      labels = regime_labels
+    ) +
     labs(
       title = "Illustrative spatial spillover from Arba Minch and Jinka along the Rift Valley",
-      x = "Time since lowland seeding (days)",
+      x = expression(bold(paste("Time since lowland seeding ", italic(t), " (days)"))),
       y = "Prevalence per 1,000 residents",
       colour = NULL,
       linetype = NULL

@@ -65,6 +65,7 @@ theme_course <- function(base_size = 13, use_title = USE_PLOT_TITLE) {
       legend.box = "vertical",
       legend.spacing.y = unit(2, "pt"),
       legend.title = element_text(face = "bold"),
+      legend.text = element_text(hjust = 0),
       plot.title.position = "plot",
       plot.title = element_text(face = "bold", size = base_size * 1.08, colour = "#4F2C1D", margin = margin(b = 10)),
       plot.subtitle = element_text(size = base_size * 0.90, colour = "#475569", margin = margin(b = 8))
@@ -86,7 +87,7 @@ save_course_plot <- function(plot_obj, stem, figs_dir = "FIGS", width = 8.8, hei
   pdf_path <- file.path(figs_dir, paste0(stem, ".pdf"))
   png_path <- file.path(figs_dir, paste0(stem, ".png"))
   ggsave(filename = pdf_path, plot = plot_obj, width = width, height = height, device = "pdf")
-  ggsave(filename = png_path, plot = plot_obj, width = width, height = height, dpi = dpi, bg = "white")
+  ggsave(filename = png_path, plot = plot_obj, width = width, height = height, dpi = dpi, device = grDevices::png, type = "cairo", bg = "white")
   invisible(list(pdf = pdf_path, png = png_path))
 }
 
