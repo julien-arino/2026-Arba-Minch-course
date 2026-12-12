@@ -352,6 +352,19 @@ Autoregressive sampling reconstructs plausible-looking author--year--journal str
 \end{frame}
 
 
+\begin{frame}{What I do in practice to audit references}
+Rather than trusting a model's memory of the literature, I use the coding agent as a bibliographic auditor
+\vfill
+\begin{enumerate}
+\item \boldimportant{Collect primary PDFs in the project}: gather the PDFs relevant to the paper (and in particular every paper cited) inside a project folder whenever possible, so the agent reads verbatim text rather than guessing from weights
+\vfill
+\item \boldimportant{Script an automated \code{.bib} check}: have the agent generate Python code that queries Crossref (or PubMed and arXiv) for every entry in the \code{.bib} file to verify DOIs, titles, authors, volumes and page numbers
+\vfill
+\item \boldimportant{Compile a reference list with clickable DOIs}: insist that the agent produces a standalone document of cited publications with clickable \code{doi:...} links (such as \code{SLIDES/course-bibliography.pdf} in this repository) so every source can be clicked and checked
+\end{enumerate}
+\end{frame}
+
+
 \begin{frame}{Data privacy, line-lists and confidential peer review}
 Anything pasted into a consumer web chat box or cloud API leaves your machine and may be logged outside university or Ministry governance
 \vfill
