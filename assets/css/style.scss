@@ -24,7 +24,6 @@ h3 {
 a {
     color: #0072b2;
     text-decoration: none;
-    font-size: 1em;
     font-weight: normal;
 }
 
@@ -34,25 +33,115 @@ a:hover, a:focus {
     font-weight: normal;
 }
 
+/* Left sidebar typography, logo and download buttons */
+header h1 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+header h1 a {
+    color: #1b1f24;
+    font-weight: 700;
+}
+
+header h1 a:hover, header h1 a:focus {
+    color: #0072b2;
+    text-decoration: none;
+    font-weight: 700;
+}
+
 header img {
+    display: block;
+    width: 100%;
+    max-width: 210px;
+    height: auto;
     border-radius: 6px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    margin-bottom: 0.75em;
+    margin: 0 0 12px 0;
 }
 
-ol, ul {
+header p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0 0 12px 0;
+    color: #4a515c;
+}
+
+header p.view {
+    margin-bottom: 12px;
+}
+
+ul.downloads {
+    display: flex;
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    margin: 0 0 14px 0;
+    padding: 0;
+    box-sizing: border-box;
+    background: #f4f6f8;
+    border: 1px solid #d8dee4;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+ul.downloads li {
+    flex: 1 1 0;
+    float: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border-right: 1px solid #d8dee4;
+}
+
+ul.downloads li:last-child {
+    border-right: none;
+}
+
+ul.downloads a {
+    height: auto;
+    padding: 7px 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    color: #4a515c;
+}
+
+ul.downloads a:hover, ul.downloads a:focus {
+    color: #0072b2;
+    background-color: #eef2f6;
+    text-decoration: none;
+    font-weight: normal;
+}
+
+ul.downloads a strong {
+    font-size: 12.5px;
+    margin-top: 2px;
+    color: #1b1f24;
+}
+
+footer p {
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 0 0 8px 0;
+    color: #5c6470;
+}
+
+/* Scope compact list spacing strictly to main content so sidebar lists stay intact */
+section ol, section ul {
     margin-top: 0.45em;
     margin-bottom: 0.65em;
-    padding-left: 1.75em;
+    padding-left: 1.65em;
 }
 
-ol li, ul li {
-    margin-top: 0.2em;
-    margin-bottom: 0.2em;
+section ol li, section ul li {
+    margin-top: 0.22em;
+    margin-bottom: 0.22em;
     padding: 0;
 }
 
-ol li p, ul li p {
+section ol li p, section ul li p {
     margin-top: 0;
     margin-bottom: 0;
     padding: 0;
@@ -101,20 +190,63 @@ th {
     font-weight: 600;
 }
 
-@media screen and (min-width: 1024px) {
+/* Two-column grid on laptops and desktops: prevents fixed header/footer overlap on short screens */
+@media screen and (min-width: 961px) {
+    body {
+        padding: 36px 40px;
+    }
+
     .wrapper {
-        width: 940px;
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 48px;
+        max-width: 960px;
+        width: auto;
+        margin: 0 auto;
     }
 
     header {
+        grid-column: 1;
+        grid-row: 1;
+        position: static;
+        float: none;
         width: 250px;
-    }
-
-    section {
-        width: 620px;
     }
 
     footer {
+        grid-column: 1;
+        grid-row: 2;
+        position: static;
+        float: none;
         width: 250px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e1e6eb;
+        align-self: start;
+    }
+
+    section {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        float: none;
+        width: auto;
+        padding-bottom: 40px;
+    }
+}
+
+/* Clean stacked header on medium/narrow split windows (<= 960px) */
+@media print, screen and (max-width: 960px) {
+    body {
+        padding: 24px 28px;
+    }
+
+    header {
+        padding-right: 0;
+    }
+
+    header ul.downloads {
+        position: static;
+        margin-top: 10px;
     }
 }

@@ -1,6 +1,6 @@
-## Mathematical modelling in days of LLMs and genAI
+## 3MC-PIMS-SIMONS Summer School (Arba Minch, 2026)
 
-This GitHub repository contains the slides, companion code and offline datasets for my four-lecture mini-course taught at the [3MC-PIMS-SIMONS Summer School](https://natural-sciences.nwu.ac.za/paa/3MC-PIMS-SIMONS-Summer-School-2026/Mini-Courses), held at Arba Minch University, Ethiopia in December 2026.
+This GitHub repository contains the slides, companion code and offline datasets for my four-lecture mini-course, *Mathematical modelling in days of LLMs and genAI*, taught at the [3MC-PIMS-SIMONS Summer School](https://natural-sciences.nwu.ac.za/paa/3MC-PIMS-SIMONS-Summer-School-2026/Mini-Courses) at Arba Minch University, Ethiopia in December 2026.
 
 In January 2020, I published a paper titled [*Mathematical epidemiology in a data-rich world*](https://doi.org/10.1016/j.idm.2019.12.008) (*Infectious Disease Modelling* **5**:161-188, 2020). Looking back, that feels like a different era: since then, we lived through the COVID-19 pandemic and large language models (LLMs) became widely accessible tools. In this course, I examine how neural networks, LLMs and generative AI fit into the mathematical modelling process, using examples mostly from infectious disease epidemiology in Arba Minch and across Ethiopia. Throughout, I focus on free-tier resources and small open-weight models that do not require a paid subscription and can run on modest laptops.
 
