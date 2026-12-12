@@ -189,28 +189,15 @@ Unguided assistants routinely blend measured facts, textbook biology and arbitra
 \end{frame}
 
 
-\begin{frame}{Fit is not forecast}
-Passing a curve through observed outbreak points does not establish predictive power beyond the calibration window
+\begin{frame}{Prevent data leakage and pretraining contamination}
+AI tools with web search, full-folder access or memorised pretraining corpora create new ways to contaminate out-of-sample tests
 \vfill
 \begin{itemize}
-\item \boldimportant{Early growth under-determines the peak}: during an initial exponential phase, $r = \beta S_0/N - \gamma$ constrains the slope while leaving $S_0$, $\rho$ and peak timing weakly identified
+\item \boldimportant{Pretraining memory}: a model trained through $2025$ already encodes historical COVID-19, Ebola and national malaria curves in $\btheta$, so testing an AI workflow on a pre-cutoff outbreak can leak known peak dates and interventions from weights
 \vfill
-\item \boldimportant{Good scores do not prove mechanisms}: as we saw in Case Study~4, even a misspecified prevalence fit $I(t_w)$ can visually track data while biasing $1/\hat{\gamma}$ by nearly a factor of two
+\item \boldimportant{Workspace and web leakage}: coding agents can accidentally read held-out files in adjacent directories or query online reports unless explicitly sandboxed
 \vfill
-\item \boldimportant{Conditional versus structural uncertainty}: parameter intervals inside one autonomous ODE omit vector-control shifts (\code{IRS}), rainfall anomalies and spatial importation
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Prevent data leakage and hindsight rewriting}
-Tools with web access or full-repository visibility make it dangerously easy to contaminate out-of-sample tests
-\vfill
-\begin{itemize}
-\item \boldimportant{Don't}: let an assistant inspect held-out weeks, retrieve historical outcomes online or alter compartmental structure after seeing the test window while calling the result a ``forecast''
-\vfill
-\item \boldimportant{Do}: fix your evaluation metrics beforehand, commit frozen predictions in Git before opening held-out data (a discipline emphasised in outbreak-forecasting workshops; Nguyen, 2026) and label post-reveal refits explicitly as \emph{retrospective}
-\vfill
-\item Keep failed forecasts in your research notebook: understanding \emph{why} a model missed the turning point teaches more biology than a post-hoc curve fit
+\item \boldimportant{Do}: commit frozen prospective predictions in Git before held-out data enter the workspace (Nguyen, 2026) and label any post-reveal refit as \emph{retrospective}
 \end{itemize}
 \end{frame}
 
@@ -386,7 +373,7 @@ If the answer is \emph{no}, stop prompting for more code. Close the assistant an
 \hline
 Formulation & Start parsimonious; prove positivity on paper and verify $\R_0$ \& $\bone^T M = \bzero^T$ in \code{SymPy}/Julia & Accept sycophantic $24$-compartment models or unverified prose ``proofs'' \\
 Data \& priors & Separate observations, priors, assumptions and unknowns; verify primary PDFs by hand & Let scripts invent $N$, $S_0$ or $\rho$, or copy unverified BibTeX / laundered citations \\
-Calibration & Fit $\Delta C_w$, test synthetic parameter recovery and freeze prospective forecasts in Git & Fit prevalence $I(t_w)$ to case counts or call a post-hoc refit a forecast \\
+Calibration & Audit generated likelihoods ($\Delta C_w$), test synthetic recovery and block web/folder leakage & Paste default LLM \code{sum((I - cases)\^{}2)} code or let agents read held-out files \\
 Workflow & Give bounded unit-explicit prompts, keep rules in \code{AGENTS.md} and review plans first & Rely on scrolling chat logs as a lab notebook or run unreviewed bulk agent edits \\
 Ethics \& voice & Keep sensitive data/reviews offline, disclose AI tools (COPE/ICMJE) and pass the chalkboard test & Upload clinical line-lists or peer-review PDFs, or submit generic AI-generated prose \\
 \hline
