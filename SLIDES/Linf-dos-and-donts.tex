@@ -438,6 +438,45 @@ Unedited LLM prose carries a hollow fingerprint that editors and reviewers recog
 \end{frame}
 
 
+\begin{frame}[fragile]{Extracts from my authorial-voice rule file (1/2)}
+In \code{.agents/rules/authorial-voice-rules.md} (included in this repository), I give coding agents explicit lexical and formatting constraints
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{backcolour},keywordstyle={},commentstyle=\color{codegreen},stringstyle={},escapeinside={}]
+## Lexical and rhetorical prohibitions
+- Banned buzzwords: Never use delve, underscore, harness, leverage, unpack, showcase,
+  pivotal, intricate, meticulous, comprehensive, nuanced, seamless, tapestry,
+  landscape, realm, synergy or cornerstone.
+- Transitions and filler: Never use "Moreover". Never use throat-clearing phrases
+  such as "It is worth noting that" or "play a pivotal/crucial role".
+
+## Spelling, punctuation and formatting
+- UK English spelling: modelling, behaviour, summarise, organisation, parametrise.
+- No Oxford commas: Write `A, B and C`, never `A, B, and C`.
+- No em dashes in prose: Use commas, parentheses, colons or semicolons instead.
+- Sentence case: Capitalise only the first word, proper nouns and acronyms in titles.
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Extracts from my authorial-voice rule file (2/2)}
+The second half of \code{authorial-voice-rules.md} protects mathematical exposition, scientific temperament and provenance
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{backcolour},keywordstyle={},commentstyle=\color{codegreen},stringstyle={},escapeinside={}]
+## Voice, idioms and mathematical exposition
+- Pronouns: In solo lecture notes and reviews, use `I` and `let me`, reserving `we`
+  for joint work. Guide derivations with `Consider...`, `Suppose that...`, `Let...`
+- Plain-language interpretation: Follow key definitions or thresholds with a direct
+  domain reading ("In words, they state that...", "In practice, R_0 < 1 means...").
+- Characteristic lexis (do not smooth out): Preserve natural French-inflected
+  mathematical English (adequation, repartition, spatialisation, associated to).
+
+## Scientific temperament and provenance
+- Never oversell: Call simplified models what they are ("deliberately over-simplified",
+  "toy models") and state omitted proofs or data limitations upfront.
+- Provenance: Always cite sources in `.bib`, and declare explicitly whether data are
+  real (with source) or synthetic data constructed to illustrate a point.
+\end{lstlisting}
+\end{frame}
+
+
 \begin{frame}{Avoid cognitive offloading: the chalkboard test}
 For MSc and PhD students, the deepest risk of generative AI is \defword{deskilling}: outsourcing the very hand calculations, debugging and phase-portrait sketches that build mathematical intuition
 \vfill
