@@ -99,7 +99,7 @@ Today we walk through the first half of the modelling cycle using tools that run
 \begin{enumerate}
 \item \boldimportant{Case study 1 (Data wrangling)}: Schema-masked extraction of weekly Arba Minch surveillance bulletins paired with deterministic conservation audits
 \vfill
-\item \boldimportant{Case study 2 (Parametrisation)}: Unit-sphere local literature retrieval versus zero-shot fabrication, plus explicit annual-to-daily dimensional conversion
+\item \boldimportant{Case study 2 (Parametrisation)}: Unit-sphere local literature retrieval versus querying an LLM from memory alone, plus explicit annual-to-daily dimensional conversion
 \vfill
 \item \boldimportant{Case study 3 (Formulation and $\R_0$)}: Formulating an Ethiopian water-borne cholera \code{SVIWR} model with oral vaccination and verifying its spectral threshold in \code{SymPy} and Julia
 \end{enumerate}
@@ -290,8 +290,8 @@ print(build_plot_L03_promed_timeline(use_title = TRUE))
 %%%%%%%%%%%%%%%%%%%
 \SSsection{Case study 2 -- Literature triage and unit-safe parametrisation}
 
-\begin{frame}{Why zero-shot parameter lookup fails}
-Suppose a student prompts an ungrounded language model
+\begin{frame}{Why asking an LLM for parameters from memory fails}
+Suppose a student prompts a language model with no source text supplied (in LLM parlance, a ``zero-shot'' query)
 \begin{quote}
 \emph{``Give the exact confirmed cases, P.~falciparum share and DOI for the 2022--2023 Arba Minch malaria outbreak, plus vector parameters for Anopheles arabiensis''}
 \end{quote}
@@ -530,7 +530,7 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \hline
 \code{CODE/L03-bulletin-extraction.py} & Arba Minch fake bulletin extraction + Week~6 audit \\
 \code{CODE/L03-promed-ethiopia-malaria.py} & ProMED-mail extraction, deduplication and audit \\
-\code{CODE/L03-local-rag-parameters.py} & Zero-shot audit vs unit-sphere parameter table \\
+\code{CODE/L03-local-rag-parameters.py} & Ungrounded recall audit vs unit-sphere parameter table \\
 \code{CODE/L03-symbolic-r0.py} & \code{SymPy} proof of DFE and $\R_c(\nu, \delta)$ for \code{SVIWR} cholera \\
 \code{CODE/L03-symbolic-r0.jl} & Independent Julia dual-number NGM eigenvalue check \\
 \code{CODE/plot-L03-surveillance.R} & Generates all six Lecture~3 figures in \code{FIGS/} \\
