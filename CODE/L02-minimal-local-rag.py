@@ -27,12 +27,12 @@ DATA_DIR = REPO_ROOT / "DATA"
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
 _spec = importlib.util.spec_from_file_location(
-    "llm_helpers", REPO_ROOT / "CODE" / "llm-helpers.py"
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
 )
 assert _spec is not None and _spec.loader is not None
-llm_helpers = importlib.util.module_from_spec(_spec)
-sys.modules["llm_helpers"] = llm_helpers
-_spec.loader.exec_module(llm_helpers)
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
 
 def main() -> None:
@@ -47,7 +47,7 @@ def main() -> None:
     doc_texts = [f"{item['topic']}: {item['passage']}" for item in corpus]
 
     # 2. Embed the M = 6 passages onto the unit sphere S^{d-1} in R^d
-    U_corpus = llm_helpers.ollama_embed(
+    U_corpus = defs.ollama_embed(
         doc_texts,
         model="nomic-embed-text",
         use_cache=True,
@@ -79,7 +79,7 @@ def main() -> None:
 
     query_labels = [q[0] for q in queries]
     query_strings = [q[1] for q in queries]
-    Q_mat = llm_helpers.ollama_embed(
+    Q_mat = defs.ollama_embed(
         query_strings,
         model="nomic-embed-text",
         use_cache=True,
@@ -109,7 +109,7 @@ def main() -> None:
     # 5. Retrieve top-2 passages per query and generate a grounded answer
     grounded_records: List[Dict[str, Any]] = []
     for j, (q_id, q_text) in enumerate(queries):
-        ranked = llm_helpers.unit_sphere_retrieve(U_corpus, Q_mat[j], top_k=2)
+        ranked = defs.unit_sphere_retrieve(U_corpus, Q_mat[j], top_k=2)
         context_blocks = []
         top_sources = []
         for idx, score in ranked:
@@ -126,7 +126,7 @@ def main() -> None:
             + f"\n\nQuestion: {q_text}"
         )
 
-        reply = llm_helpers.ollama_chat(
+        reply = defs.ollama_chat(
             model="llama3.2:3b",
             user_prompt=grounded_prompt,
             system_prompt=(

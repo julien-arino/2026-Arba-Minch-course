@@ -29,7 +29,9 @@ Run from the repository root:
 from __future__ import annotations
 
 import csv
+import importlib.util
 import math
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -42,14 +44,23 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "DATA"
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
+_spec = importlib.util.spec_from_file_location(
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
+)
+assert _spec is not None and _spec.loader is not None
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
-# Centralised Gamo Zone / Arba Minch catchment constants (matching PMC11921638)
-N_POP = 192_043.0
+_BASE_P = defs.get_base_p()
+
+# Load centralised Arba Minch catchment constants and Case Study 5 local overrides
+N_POP = _BASE_P["N_arba_minch"]
 MU_HUMAN = 1.0 / (67.6 * 365.0)
-GAMMA_REC = 1.0 / 21.0       # mean effective human infectious duration: 21 days
-OMEGA_WANE = 1.0 / 160.0     # loss of clinical immunity
-REPORTING_RHO = 0.14         # clinic RDT reporting fraction of new infections
-BETA_MAX = 0.16              # physiological upper bound on daily transmission
+GAMMA_REC = _BASE_P["gamma_malaria"]  # mean effective human infectious duration: 21 days
+OMEGA_WANE = 1.0 / 160.0              # loss of clinical immunity
+REPORTING_RHO = 0.14                  # clinic RDT reporting fraction of new infections
+BETA_MAX = 0.16                       # physiological upper bound on daily transmission
 
 
 def build_daily_covariates(half_days: np.ndarray) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:

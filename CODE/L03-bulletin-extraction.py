@@ -23,12 +23,12 @@ DATA_DIR = REPO_ROOT / "DATA"
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
 _spec = importlib.util.spec_from_file_location(
-    "llm_helpers", REPO_ROOT / "CODE" / "llm-helpers.py"
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
 )
 assert _spec is not None and _spec.loader is not None
-llm_helpers = importlib.util.module_from_spec(_spec)
-sys.modules["llm_helpers"] = llm_helpers
-_spec.loader.exec_module(llm_helpers)
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
 
 # Formal JSON Schema compiled into a pushdown automaton by Ollama during decoding
@@ -135,7 +135,7 @@ def main() -> None:
             "verbatim without altering facility tally numbers.\n\n"
             f"{b_text}"
         )
-        reply = llm_helpers.ollama_chat(
+        reply = defs.ollama_chat(
             model="llama3.2:3b",
             user_prompt=prompt,
             system_prompt=(

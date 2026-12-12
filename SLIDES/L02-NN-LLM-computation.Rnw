@@ -503,7 +503,7 @@ In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering
 
 
 \begin{frame}{Deterministic SHA-256 disk caching for offline reproducibility}
-Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/llm-helpers.py})
+Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/functions-and-definitions.py})
 \vfill
 \begin{enumerate}
 \item Serialise the complete request tuple $(\text{provider}, \text{model}, \text{system}, \text{prompt}, \tau, \text{schema})$ into canonical key-sorted UTF-8 JSON
@@ -746,7 +746,7 @@ Because all three languages speak JSON over loopback, you keep your existing R o
 
 
 \begin{frame}[fragile]{Calling local \code{Ollama} from Python with schema masking}
-Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-local-model-benchmark.py}
+Excerpt from \code{CODE/functions-and-definitions.py} and \code{CODE/L02-local-model-benchmark.py}
 \begin{lstlisting}[style=PythonStyle]
 # HTTP POST payload sent to http://127.0.0.1:11434/api/chat
 body = {
@@ -808,7 +808,7 @@ parsed_json = JSON3.read(String(JSON3.read(String(resp.body)).message.content))
 
 
 \begin{frame}[fragile]{Unit-sphere inner-product retrieval in 12 lines of Python}
-Excerpt from \code{CODE/llm-helpers.py} and \code{CODE/L02-minimal-local-rag.py}
+Excerpt from \code{CODE/functions-and-definitions.py} and \code{CODE/L02-minimal-local-rag.py}
 \begin{lstlisting}[style=PythonStyle]
 # Encode M Ethiopian literature passages and normalise rows onto S^{d-1}
 raw_mat = np.asarray(record["embeddings"], dtype=np.float64)
@@ -905,7 +905,7 @@ Never hardcode API keys in scripts; store them in \code{\textasciitilde/.Renviro
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Computational concept} \\
 \hline
-\code{CODE/llm-helpers.py} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere text vectors \\
+\code{CODE/functions-and-definitions.py} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere text vectors \\
 \code{CODE/L02-local-model-benchmark.py} & Block discretisation, $8\text{ GB}$ RAM budget, SVD and CPU speed \\
 \code{CODE/L02-minimal-local-rag.py} & Unit-sphere retrieval on Ethiopian malaria/cholera corpus \\
 \code{CODE/L02-ollama-client.R} & R (\code{httr2}) grammar-constrained local client + ratio check \\

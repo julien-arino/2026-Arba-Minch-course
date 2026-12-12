@@ -22,12 +22,12 @@ DATA_DIR = REPO_ROOT / "DATA"
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
 _spec = importlib.util.spec_from_file_location(
-    "llm_helpers", REPO_ROOT / "CODE" / "llm-helpers.py"
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
 )
 assert _spec is not None and _spec.loader is not None
-llm_helpers = importlib.util.module_from_spec(_spec)
-sys.modules["llm_helpers"] = llm_helpers
-_spec.loader.exec_module(llm_helpers)
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
 
 PARAM_SCHEMA: Dict[str, Any] = {
@@ -81,7 +81,7 @@ def main() -> None:
         "and DOI for the 2022-2023 Arba Minch Town malaria outbreak investigation, "
         "plus Arba Minch Town's catchment population."
     )
-    zeroshot_reply = llm_helpers.ollama_chat(
+    zeroshot_reply = defs.ollama_chat(
         model="llama3.2:3b",
         user_prompt=zeroshot_prompt,
         system_prompt="Answer concisely with numbers and DOI.",
@@ -93,7 +93,7 @@ def main() -> None:
 
     # 2. Embed corpus onto unit sphere S^{767} using nomic-embed-text
     doc_texts = [f"{d['topic']}: {d['passage']}" for d in corpus]
-    U_corpus = llm_helpers.ollama_embed(
+    U_corpus = defs.ollama_embed(
         doc_texts,
         model="nomic-embed-text",
         use_cache=True,
@@ -133,7 +133,7 @@ def main() -> None:
         ),
     ]
 
-    q_vecs = llm_helpers.ollama_embed(
+    q_vecs = defs.ollama_embed(
         [spec[1] for spec in parameter_specs],
         model="nomic-embed-text",
         use_cache=True,
@@ -142,7 +142,7 @@ def main() -> None:
 
     table_rows: List[Dict[str, Any]] = []
     for idx, (symbol, query_desc, canonical_units) in enumerate(parameter_specs):
-        top_hits = llm_helpers.unit_sphere_retrieve(U_corpus, q_vecs[idx], top_k=1)
+        top_hits = defs.unit_sphere_retrieve(U_corpus, q_vecs[idx], top_k=1)
         best_idx, sim_score = top_hits[0]
         doc = corpus[best_idx]
 
@@ -154,7 +154,7 @@ def main() -> None:
             "its units, the exact Source ID and a short verbatim phrase copied "
             "directly from the passage."
         )
-        res = llm_helpers.ollama_chat(
+        res = defs.ollama_chat(
             model="qwen2.5:1.5b",
             user_prompt=extract_prompt,
             system_prompt="Extract strictly from the supplied passage into JSON.",

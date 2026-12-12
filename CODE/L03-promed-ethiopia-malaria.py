@@ -30,14 +30,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "DATA"
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
-# Import shared caching and Ollama helper module
+# Import shared definitions, caching and Ollama helpers
 _spec = importlib.util.spec_from_file_location(
-    "llm_helpers", REPO_ROOT / "CODE" / "llm-helpers.py"
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
 )
 assert _spec is not None and _spec.loader is not None
-llm_helpers = importlib.util.module_from_spec(_spec)
-sys.modules["llm_helpers"] = llm_helpers
-_spec.loader.exec_module(llm_helpers)
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
 
 # Schema-masked JSON structure: ask the small local LLM for verbatim strings
@@ -296,7 +296,7 @@ def main() -> None:
             f"{lead_text}"
         )
 
-        reply = llm_helpers.ollama_chat(
+        reply = defs.ollama_chat(
             model="qwen2.5:1.5b",
             user_prompt=prompt,
             system_prompt=(

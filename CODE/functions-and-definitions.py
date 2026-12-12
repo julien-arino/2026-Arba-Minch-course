@@ -1,11 +1,11 @@
 """
-Shared helper functions for calling local Ollama models and optional zero-cost
-cloud endpoints (such as Google AI Studio / Gemini or OpenRouter) with
-deterministic SHA-256 disk caching in OUTPUT/cache/.
+Shared Python definitions, centralised baseline parameters (get_base_p),
+deterministic SHA-256 disk caching in OUTPUT/cache/, local Ollama HTTP clients
+and unit-sphere retrieval for the 2026 Arba Minch course.
 
-Every response is cached by a cryptographic hash of (provider, model, prompt,
-system_prompt, temperature, json_schema). Once pre-computed, all course scripts
-execute offline in Arba Minch with zero network or server dependencies.
+Every model response is cached by a cryptographic hash of (provider, model,
+prompt, system_prompt, temperature, json_schema). Once pre-computed, all course
+scripts execute offline in Arba Minch with zero network or server dependencies.
 """
 
 from __future__ import annotations
@@ -24,6 +24,41 @@ import requests
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = REPO_ROOT / "OUTPUT" / "cache"
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+
+
+def get_base_p() -> Dict[str, float]:
+    """
+    Return centralised baseline parameters as a dictionary so default biological
+    and numerical constants are never hardcoded across individual Python scripts.
+    """
+    return {
+        # Reference Arba Minch catchment population (Dana et al., 2026; PMC11921638)
+        "N_arba_minch": 192_043.0,
+        # Demographic turnover for Ethiopia (World Bank 2024: ~31.47 and ~6.20 per 1000/yr)
+        "birth_rate_per_day": 31.47 / (1000.0 * 365.0),
+        "death_rate_per_day": 6.20 / (1000.0 * 365.0),
+        # Baseline SIR / SEIR outbreak test parameters (small community cluster)
+        "N_cluster": 1_000.0,
+        "I0_cluster": 8.0,
+        "beta_sir": 0.42,
+        "gamma_sir": 0.14,
+        "t_end_cluster": 70.0,
+        # Water-borne cholera SVIWR parameters (Codeco-type with oral vaccination)
+        "mu_human": 1.0 / (66.0 * 365.0),
+        "beta_direct": 0.08,
+        "beta_water": 0.35,
+        "gamma_cholera": 0.20,
+        "xi_shedding": 1.2,
+        "delta_pathogen": 0.33,
+        "kappa_half_sat": 100_000.0,
+        "nu_vacc": 0.004,
+        "omega_waning": 1.0 / (3.0 * 365.0),
+        # Seasonal forcing parameters for Southern Ethiopia bimodal malaria
+        "gamma_malaria": 1.0 / 21.0,
+        "sigma_malaria": 1.0 / 12.0,
+        "waning_malaria": 1.0 / 180.0,
+        "reporting_fraction": 0.22,
+    }
 
 
 def compute_cache_key(payload: Dict[str, Any]) -> str:

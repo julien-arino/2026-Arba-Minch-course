@@ -33,7 +33,7 @@ ollama pull qwen2.5-coder:3b
 - **Shared definitions**:
   - `CODE/functions-and-definitions.R`: centralised parameters, Okabe-Ito `ggplot2` theme, SIR integrator and explicit two-layer reverse-mode MLP trainer
   - `CODE/functions-and-definitions.jl`: conservative worker allocation (`setup_workers`), baseline parameters, RK4 integrator and exact Doob-Gillespie CTMC simulator
-  - `CODE/llm-helpers.py`: SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking and unit-sphere embeddings
+  - `CODE/functions-and-definitions.py`: centralised parameters (`get_base_p`), SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking and unit-sphere embeddings
 - **Lecture 1**:
   - `CODE/L01-mlp-piecewise-demo.R`: constructive piecewise-linear SIR spline and reverse-mode gradient verification
   - `CODE/L01-tokenisation-demo.py`: byte-pair subword comparison across English, French, Amharic Fidäl and ODE notation

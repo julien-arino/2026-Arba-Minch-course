@@ -23,14 +23,14 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 
-# Load CODE/llm-helpers.py despite the hyphenated filename required by repo style.
+# Load CODE/functions-and-definitions.py despite the hyphenated filename required by repo style.
 _spec = importlib.util.spec_from_file_location(
-    "llm_helpers", REPO_ROOT / "CODE" / "llm-helpers.py"
+    "functions_and_definitions", REPO_ROOT / "CODE" / "functions-and-definitions.py"
 )
 assert _spec is not None and _spec.loader is not None
-llm_helpers = importlib.util.module_from_spec(_spec)
-sys.modules["llm_helpers"] = llm_helpers
-_spec.loader.exec_module(llm_helpers)
+defs = importlib.util.module_from_spec(_spec)
+sys.modules["functions_and_definitions"] = defs
+_spec.loader.exec_module(defs)
 
 
 def quantise_symmetric(
@@ -259,13 +259,13 @@ def run_live_cpu_benchmarks() -> None:
     )
 
     rows: List[Dict[str, Any]] = []
-    server_up = llm_helpers.ollama_server_available()
+    server_up = defs.ollama_server_available()
 
     for model_tag, params_b in models:
         # Warmup call if live server is running so model load latency is separated
         if server_up:
             try:
-                llm_helpers.ollama_chat(
+                defs.ollama_chat(
                     model=model_tag,
                     user_prompt="Reply with the single word OK.",
                     num_predict=8,
@@ -275,7 +275,7 @@ def run_live_cpu_benchmarks() -> None:
             except Exception as exc:
                 print(f"Warmup warning for {model_tag}: {exc}")
 
-        res_json = llm_helpers.ollama_chat(
+        res_json = defs.ollama_chat(
             model=model_tag,
             user_prompt=prompt_json,
             json_schema=epi_schema,
@@ -283,7 +283,7 @@ def run_live_cpu_benchmarks() -> None:
             use_cache=True,
             cache_namespace="L02-bench-json",
         )
-        res_code = llm_helpers.ollama_chat(
+        res_code = defs.ollama_chat(
             model=model_tag,
             user_prompt=prompt_code,
             num_predict=220,
