@@ -392,9 +392,9 @@ print(build_plot_L04_metapop(use_title = TRUE))
 
 \begin{frame}{Summary of Lecture 4 and companion scripts}
 \begin{itemize}
-\item \boldimportant{Simulation and calibration}: cross-check deterministic ODEs against exact Doob--Gillespie Markov chains and fit cumulative incidence $\Delta C_w$, never point prevalence $I(t_w)$
-\item \boldimportant{Multivariate ODE forcing}: a $43$-parameter two-layer ansatz inside a non-autonomous \code{SIRS} ODE captures non-monotone Gamo Zone forcing while conserving $N$ identically
-\item \boldimportant{Spatial coupling}: verify zero column sums ($\bone^T M = \bzero^T$) and global $\rho(F V_{\text{mat}}^{-1})$ on multi-patch movement matrices
+\item \boldimportant{LLM code translation and calibration}: coder models speed up R-to-Julia ports, yet generated scripts must be audited via ODE-versus-\code{CTMC} runs and checked against default \code{sum((I - cases)\^{}2)} fits
+\item \boldimportant{Neural networks inside ODEs}: reserve a compact neural ansatz ($P = 43$) for unknown multivariate rates $\beta_{\btheta}(\bz(t))$ inside a mass-conserving ODE rather than replacing $(S, I, R)$ with a black-box network
+\item \boldimportant{AI-scaffolded spatial boilerplate}: assistants draft multi-patch code quickly, yet routinely write zero \emph{row} sums instead of zero \emph{column} sums unless tested against $\bone^T M = \bzero^T$
 \end{itemize}
 \vfill
 \begin{center}
