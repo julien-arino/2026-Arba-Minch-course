@@ -64,7 +64,7 @@ A language model optimises linguistic plausibility, not mathematical truth; code
 \begin{frame}{Where genAI helps versus where it reliably fails}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\boldimportant{Where I find it genuinely useful}
+\boldimportant{Where it is genuinely useful}
 \medskip
 \begin{itemize}
 \item Translating a verified R prototype into Julia or Python
