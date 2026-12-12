@@ -457,7 +457,7 @@ The second half of \code{authorial-voice-rules.md} protects mathematical exposit
 For MSc and PhD students, the deepest risk of generative AI is \defword{deskilling}: outsourcing the very hand calculations, debugging and phase-portrait sketches that build mathematical intuition
 \vfill
 \begin{importantremark}[The chalkboard test]
-Suppose the electricity cuts out and every laptop closes. Can you walk to the chalkboard, write down your dynamical system, state the physical units of every parameter, explain why trajectories stay non-negative and state precisely what objective function your fitting script minimises?
+Suppose the electricity is out for an extended period of time and every laptop closes. Can you walk to the chalkboard, write down your dynamical system, state the physical units of every parameter, explain why trajectories stay non-negative and state precisely what objective function your fitting script minimises?
 \end{importantremark}
 \vfill
 If the answer is \emph{no}, stop prompting for more code. Close the assistant and work a two-equation ``toy'' version by hand first
