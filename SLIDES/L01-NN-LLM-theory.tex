@@ -150,7 +150,7 @@ Headlines mix four nested terms as if they were synonyms. Let us place them in o
 \begin{center}
 \begin{tikzpicture}[scale=0.84, every node/.style={transform shape}]
   \draw[thick, rounded corners, fill=othercolour!10] (-7.1, -2.65) rectangle (7.1, 2.35);
-  \node[anchor=north west, font=\footnotesize\bfseries, text width=13.7cm] at (-6.85, 2.2) {Artificial intelligence (1956--): any program automating cognitive tasks, including hand-coded chess rules with zero data};
+  \node[anchor=north west, font=\footnotesize\bfseries, text width=13.7cm] at (-6.85, 2.2) {Artificial intelligence (McCarthy \emph{et al.}, 1955): any program automating cognitive tasks, including hand-coded chess rules with zero data};
 
   \draw[thick, rounded corners, fill=HighlightGold!22] (-6.5, -2.42) rectangle (6.8, 1.12);
   \node[anchor=north west, font=\footnotesize\bfseries, text width=12.8cm] at (-6.25, 0.97) {Machine learning: fitting parametrised functions $f_\theta$ to data instead of hand-coding rules};
@@ -332,7 +332,7 @@ Across science, medicine and everyday software, different input structures use t
 \begin{itemize}
 \item \textbf{Images and medical diagnostics}: detecting malaria parasites on blood smears, screening chest X-rays for tuberculosis and mapping crop or flood extent from satellite imagery
 \item \textbf{Speech and handwritten documents}: transcribing spoken audio and optical character recognition on scanned clinic registers
-\item \textbf{Scientific surrogates and structural biology}: predicting 3D protein folding from amino-acid sequences (AlphaFold) and learning unknown seasonal forcing inside differential equations (Lecture~04)
+\item \textbf{Scientific surrogates and structural biology}: predicting 3D protein folding from amino-acid sequences (AlphaFold; Jumper \emph{et al.}, 2021) and learning unknown seasonal forcing inside differential equations (Lecture~04)
 \item \textbf{Text and computer code}: large language models (Sections~\ref{sec:llm}--\ref{sec:genai} of this lecture)
 \end{itemize}
 \end{frame}
@@ -427,7 +427,7 @@ For a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar function $\sigm
 \item \defword{Heaviside step}: $H(z) = \11_{\{z > 0\}}$, discontinuous with zero derivative for $z \neq 0$
 \item \defword{Positive part} ($\ReLU$ in ML parlance): $\sigma(z) = z_+ = \max(0, z)$, piecewise linear
 \item \defword{Logistic}: $\sigma_{\text{log}}(z) = 1/(1 + e^{-z}) \in (0, 1)$, satisfying $\sigma'_{\text{log}} = \sigma_{\text{log}}(1 - \sigma_{\text{log}})$
-\item \defword{Gaussian-gated linear} ($\GELU$, standard in LLMs): $\GELU(z) = z\,\Phi(z)$, where $\Phi$ is the $\N(0,1)$ cumulative distribution function, providing a $C^\infty$ smoothing of $z_+$
+\item \defword{Gaussian-gated linear} ($\GELU$, Hendrycks \& Gimpel, 2016; standard in LLMs): $\GELU(z) = z\,\Phi(z)$, where $\Phi$ is the $\N(0,1)$ cumulative distribution function, providing a $C^\infty$ smoothing of $z_+$
 \end{itemize}
 \end{definition}
 \end{frame}
@@ -847,7 +847,7 @@ A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ 
 \vfill
 \begin{itemize}
 \item Evaluating $f_\theta$ at $\ba^{(0)} = \bx$ passes through $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and $\ba^{(\ell)} = f_\ell(\ba^{(\ell-1)})$, ending at $\hat{\by} = \ba^{(L)}$
-\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ of layer $\ell$ (\defref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ scalar parameters; when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
+\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form unit $i$ (\defref{def:single-unit}), giving $P = \sum_{\ell=1}^L p_\ell(p_{\ell-1} + 1)$ parameters; for $L \ge 2$, unobserved internal layers $1, \ldots, L-1$ are \emph{hidden} and layer $L$ is the \emph{output layer}
 \end{itemize}
 \end{frame}
 
@@ -925,7 +925,7 @@ we see that $R_1 + R_2 = (2 - 1,\; 5 - 2,\; -1 + 1) = (1, 3, 0) = R_3$. Since $R
 
 
 \begin{frame}{How $\max(0, z)$ (ReLU) breaks the rank bound on XOR}
-In our XOR example, the hidden pre-activation matrix was
+In our XOR example, the hidden affine matrix before $\sigma$ (\emph{pre-activation} in ML parlance) was
 \[
 Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]
@@ -952,7 +952,7 @@ is dense in $C(K)$ under the uniform norm $\|g - f\|_{\infty, K} = \sup_{\bx \in
 Read the hypotheses with a mathematician's eye
 \begin{enumerate}
 \item For $\sigma(z) = \max(0, z)$ in dimension $p = 1$, $f(x)$ is literally a \textbf{continuous piecewise-affine spline} whose slope changes at the knots $k_j = -b_j / w_j$
-\item Approximation is guaranteed \textbf{only on the compact set $K$}: outside $K$, a $\max(0, z)$ network extrapolates as an unconstrained straight line
+\item Approximation holds \textbf{only on the compact set $K$}: outside $K$, a $\max(0, z)$ network extrapolates linearly (illustrated next on a synthetic SIR ODE trajectory)
 \end{enumerate}
 \end{frame}
 
@@ -1034,7 +1034,7 @@ Two standard choices of point-wise discrepancy $\ell$ arise from maximum likelih
 \begin{itemize}
 \item \textbf{Squared Euclidean norm} $\ell(\hat{\by}, \by) = (1/2)\|\hat{\by} - \by\|_2^2$ for continuous regression under additive Gaussian noise
 \vfill
-\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp$ belongs to the open probability simplex $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp)$ up to the constant entropy of $\by$)
+\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp$ belongs to the open probability simplex $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp) = \sum_{c=1}^C y_c \ln(y_c/p_c)$ up to the constant entropy of $\by$)
 \end{itemize}
 \end{frame}
 
@@ -1095,9 +1095,9 @@ Following Robbins and Monro (1951), we draw a small uniform subsample $B_t \subs
 \hat{\bg}_t = \frac{1}{b} \sum_{i \in B_t} \nabla_\theta \ell\big(f_{\theta^{(t)}}(\bx_i), \by_i\big) \qquad
 \IE\big[\hat{\bg}_t \mid \theta^{(t)}\big] = \nabla_\theta \L\big(\theta^{(t)}\big)
 \]
-updating parameters via $\theta^{(t+1)} = \theta^{(t)} - \eta_t \hat{\bg}_t$ with step size $\eta_t > 0$ (or preconditioned momentum variants such as Adam that rescale coordinates by running second moments)
+updating parameters via $\theta^{(t+1)} = \theta^{(t)} - \eta_t \hat{\bg}_t$ with step size $\eta_t > 0$ (or adaptive variants such as Adam, Kingma \& Ba, 2015, rescaling coordinates by exponential moving averages of past gradients and their squares)
 \vfill
-Note that $\theta \mapsto \L(\theta)$ is highly \textbf{non-convex} (permuting hidden coordinates leaves $f_\theta$ unchanged, creating $p_1! \cdots p_{L-1}!$ symmetric critical points), so convergence guarantees are local rather than global
+Note that $\theta \mapsto \L(\theta)$ is \textbf{non-convex} ($p_1! \cdots p_{L-1}!$ permutation-symmetric critical points), so convergence guarantees are local (illustrated next on a synthetic SIR curve)
 \end{frame}
 
 
@@ -1184,7 +1184,7 @@ An invertible parser maps any UTF-8 string into a finite sequence of integer ind
 \[
 (t_1, t_2, \ldots, t_n) \in \{1, \ldots, V\}^n
 \]
-where elements of $\Sigma$ are called \emph{subword tokens} in NLP parlance
+where elements of $\Sigma$ are called \emph{subword tokens} in natural language processing (NLP) parlance
 \vfill
 Why subwords rather than characters or whole dictionary words?
 \begin{itemize}
@@ -1194,8 +1194,8 @@ Why subwords rather than characters or whole dictionary words?
 \end{frame}
 
 
-\begin{frame}{Constructing $\Sigma$ via byte-pair compression (Gage, 1994)}
-Subword alphabets are constructed offline on a training corpus by \defword{byte-pair encoding} (BPE)
+\begin{frame}{Constructing $\Sigma$ via byte-pair compression}
+Subword alphabets are constructed offline on a training corpus by \defword{byte-pair encoding} (BPE; Gage, 1994; Sennrich \emph{et al.}, 2016)
 \begin{enumerate}
 \item Initialise $\Sigma_0 = \{0, 1, \ldots, 255\}$, the $256$ raw UTF-8 byte values, so \textbf{every Unicode string is representable without unknown symbols}
 \item Count all adjacent symbol pairs $(u, v)$ across the training corpus and merge the most frequent pair into a new symbol $w = uv$, setting $\Sigma_{k} = \Sigma_{k-1} \cup \{w\}$
@@ -1260,7 +1260,7 @@ Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web \emph{c
 Let $\be_t \in \IR^V$ denote the $t$th \defword{canonical basis vector} (\emph{one-hot vector} in ML parlance) and let $E \in \M_{dV}$ be a learnable parameter matrix with $d \ll V$ (for instance $d = 2{,}048$, $V = 150{,}000$)
 \vfill
 \begin{itemize}
-\item Multiplying $E \be_t \in \IR^d$ simply extracts column $t$ of $E$
+\item Multiplying $E \be_t \in \IR^d$ simply extracts column $t$ of $E$ (called a \emph{token embedding} in NLP parlance)
 \vfill
 \item Stacking a sequence $(t_1, \ldots, t_n)$ as transposed rows yields the initial sequence matrix $X^{(0)} \in \M_{nd}$
 \vfill
@@ -1355,7 +1355,7 @@ The exact same long-range coupling appears in mathematical modelling code: when 
 \item \textbf{The 2017 shift (\emph{Attention Is All You Need}, Vaswani et al.)}: discard sequential squashing completely. Let every position $i$ look directly back at \textbf{all} earlier positions $1, \ldots, i$ at once and form a \textbf{context-dependent weighted average} of their vectors
 \end{itemize}
 \vfill
-That architecture is the \defword{Transformer} (the ``T'' in GPT and the engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with non-negative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
+That architecture is the \defword{Transformer} (Vaswani et al., 2017; the ``T'' in GPT, generative pre-trained transformer, and the core engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with non-negative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
 \end{frame}
 
 
@@ -1383,7 +1383,7 @@ For every scalar $c \in \IR$, $\softmax_T(\bz + c\,\11_V) = \softmax_T(\bz)$. Se
 \begin{frame}{Bilinear pairwise comparisons (queries, keys and values)}
 Suppose a sequence of $n$ positions is represented at layer $\ell$ by the state matrix $X \in \M_{nd}$ (row $i$ is $\bx_i^T \in \IR^{1 \times d}$). How can position $i$ selectively gather information from earlier positions $j \le i$?
 \vfill
-Introduce three learnable linear maps $W_Q, W_K \in \M_{d, d_k}$ and $W_V \in \M_{d, d_v}$ and form
+Introduce three learnable linear maps $W_Q, W_K \in \M_{d, d_k}$ and $W_V \in \M_{d, d_v}$ (forming \emph{queries} $Q$, \emph{keys} $K$ and \emph{values} $V$ by database-lookup analogy; Vaswani et al., 2017)
 \[
 Q = X W_Q \in \M_{n, d_k} \qquad
 K = X W_K \in \M_{n, d_k} \qquad
@@ -1430,15 +1430,17 @@ Look at the matrix structure of $P(X)$
 
 
 \begin{frame}{Parallel low-rank subspaces (multi-head operators)}
-A single row-stochastic matrix $P(X)$ places only one convex weight distribution on $\{1, \ldots, i\}$ per row. Yet in mathematical prose, position $i$ may simultaneously depend on the subject of the sentence, the symbol defined five lines earlier and an opening parenthesis
+A single matrix $P(X)$ gives one convex weight distribution per row, yet position $i$ may depend simultaneously on a subject, a prior symbol and a delimiter
 \vfill
 Fixing $H$ parallel subspaces of dimension $d_k = d/H$, we sum $H$ independent operators
 \[
 \A_{\text{multi}}(X) = \sum_{h=1}^H P^{(h)}(X)\,X W_V^{(h)} W_O^{(h)} \in \M_{nd}
 \]
-with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and output projection $W_O^{(h)} \in \M_{d_k, d}$ (equivalently written in block-concatenated matrix form)
+with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and $W_O^{(h)} \in \M_{d_k, d}$ (equivalently in block-concatenated form)
 \vfill
-Notice the computational cost: forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ requires $O(n^2 d)$ operations and $O(n^2)$ memory, growing \textbf{quadratically in sequence length $n$}
+Forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ takes $O(n^2 d)$ operations and $O(n^2)$ memory (quadratic in $n$)
+\vfill
+Next, \code{CODE/L01-attention-markov-demo.py} illustrates this lower-triangular matrix on a \boldimportant{synthetic} planar-rotation example
 \end{frame}
 
 
@@ -1457,7 +1459,7 @@ via
 \widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
 X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
 \]
-where $\N_1, \N_2$ normalise each row to unit root-mean-square norm and $\F_{\text{MLP}}^{(\ell)}$ applies a two-layer coordinate-wise network independently to each row
+where $\N_1, \N_2$ normalise each row to unit root-mean-square norm (Zhang \& Sennrich, 2019) and $\F_{\text{MLP}}^{(\ell)}$ applies a two-layer coordinate-wise feedforward network (multilayer perceptron, MLP) independently to each row
 \end{frame}
 
 
@@ -1540,20 +1542,20 @@ Turning that base predictor into a conversational assistant adds two much cheape
 \begin{enumerate}
 \item \textbf{Supervised instruction fine-tuning}: maximum likelihood on curated $(\text{prompt}, \text{ideal answer})$ pairs so the conditional distribution shifts from continuing documents to answering prompts
 \vfill
-\item \textbf{Preference alignment} (KL-penalised reward or Bradley--Terry pairwise ranking on preferred vs rejected answers, $\max_\theta \IE[r(x, y)] - \beta_{\text{KL}}\,\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$): shapes helpful formatting, \textbf{at the side cost of sycophancy} (rewarding agreeable tone even when the user's mathematical premise is wrong)
+\item \textbf{Preference alignment} (KL-penalised reward or Bradley--Terry, 1952 pairwise ranking on preferred vs rejected answers, $\max_\theta \IE[r(x, y)] - \beta_{\text{KL}}\,\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$; Ouyang et al., 2022; Rafailov et al., 2023): shapes helpful formatting, \textbf{at the side cost of sycophancy} (rewarding agreeable tone even when the user's mathematical premise is wrong)
 \end{enumerate}
 \end{frame}
 
 
 \begin{frame}{Autoregressive generation and temperature asymptotics}
-At inference time, parameters $\theta$ are frozen and generation iterates over $k = m+1, m+2, \ldots$
+At forward evaluation time (\emph{inference} in ML parlance), parameters $\theta$ are frozen and generation iterates over $k = m+1, m+2, \ldots$
 \begin{enumerate}
 \item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$
-\item Optionally zero out tail indices outside the smallest set $S_p$ with $\sum_{j \in S_p} p_j^{(k)} \ge p$ and renormalise (\emph{nucleus truncation})
-\item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the sequence and stop at $t_{\text{EOS}}$
+\item Optionally zero out tail indices outside the smallest set $S_p$ with $\sum_{j \in S_p} p_j^{(k)} \ge p$ and renormalise (\emph{nucleus truncation}; Holtzman et al., 2020)
+\item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the sequence and stop at the end-of-sequence symbol $t_{\text{EOS}}$
 \end{enumerate}
 \vfill
-Assuming a unique maximum coordinate $z_{j^\star}$, the extreme limits in $T > 0$ are
+Assuming a unique maximum coordinate $z_{j^\star}$ (illustrated next on synthetic scores over $5$ candidate symbols), the extreme limits in $T > 0$ are
 \begin{align*}
 \lim_{T \to 0^+} \softmax_T(\bz) &= \be_{j^\star} \quad (\text{deterministic step-wise mode}) \\
 \lim_{T \to \infty} \softmax_T(\bz) &= (1/V)\,\11_V \quad (\text{maximum-entropy uniform distribution})
@@ -1586,7 +1588,7 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 \begin{enumerate}
 \item \textbf{Bi-directional encoder representations} ($M = \b0$, no causal mask): map an entire paragraph or paper chunk into a single unit vector $\bu \in \mathbb{S}^{d-1} \subset \IR^d$ so semantic similarity reduces to Euclidean inner products $\bu^T \bv$ (the engine of local retrieval in Lecture 02)
 \vfill
-\item \textbf{Continuous score-based SDE and flow-matching models} (\emph{diffusion models} in ML parlance, for images, spatial fields and protein structures): learn a time-dependent velocity field $\bv_\theta(t, \bx)$ transporting $\bx_0 \sim \N(\b0, \II_p)$ along the ODE $\bx'(t) = \bv_\theta(t, \bx(t))$ onto a target data distribution at $t = 1$
+\item \textbf{Continuous score-based SDE and flow-matching models} (\emph{diffusion models} in ML parlance, for images, spatial fields and protein structures; Song et al., 2021; Lipman et al., 2023): learn a time-dependent velocity field $\bv_\theta(t, \bx)$ transporting $\bx_0 \sim \N(\b0, \II_p)$ along the ODE $\bx'(t) = \bv_\theta(t, \bx(t))$ onto a target data distribution at $t = 1$
 \end{enumerate}
 \end{frame}
 
@@ -1601,7 +1603,7 @@ All numerical experiments and figures in this lecture are generated offline by f
 \toprule
 File in \code{CODE/} & Language & Mathematical experiment \\
 \midrule
-\code{functions-and-definitions.R} & R & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, explicit reverse-mode AD and Boltzmann--Gibbs map \\
+\code{functions-and-definitions.R} & R & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, explicit reverse-mode automatic differentiation and Boltzmann--Gibbs map \\
 \code{L01-mlp-piecewise-demo.R} & R & Fits $m = 4$ and $m = 18$ $\max(0, z)$ splines on $K = [0, 42]$ and tests extrapolation on $[0, 80]$ \\
 \code{L01-tokenisation-demo.py} & Python & Gage (1994) byte-pair merges and subword counts across English, French, Amharic, LaTeX and numbers \\
 \code{L01-attention-markov-demo.py} & Python & Pure \code{NumPy} construction of $SO(2)$ rotations and lower-triangular row-stochastic $P(X)$ \\

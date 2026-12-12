@@ -125,8 +125,8 @@ However, syntax that runs without throwing an exception can still be \boldimport
 A reliable safeguard when translating an epidemic model is to compare two independent mathematical formulations of the same process (connecting to J.~Watmough's stochastic epidemic lectures)
 \vfill
 \begin{itemize}
-\item In \code{CODE/run-L04-ctmc-check.jl}, $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}) realisations ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$) are compared against fourth-order Runge--Kutta integration
-\item Notice why the unconditional \code{CTMC} mean sits slightly below the deterministic trajectory: minor outbreaks extinguish early with branching-process probability $\approx (1/\R_0)^{I_0}$, whereas major outbreaks track the fluid limit closely
+\item Using illustrative parameters ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$), \code{CODE/run-L04-ctmc-check.jl} compares $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}; Doob, 1945; Gillespie, 1977) simulations against fourth-order Runge--Kutta ODE integration
+\item Notice why the unconditional \code{CTMC} mean sits slightly below the deterministic trajectory: minor outbreaks extinguish early with branching-process probability $\approx (1/\R_0)^{I_0}$ (Whittle, 1955), whereas major outbreaks track the large-population deterministic ODE limit (\emph{fluid limit}; Kurtz, 1970)
 \end{itemize}
 \end{frame}
 
@@ -201,7 +201,7 @@ neg_loglik <- sum(weekly_incidence - obs_cases * log(pmax(1e-8, weekly_incidence
 \SSsection{Case study 5 -- Identifying multivariate ODE forcing}
 
 \begin{frame}{Weather and vector-control forcing in Gamo Zone}
-In Arba Minch and Gamo Zone (\code{PMC11769955}, \code{PMC11921638}), malaria transmission responds to five measured covariates $\bz(t) \in \IR^5$
+Informed by Arba Minch and Gamo Zone studies (Demoze et al., 2025; Abate et al., 2025), our \boldimportant{synthetic} Case Study~5 benchmark drives malaria transmission with five covariates $\bz(t) \in \IR^5$
 \begin{itemize}
 \item Lagged $28$-day rainfall ($\text{mm/day}$), mean air temperature ($^\circ\text{C}$) and relative humidity ($\%$)
 \item Lake Abaya/Chamo shoreline seepage index and indoor residual spraying (\code{IRS}) coverage
@@ -225,7 +225,7 @@ R' &= \gamma I - (\omega + \mu) R
 \end{align*}
 \end{importantdefinition}
 \vfill
-Once $\btheta \in \IR^P$ is fixed, $\beta_{\btheta}(\bz(t))$ is an explicit closed-form function of $t$ and running this system is purely classical non-autonomous ODE integration (\emph{universal differential equation} in SciML parlance; Rackauckas et al., 2020)
+Once $\btheta \in \IR^P$ is fixed, $\beta_{\btheta}(\bz(t))$ is an explicit closed-form function of $t$ and running this system is purely classical non-autonomous ODE integration (\emph{universal differential equation} in scientific machine learning, SciML, parlance; Rackauckas et al., 2020)
 \end{frame}
 
 
@@ -255,7 +255,7 @@ Because $\beta_{\btheta}(\bz(t)) \in (0, \beta_{\max})$ is smooth and positive f
 \end{importantproperty}
 \vfill
 \begin{itemize}
-\item Lecture~1 supplies only the $43$-parameter functional family $\beta_{\btheta}$ (Cybenko, 1989; Hornik, 1991); no LLM is involved
+\item Lecture~1 supplies only the $43$-parameter functional family $\beta_{\btheta}$ (Cybenko, 1989; Hornik, 1991; Leshno et al., 1993); no LLM is involved
 \item Fitting $\hat{\btheta}$ uses classical trust-region nonlinear least squares through a fourth-order Runge--Kutta solver (\code{CODE/run-L04-sirs-forcing-cpu.py}) in $\approx 17\text{ s}$ on a laptop CPU
 \end{itemize}
 \end{frame}
@@ -263,7 +263,7 @@ Because $\beta_{\btheta}(\bz(t)) \in (0, \beta_{\max})$ is smooth and positive f
 
 \begin{frame}{Out-of-sample test under an El Ni\~no and IRS anomaly}
 
-Trained on Years~1--2 (Weeks $1$--$104$, $N = 192{,}043$) and tested out-of-sample on Year~3 (Weeks $105$--$156$, with an El Ni\~no \emph{belg} rain surge followed by emergency pre-\emph{kiremt} \code{IRS} and larval wash-out)
+On \boldimportant{synthetic weekly data} (\code{DATA/gamo-seasonal-malaria-weekly.csv}, $N = 192{,}043$ as in Abate et al., 2025), trained on Years~1--2 (Weeks $1$--$104$) and tested on Year~3 (Weeks $105$--$156$, El Ni\~no short-rain \emph{belg} surge followed by emergency pre-main-rain \emph{kiremt} spraying and larval wash-out)
 \vfill
 \begin{center}
 \scriptsize
@@ -329,12 +329,12 @@ Highland and mid-altitude Ethiopian cities exchange thousands of daily bus and t
 \end{tikzpicture}
 \end{center}
 \vfill
-Notice the heterogeneity: \textbf{Arba Minch} and \textbf{Jinka} are lowland sources ($\R_{0,p} > 1$), whereas \textbf{Wolaita Sodo} and \textbf{Addis Ababa} are cooler highland sinks ($\R_{0,p} < 1$)
+Real city elevations stratify risk (\textbf{Arba Minch} and \textbf{Jinka} as lowland sources, \textbf{Wolaita Sodo} and \textbf{Addis Ababa} as cooler highland sinks), while travel flows and $\R_{0,p}$ are synthetic illustrative parameters
 \end{frame}
 
 
 \begin{frame}{Multi-patch movement operator and the transpose bug}
-Stacking patch states into $\bS, \bI, \bR \in \IR^P$ ($P = 5$), the coupled system reads
+Stacking patch states into $\bS, \bI, \bR \in \IR^P$ ($P = 5$), the Eulerian metapopulation system (Arino \& van den Driessche, 2003) reads
 \[
 \bS' = -\bLambda(\bS, \bI) + M \bS
 \qquad
@@ -358,9 +358,9 @@ LLM-generated spatial scripts routinely set $m_{pp} = -\sum_{q\neq p} m_{pq}$ (z
 
 \begin{frame}{Global next-generation threshold and highland spillover}
 
-At the disease-free equilibrium, $F = \diag(\beta_1, \dots, \beta_P)$ and $V_{\text{mat}} = \Gamma - M$ (an invertible M-matrix), giving global threshold $\R_0^{\text{global}} = \rho(F V_{\text{mat}}^{-1}) = 1.996$
+At the disease-free equilibrium, $F = \diag(\beta_1, \dots, \beta_P)$ and $V_{\text{mat}} = \Gamma - M$ (a matrix with non-positive off-diagonal entries and eigenvalues in the open right half-plane, hence an M-matrix with $V_{\text{mat}}^{-1} \ge 0$), giving global threshold $\R_0^{\text{global}} = \rho(F V_{\text{mat}}^{-1}) = 1.996$ (van den Driessche \& Watmough, 2002)
 \vfill
-Seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.jl} produces
+Using illustrative patch $\R_{0,p}$ values and synthetic corridor travel flows, seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.jl} produces
 \vfill
 \begin{center}
 \footnotesize
@@ -453,11 +453,11 @@ Everything shown across Lectures~1--4 runs offline on a laptop from this reposit
 \hline
 \textbf{Path} & \textbf{Contents} \\
 \hline
-\code{SLIDES/L01-*.Rnw} & Affine maps, splines, reverse-mode AD, canonical bases and row-stochastic attention \\
-\code{SLIDES/L02-*.Rnw} & $4$-bit block discretisation, $8\text{ GB}$ RAM budget, \code{Ollama}, schema masks and $\mathbb{S}^{d-1}$ RAG \\
-\code{SLIDES/L03-*.Rnw} & Arba Minch bulletins, conservation audits, RAG parameter tables and \code{SymPy} $\R_c$ \\
-\code{SLIDES/L04-*.Rnw} & CTMC vs ODE, incidence audit, non-autonomous \code{SIRS} $\beta(\bz(t))$ fit and Rift Valley model \\
-\code{DATA/} & WHO GHO Ethiopia malaria, World Bank \code{ETH}, Arba Minch kebele \& corridor tables \\
+\code{SLIDES/L01-*.Rnw} & Affine maps, splines, reverse-mode automatic differentiation, canonical bases and row-stochastic attention \\
+\code{SLIDES/L02-*.Rnw} & $4$-bit block discretisation, $8\text{ GB}$ RAM budget, \code{Ollama}, schema masks and $\mathbb{S}^{d-1}$ retrieval \\
+\code{SLIDES/L03-*.Rnw} & Arba Minch bulletins, conservation audits, retrieval parameter tables and \code{SymPy} $\R_c$ \\
+\code{SLIDES/L04-*.Rnw} & Markov chain vs ODE, incidence audit, non-autonomous \code{SIRS} $\beta(\bz(t))$ fit and Rift Valley model \\
+\code{DATA/} & Real WHO, World Bank \& Arba Minch tables; synthetic forcing \& corridor flows \\
 \code{CODE/} & Commented R, Python and Julia scripts (\code{functions-and-definitions.*}, \code{llm-helpers.py}) \\
 \code{OUTPUT/} \& \code{FIGS/} & Pre-computed SHA-256 model cache, simulation CSVs and PDF/PNG figures \\
 \hline

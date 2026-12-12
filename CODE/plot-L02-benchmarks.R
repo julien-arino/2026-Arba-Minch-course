@@ -51,7 +51,7 @@ build_plot_L02_memory_budget <- function(output_dir = file.path(repo_root, "OUTP
     coord_cartesian(ylim = c(0, 12.5)) +
     scale_fill_manual(values = unname(course_cols[c("green", "skyblue", "slate")])) +
     labs(
-      title = "Total system RAM required for 4-bit models (OS + prefix cache + weights)",
+      title = "Analytical system RAM budget for 4-bit models (OS + prefix cache + weights)",
       x = "Model parameter count P",
       y = "Total memory required (GB)",
       fill = "Memory component"

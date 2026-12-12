@@ -52,7 +52,7 @@ In my January 2020 paper, programmatic R packages such as \code{wbstats} and WHO
 \vfill
 Yet local outbreak modelling in Ethiopia faces three recurring bottlenecks
 \begin{enumerate}
-\item District and regional Public Health Emergency Management (PHEM) updates arrive as semi-structured narrative bulletins rather than tidy CSVs
+\item District and regional Public Health Emergency Management (PHEM) updates arrive as semi-structured narrative bulletins rather than structured CSV tables
 \vfill
 \item Entomological and clinical parameters sit inside PDF prose with mixed physical units ($\text{day}^{-1}$, days, per $1{,}000\text{ year}^{-1}$)
 \vfill
@@ -62,7 +62,7 @@ Yet local outbreak modelling in Ethiopia faces three recurring bottlenecks
 
 
 \begin{frame}{National backdrop: malaria resurgence in Ethiopia (2000--2024)}
-Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-malaria.csv}) show why local transmission modelling is urgent right now
+Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-malaria.csv}; WHO, 2025, 2000--2024) show why local transmission modelling is urgent right now
 \vfill
 \begin{itemize}
 \item Between 2013 and 2019, estimated annual malaria cases in Ethiopia fell from $12.32\text{ million}$ down to $2.65\text{ million}$
@@ -78,11 +78,11 @@ print(build_plot_L03_who_malaria(use_title = TRUE))
 
 
 \begin{frame}{Local anchor: malaria across Arba Minch Town's six kebeles}
-Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investigated the 2022--2023 outbreak right here in Arba Minch Town (elevation $1{,}285\text{ m}$, catchment population $\approx 192{,}043$)
+Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investigated the 2022--2023 outbreak right here in Arba Minch Town (elevation $1{,}285\text{ m}$; Arba Minch Zuria catchment population $N \approx 192{,}043$, Abate \emph{et al.}, 2025)
 \vfill
 \begin{itemize}
 \item Across all six kebeles (\textbf{Sikela}, \textbf{Secha}, \textbf{Nechisar}, \textbf{Bere Ediget}, \textbf{Limat} and \textbf{Gurba}), $22{,}794$ febrile patients were tested by rapid diagnostic test (RDT) or microscopy
-\item Exactly $5{,}181$ cases were confirmed (positivity $22.7\%$, attack rate $41.2$ per $1{,}000$), split into $71\%$ \emph{Plasmodium falciparum} ($3{,}665$) and $29\%$ \emph{Plasmodium vivax} ($1{,}516$)
+\item Table~4 lists $5{,}183$ confirmed cases across the six kebeles (positivity $22.7\%$, attack rate $41.2$ per $1{,}000$), with health-centre testing reporting $71\%$ \emph{Plasmodium falciparum} and $29\%$ \emph{Plasmodium vivax}
 \item Attack rates peaked in \textbf{Sikela} ($54.1$ per $1{,}000$) and \textbf{Secha} ($48.98$ per $1{,}000$), near the Kulfo, Sille and Elgo river breeding habitats and Lake Chamo shoreline
 \end{itemize}
 \end{frame}
@@ -209,7 +209,7 @@ Even after a table passes every arithmetic invariant, a modeller must interrogat
 
 
 \begin{frame}{Real-world follow-up: ProMED-mail malaria dispatches}
-To test the same workflow on real event-based surveillance, \code{DATA/promed-ethiopia-malaria.json} collects $14$ real ProMED-mail dispatches on malaria in Ethiopia ($2$ November $2022$ to $27$ December $2024$) across \code{PRO/EDR}, \code{PRO/EAFR} and \code{PRO/MENA}
+To test the same workflow on real event-based surveillance, \code{DATA/promed-ethiopia-malaria.json} collects $14$ real ProMED-mail dispatches (Madoff, 2004) on malaria in Ethiopia ($2$ November $2022$ to $27$ December $2024$) across the global (\code{PRO/EDR}), East Africa (\code{PRO/EAFR}) and Middle East/North Africa (\code{PRO/MENA}) lists
 \vfill
 Real dispatches introduce three complications absent from clean weekly bulletins
 \begin{itemize}
@@ -239,7 +239,7 @@ pm_ev <- pm_df %>%
     .groups = "drop"
   )
 @
-In \code{CODE/L03-promed-ethiopia-malaria.py}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic Python scales numbers, checks substring grounding, checks malaria CFR plausibility and deduplicates $14$ posts into $9$ events
+In \code{CODE/L03-promed-ethiopia-malaria.py}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic Python scales numbers, checks substring grounding, checks malaria case fatality ratio (CFR) plausibility and deduplicates $14$ posts into $9$ events
 \vfill
 \begin{center}
 \scriptsize
@@ -275,7 +275,7 @@ for (i in seq_len(nrow(pm_ev))) {
 \end{tabular}
 \end{center}
 \vfill
-Deterministic checks caught a prompt-example hallucination on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
+Deterministic checks caught a number copied from the instruction example on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
 \end{frame}
 
 <<promed-timeline,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
@@ -309,7 +309,7 @@ Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent
 \code{CODE/L03-local-rag-parameters.py} replaces ungrounded recall with four verifiable steps
 \vfill
 \begin{enumerate}
-\item \boldimportant{Unit-sphere retrieval}: project local open-access passages (\code{DATA/ethiopia-literature-passages.json}) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} and retrieve the highest inner-product passage $\bhat{u}_{i^*}$
+\item \boldimportant{Unit-sphere retrieval}: project six real-source summaries in \code{DATA/ethiopia-literature-passages.json} (Dana et al., 2026; Abate et al., 2025; Tomas et al., 2022; Demoze et al., 2025; WHO, 2024; World Bank, 2025) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} (Nussbaum et al., 2024) and retrieve the highest inner-product passage $\bhat{u}_{i^*}$ (Lewis et al., 2020)
 \item \boldimportant{Schema-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}
 \item \boldimportant{Substring provenance test}: verify deterministically in Python that \code{verbatim\_quote} occurs inside passage $d_{i^*}$
 \item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit Python rules
@@ -351,7 +351,7 @@ Every row carries an exact document identifier and unit conversion that a collab
 
 
 \begin{frame}{The demographic unit trap in compartmental ODEs}
-In \code{DATA/world-bank-ethiopia-demography.csv}, Ethiopia's 2024 crude birth and death rates (\code{SP.DYN.CBRT.IN}, \code{SP.DYN.CDRT.IN}) are $b_{\text{WB}} = 31.47$ and $d_{\text{WB}} = 5.80$ \boldimportant{per $1{,}000$ people per year}
+In \code{DATA/world-bank-ethiopia-demography.csv} (World Bank, 2025), Ethiopia's 2024 crude birth and death rates (\code{SP.DYN.CBRT.IN}, \code{SP.DYN.CDRT.IN}) are $b_{\text{WB}} = 31.47$ and $d_{\text{WB}} = 5.80$ \boldimportant{per $1{,}000$ people per year}
 \vfill
 When time $t$ in an epidemic ODE is measured in \boldimportant{days}, the per-capita daily birth rate is
 \[
@@ -369,9 +369,9 @@ LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting
 \SSsection{Case study 3 -- Mechanistic formulation and symbolic verification}
 
 \begin{frame}{Water-borne cholera with reactive oral vaccination in Ethiopia}
-In May 2024, Ethiopia reported $3{,}355$ new cholera cases (CFR $0.8\%$), responding with Cholera Treatment Centres, safe-water chlorination (WASH) and reactive oral cholera vaccination (OCV)
+In May 2024, Ethiopia reported $3{,}355$ new cholera cases and $28$ deaths (case fatality ratio, CFR, $0.8\%$; WHO Situation Report No.~15, 2024), responding with Cholera Treatment Centres, safe-water chlorination (water, sanitation and hygiene; WASH) and reactive oral cholera vaccination (OCV)
 \vfill
-To evaluate how daily OCV vaccination ($\nu$) and aquatic \emph{Vibrio cholerae} clearance ($\delta$) combine, we extend Code\c{c}o's water-borne model across five state variables
+To evaluate how daily OCV vaccination ($\nu$) and aquatic \emph{Vibrio cholerae} clearance ($\delta$) combine, we extend Code\c{c}o's (2001) water-borne model across five state variables
 \begin{itemize}
 \item $S(t)$, $V(t)$, $I(t)$, $R(t)$: susceptible, OCV-vaccinated, symptomatic infectious and recovered humans, with $N(t) = S(t) + V(t) + I(t) + R(t)$
 \item $W(t)$: free-living \emph{V.~cholerae} concentration in surface water (scaled to half-saturation units $\kappa$)
@@ -422,11 +422,11 @@ I' &= \lambda(I, W)\bigl(S + (1 - \varepsilon) V\bigr) - (\gamma + \alpha + \mu)
 R' &= \gamma I - \mu R \\
 W' &= \xi I - \delta W
 \end{align*}
-where $\varepsilon \in (0, 1)$ is OCV leaky protection efficacy and $\omega \ge 0$ is vaccine waning
+where $\varepsilon \in (0, 1)$ is OCV leaky protection efficacy (vaccinated hosts multiply infection risk by $1-\varepsilon$ rather than gaining total immunity) and $\omega \ge 0$ is vaccine waning
 \end{frame}
 
 
-\begin{frame}{Why prose algebra fails and neuro-symbolic verification succeeds}
+\begin{frame}{Why prose algebra fails and symbolic verification succeeds}
 When prompted to derive the control reproduction number $\R_c$ of this $5$-dimensional system directly in chat prose, language models frequently
 \begin{itemize}
 \item Omit the breakthrough term $(1-\varepsilon)V^*$ in the linearised infection row
@@ -456,7 +456,7 @@ V^* = \frac{\nu}{\nu + \omega + \mu}\,N^*
 
 
 \begin{frame}{Next-generation matrices and control reproduction number}
-Ordering the infected subsystem as $(I, W)$ and linearising at $E_0$, both \code{SymPy} and Julia dual-number differentiation confirm
+Ordering the infected subsystem as $(I, W)$ and applying the next-generation matrix method (van den Driessche \& Watmough, 2002) at $E_0$, both \code{SymPy} and Julia forward-mode automatic differentiation confirm
 \[
 F = \begin{pmatrix} \beta_D \chi(\nu) & \dfrac{\beta_W N^*}{\kappa}\chi(\nu) \\[8pt] 0 & 0 \end{pmatrix}
 \qquad
@@ -480,6 +480,7 @@ Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\
 \item $\R_{0,D} = \beta_D / (\gamma + \alpha + \mu)$ counts secondary infections generated via person-to-person household contact over one infectious period $1/(\gamma + \alpha + \mu)$
 \item $\R_{0,W}(\delta) = (\beta_W N^* / \kappa) \cdot \xi / (\gamma + \alpha + \mu) \cdot (1/\delta)$ multiplies shedding $\xi / (\gamma+\alpha+\mu)$, aquatic persistence time $1/\delta$ and water-to-human uptake $\beta_W N^* / \kappa$
 \item Water chlorination and sanitation increase $\delta$, shrinking $\R_{0,W}(\delta)$ hyperbolically without affecting $\R_{0,D}$, whereas oral vaccination $\nu$ scales \emph{both} pathways simultaneously by $\chi(\nu) \in (1-\varepsilon, 1]$
+\item Next, we plot $\R_c(\nu, \delta)$ using \boldimportant{illustrative cholera parameters} to inspect the joint elimination boundary $\R_c < 1$
 \end{itemize}
 \end{frame}
 
@@ -527,7 +528,7 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \code{CODE/L03-promed-ethiopia-malaria.py} & ProMED-mail extraction, deduplication and audit \\
 \code{CODE/L03-local-rag-parameters.py} & Ungrounded recall audit vs unit-sphere parameter table \\
 \code{CODE/L03-symbolic-r0.py} & \code{SymPy} proof of DFE and $\R_c(\nu, \delta)$ for \code{SVIWR} cholera \\
-\code{CODE/L03-symbolic-r0.jl} & Independent Julia dual-number NGM eigenvalue check \\
+\code{CODE/L03-symbolic-r0.jl} & Independent Julia forward-mode derivative check of $\R_c$ \\
 \code{CODE/plot-L03-surveillance.R} & Generates all six Lecture~3 figures in \code{FIGS/} \\
 \hline
 \end{tabular}

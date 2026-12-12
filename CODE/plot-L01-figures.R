@@ -90,7 +90,7 @@ build_plot_L01_piecewise_sir <- function(output_dir = file.path(repo_root, "OUTP
     )) +
     coord_cartesian(ylim = c(-900, max(df$I) * 1.15)) +
     labs(
-      title = "Piecewise-affine approximation on compact K vs mechanistic ODE invariance",
+      title = "Piecewise-affine spline fit on synthetic SIR ODE trajectory (compact K = [0, 42])",
       x = "Time t (days)",
       y = "Infectious prevalence I(t)",
       colour = NULL,
@@ -106,7 +106,7 @@ build_plot_L01_gd_loss <- function(output_dir = file.path(repo_root, "OUTPUT"), 
     geom_line(colour = course_cols["skyblue"], linewidth = 1.1) +
     scale_y_log10() +
     labs(
-      title = "Decrease of empirical squared error under reverse-mode gradient descent",
+      title = "Empirical risk trace under reverse-mode gradient descent (synthetic SIR curve)",
       x = "Gradient iteration t",
       y = "Empirical risk L(theta) (log10 scale)"
     ) +
@@ -172,7 +172,7 @@ build_plot_L01_attention <- function(output_dir = file.path(repo_root, "OUTPUT")
     scale_fill_viridis_c(option = "mako", direction = -1, limits = c(0, 1)) +
     scale_colour_manual(values = c("FALSE" = "#1E293B", "TRUE" = "white")) +
     labs(
-      title = "Causal self-attention matrix P(X): lower-triangular and row-stochastic",
+      title = "Causal self-attention matrix P(X) on a synthetic 7-symbol sequence (d = 8)",
       x = "Past or current position j (convex-combination source)",
       y = "Current position i (row sums equal 1)",
       fill = expression(P[ij])
@@ -198,7 +198,7 @@ build_plot_L01_boltzmann <- function(output_dir = file.path(repo_root, "OUTPUT")
     scale_fill_manual(values = unname(course_cols[c("vermilion", "skyblue", "green", "orange", "purple")])) +
     scale_y_continuous(limits = c(0, 1.08), breaks = seq(0, 1, by = 0.25)) +
     labs(
-      title = "Boltzmann-Gibbs simplex distribution p(z) = softmax(z / T) across temperatures",
+      title = "Boltzmann-Gibbs distribution p(z) = softmax(z / T) on synthetic candidate scores",
       x = "Candidate next symbol in vocabulary",
       y = "Probability mass p_j"
     ) +

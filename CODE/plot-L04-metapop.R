@@ -29,7 +29,7 @@ build_plot_L04_metapop <- function(output_dir = file.path(repo_root, "OUTPUT"), 
       "Highland sink (local R0 < 1, spillover only)" = "dashed"
     )) +
     labs(
-      title = "Spatial spillover from Arba Minch and Jinka along the Rift Valley corridor",
+      title = "Illustrative spatial spillover from Arba Minch and Jinka along the Rift Valley",
       x = "Time since lowland seeding (days)",
       y = "Prevalence per 1,000 residents",
       colour = NULL,

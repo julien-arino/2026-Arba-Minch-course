@@ -43,43 +43,28 @@ build_plot_L03_who_malaria <- function(data_dir = file.path(repo_root, "DATA"), 
     theme_course(base_size = 13, use_title = use_title)
 }
 
-# 2. Kebele-level malaria burden in Arba Minch Town (Dana et al., 2026, PMC12797795)
+# 2. Kebele-level malaria burden in Arba Minch Town (Dana et al., 2026, Table 4)
 build_plot_L03_kebele_burden <- function(data_dir = file.path(repo_root, "DATA"), use_title = TRUE) {
   df <- read_csv(file.path(data_dir, "arba-minch-kebele-summary.csv"), show_col_types = FALSE) %>%
     arrange(confirmed_cases) %>%
-    mutate(kebele = factor(kebele, levels = kebele)) %>%
-    pivot_longer(
-      cols = c(pf_cases, pv_cases),
-      names_to = "species",
-      values_to = "cases"
-    ) %>%
-    mutate(species_label = ifelse(
-      species == "pf_cases",
-      "Plasmodium falciparum (71% overall)",
-      "Plasmodium vivax (29% overall)"
-    ))
+    mutate(kebele = factor(kebele, levels = kebele))
 
-  ar_df <- read_csv(file.path(data_dir, "arba-minch-kebele-summary.csv"), show_col_types = FALSE) %>%
-    mutate(kebele = factor(kebele, levels = levels(df$kebele)))
-
-  ggplot(df, aes(x = kebele, y = cases, fill = species_label)) +
-    geom_col(width = 0.68) +
+  ggplot(df, aes(x = kebele, y = confirmed_cases)) +
+    geom_col(width = 0.66, fill = course_cols[["vermilion"]]) +
     geom_text(
-      data = ar_df,
       aes(
-        x = kebele, y = confirmed_cases,
-        label = sprintf("AR: %.1f / 1000 (SPR %.0f%%)", attack_rate_per_1000, slide_positivity_pct)
+        label = sprintf(
+          "%d cases | AR: %.1f / 1000 (SPR %.0f%%)",
+          confirmed_cases, attack_rate_per_1000, slide_positivity_pct
+        )
       ),
-      inherit.aes = FALSE,
-      hjust = -0.06, size = 3.5, fontface = "bold", colour = "#1E293B"
+      hjust = -0.05, size = 3.4, fontface = "bold", colour = "#1E293B"
     ) +
-    coord_flip(ylim = c(0, 2150)) +
-    scale_fill_manual(values = unname(course_cols[c("vermilion", "skyblue")])) +
+    coord_flip(ylim = c(0, 1800)) +
     labs(
-      title = "Confirmed malaria cases across the six kebeles of Arba Minch Town (2022-2023)",
+      title = "Confirmed malaria cases across the six kebeles of Arba Minch Town (Dana et al., 2026)",
       x = "Kebele in Arba Minch Town",
-      y = "Confirmed malaria cases (RDT or microscopy)",
-      fill = "Parasite species"
+      y = "Confirmed malaria cases (RDT or microscopy, Oct 2022 - Dec 2023)"
     ) +
     theme_course(base_size = 13, use_title = use_title)
 }
@@ -187,7 +172,7 @@ build_plot_L03_cholera_contours <- function(output_dir = file.path(repo_root, "O
       midpoint = 1.0
     ) +
     labs(
-      title = "SymPy-verified control reproduction number R_c(nu, delta) for SVIWR cholera",
+      title = "Control reproduction number R_c(nu, delta) for SVIWR cholera (illustrative parameters)",
       x = "Daily oral cholera vaccination rate nu (% of susceptibles per day)",
       y = "Aquatic clearance rate delta (day^-1)",
       fill = expression(R[c])

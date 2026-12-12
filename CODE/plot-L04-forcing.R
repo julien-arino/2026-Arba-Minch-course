@@ -36,7 +36,7 @@ build_plot_L04_ctmc_check <- function(output_dir = file.path(repo_root, "OUTPUT"
     )) +
     scale_fill_manual(values = c("CTMC 10%-90% interdecile band (250 runs)" = course_cols[["skyblue"]])) +
     labs(
-      title = "Cross-checking Gillespie CTMC realisations against deterministic SIR ODE",
+      title = "Cross-checking 250 synthetic Gillespie CTMC runs against deterministic SIR ODE",
       x = "Time (days)",
       y = "Infectious count I(t)",
       colour = NULL,
@@ -76,7 +76,7 @@ build_plot_L04_incidence_trap <- function(output_dir = file.path(repo_root, "OUT
     scale_colour_manual(values = unname(course_cols[c("green", "orange", "vermilion")])) +
     scale_linetype_manual(values = c("solid", "dashed", "dotdash")) +
     labs(
-      title = "Fitting point prevalence I(t_w) to weekly cases severely biases parameters",
+      title = "Synthetic recovery audit: fitting point prevalence I(t_w) biases parameters",
       x = "Reporting week (7-day aggregation, true 1/gamma = 4 days)",
       y = "Weekly cases or prevalence count",
       colour = NULL,
@@ -134,7 +134,7 @@ build_plot_L04_forcing_forecast <- function(output_dir = file.path(repo_root, "O
       "Two-layer ansatz SIRS on z(t) (P = 43)" = "solid"
     )) +
     labs(
-      title = "Weekly malaria forecast under a Year-3 El Nino and IRS anomaly",
+      title = "Synthetic Gamo Zone weekly malaria forecast under Year-3 El Nino and IRS",
       x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
       y = "Weekly reported malaria cases",
       colour = NULL,
@@ -195,7 +195,7 @@ build_plot_L04_forcing_beta <- function(output_dir = file.path(repo_root, "OUTPU
       "Single-layer affine beta(z(t)) (P = 6)" = "dotted"
     )) +
     labs(
-      title = "Unobserved transmission rate beta(z(t)) recovered from weekly cases",
+      title = "Recovering true synthetic transmission beta(z(t)) from weekly cases",
       x = "Epidemiological week (Years 1-2 training, Year 3 out-of-sample)",
       y = "Transmission rate beta(t) (day^-1)",
       colour = NULL,
