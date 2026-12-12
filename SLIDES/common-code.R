@@ -72,17 +72,29 @@ for (p in required_packages) {
   }
 }
 
+# Lecture tag (e.g., L01..L04) used for both knitted figures and random backgrounds
+if (!exists("lecture_number")) {
+  lecture_number <- "01"
+}
+
+if (grepl("^[a-zA-Z]", lecture_number)) {
+  bg_tag <- lecture_number
+} else {
+  bg_tag <- sprintf("L%s", lecture_number)
+}
+prefix <- sprintf("../FIGS/%s-", bg_tag)
+
 # Are we plotting for a dark background?
 plot_blackBG <- FALSE
 if (plot_blackBG) {
   bg_colour <- "black"
   fg_colour <- "white"
-  input_setup <- "\\input{slides-setup-blackBG.tex}"
+  input_setup <- sprintf("\\def\\lecturebgtag{%s}\n\\input{slides-setup-blackBG.tex}", bg_tag)
   fill_colour <- "lightblue"
 } else {
   bg_colour <- "white"
   fg_colour <- "black"
-  input_setup <- "\\input{slides-setup-whiteBG.tex}"
+  input_setup <- sprintf("\\def\\lecturebgtag{%s}\n\\input{slides-setup-whiteBG.tex}", bg_tag)
   fill_colour <- "lightblue"
 }
 
@@ -93,15 +105,6 @@ other_colour <- "#0072B2"      # Deep/Sky Blue
 ###
 ### KNITR OPTIONS
 ###
-if (!exists("lecture_number")) {
-  lecture_number <- "01"
-}
-
-if (grepl("^[a-zA-Z]", lecture_number)) {
-  prefix <- sprintf("../FIGS/%s-", lecture_number)
-} else {
-  prefix <- sprintf("../FIGS/L%s-", lecture_number)
-}
 
 opts_chunk$set(
   echo = TRUE,
@@ -360,7 +363,7 @@ generate_sssection_bgs <- function() {
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_", mtime)
 
-  seed_file <- "../FIGS/.last_bg_seed"
+  seed_file <- sprintf("../FIGS/.last_bg_seed_%s", bg_tag)
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) {
@@ -371,12 +374,13 @@ generate_sssection_bgs <- function() {
   # Save the new state
   writeLines(seed_string, seed_file)
 
-  # Ensure randomness changes when file is saved, but is stable during compilation loops
-  set.seed(mtime + 3)
+  # Ensure randomness differs across lectures and changes when file is saved
+  tag_offset <- sum(utf8ToInt(bg_tag)) * 1009L
+  set.seed(as.integer((mtime + tag_offset + 3) %% 2147483647))
 
   # Generate exactly n_bgs images
   for (i in 1:n_bgs) {
-    draw_random_style(sprintf("../FIGS/random_bg_%d.pdf", i))
+    draw_random_style(sprintf("../FIGS/random_bg_%s-%d.pdf", bg_tag, i))
   }
 }
 
@@ -399,7 +403,7 @@ generate_title_bg <- function() {
 
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_title_", mtime)
-  seed_file <- "../FIGS/.last_title_bg_seed"
+  seed_file <- sprintf("../FIGS/.last_title_bg_seed_%s", bg_tag)
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) return(invisible(NULL))
@@ -409,9 +413,10 @@ generate_title_bg <- function() {
   if (!dir.exists("../FIGS")) {
     dir.create("../FIGS", recursive = TRUE)
   }
-  set.seed(mtime + 1)
+  tag_offset <- sum(utf8ToInt(bg_tag)) * 1009L
+  set.seed(as.integer((mtime + tag_offset + 1) %% 2147483647))
 
-  draw_random_style("../FIGS/random_title_bg.pdf")
+  draw_random_style(sprintf("../FIGS/random_title_bg_%s.pdf", bg_tag))
 }
 
 generate_outline_bg <- function() {
@@ -426,7 +431,7 @@ generate_outline_bg <- function() {
 
   mtime <- as.numeric(file.info(file)$mtime)
   seed_string <- paste0(basename(file), "_outline_", mtime)
-  seed_file <- "../FIGS/.last_outline_bg_seed"
+  seed_file <- sprintf("../FIGS/.last_outline_bg_seed_%s", bg_tag)
   if (file.exists(seed_file)) {
     last_seed <- readLines(seed_file, warn = FALSE)[1]
     if (!is.na(last_seed) && last_seed == seed_string) return(invisible(NULL))
@@ -436,9 +441,10 @@ generate_outline_bg <- function() {
   if (!dir.exists("../FIGS")) {
     dir.create("../FIGS", recursive = TRUE)
   }
-  set.seed(mtime + 2)
+  tag_offset <- sum(utf8ToInt(bg_tag)) * 1009L
+  set.seed(as.integer((mtime + tag_offset + 2) %% 2147483647))
 
-  draw_random_style("../FIGS/random_outline_bg.pdf")
+  draw_random_style(sprintf("../FIGS/random_outline_bg_%s.pdf", bg_tag))
 }
 
 generate_title_bg()
