@@ -1,0 +1,419 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Set lecture tag for background generation and figure prefixes
+<<set-lecture-number,echo=FALSE>>=
+lecture_number <- "Linf"
+@
+
+% Part common to all the lectures
+\subtitle{\texorpdfstring{3MC-PIMS-SIMONS Summer School -- Lecture L$\infty$}{3MC-PIMS-SIMONS Summer School -- Lecture L-infinity}}
+\author{\texorpdfstring{Julien Arino\newline\url{julien.arino@umanitoba.ca}}{Julien Arino}}
+\institute{Department of Mathematics @ University of Manitoba}
+
+% Title of the lecture (sentence case)
+\title{Do's and don'ts of using genAI in research}
+
+<<set-options,echo=FALSE,warning=FALSE,message=FALSE>>=
+# Source the code common to all lectures
+source("common-code.R")
+@
+
+<<set-slide-background,echo=FALSE,results='asis'>>=
+# Setting is in common-code.R, cat command must run here
+cat(input_setup)
+@
+
+% Override lecture date here once exact schedule is finalised
+\date{Arba Minch University, Ethiopia -- December 2026}
+
+\begin{document}
+
+% Cross-reference and theorem counter setup continuing after Lecture 04
+\setupLecture{5}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% TITLE AND OUTLINE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\SStitlepage
+\SSoutlinepage
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Why rules of engagement?}
+
+\begin{frame}{Co-pilot, not an oracle}
+Across Lectures~1--4, we saw what a language model actually computes: an autoregressive distribution $p_{\btheta}(x_{t+1} \mid x_{1:t})$ over discrete subwords, adjusted by preference optimisation (Ouyang \emph{et al.}, 2022; Rafailov \emph{et al.}, 2023) to sound helpful and fluent
+\vfill
+In two AMMnet Analytics Skills Lab workshops on epidemic modelling, Tran Dang Nguyen frames the working rule plainly (Nguyen \emph{et al.}, 2026; Nguyen, 2026)
+\begin{itemize}
+\item Treat a language model as a \boldimportant{coding and drafting assistant}, never as a scientific authority
+\item Let software accelerate routine syntax, file plumbing and boilerplate checks while humans own every modelling assumption
+\end{itemize}
+\vfill
+\begin{importantremark}[Execution is not validation]
+A script that runs without error is a technical milestone; it does not validate the scientific assumptions (Nguyen, 2026)
+\end{importantremark}
+\end{frame}
+
+
+\begin{frame}{Do not fall for the jargon hype}
+Machine-learning papers routinely coin grandiose names for standard mathematical objects
+\vfill
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{lp{7.6cm}}
+\hline
+\textbf{Inflated ML / SciML label} & \textbf{What the mathematics actually is} \\
+\hline
+Artificial neuron / \code{ReLU} & Affine functional plus positive part $\max(0, \bw^T\bx + b)$ \\
+Backpropagation & Reverse-mode multivariable chain rule ($Df_L \cdots Df_1$) \\
+One-hot vector \& token embedding & Canonical basis vector $\be_t$ multiplying a matrix $E\be_t$ \\
+Causal self-attention & Multiplication by a lower-triangular row-stochastic matrix $P(X)$ \\
+\code{LoRA} fine-tuning & Frozen matrix plus low-rank update $W_0 + B A^T$ ($r \ll d$) \\
+\code{RAG} / vector database & Inner products $U\bhat{q}$ on the unit sphere $\mathbb{S}^{d-1}$ \\
+Universal differential equation & Non-autonomous ODE with a $P$-parameter ansatz for $\beta(\bz(t))$ \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+\boldimportant{Do}: translate every label back into linear algebra, multivariable calculus and ODEs before judging whether anything genuinely new is happening
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Epistemic hygiene -- Evidence versus invention}
+
+\begin{frame}{Separate six epistemic categories in every project}
+Working on real biweekly measles surveillance from Niamey, Niger (Grais \emph{et al.}, 2006), Nguyen (2026) requires every AI-assisted workflow to keep six categories strictly separate
+\vfill
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lp{8.2cm}}
+\hline
+\textbf{Category} & \textbf{Epidemiological example} \\
+\hline
+1. \boldimportant{Direct observations} & $290$ reported measles cases in biweek~$8$; $5{,}183$ Arba Minch malaria cases \\
+2. \boldimportant{Supplied metadata} & Biweekly reporting cadence, RDT/microscopy case definition, six kebeles \\
+3. \boldimportant{General disease biology} & Measles infectious period $\approx 14\text{ days}$; \emph{P.\ falciparum} sporogony cycle \\
+4. \boldimportant{Modelling assumptions} & Homogeneous mixing, constant reporting fraction $\rho$, closed population $N$ \\
+5. \boldimportant{Estimated quantities} & $\hat{\beta}$, $\widehat{\R}_0$ and profile-likelihood intervals \emph{conditional} on items 1--4 \\
+6. \boldimportant{Unknowns / withheld data} & Unmeasured initial susceptibles $S_0$, unreported cases, future interventions \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Unguided language models blur categories~1, 3 and~4 into a single authoritative-sounding narrative
+\end{frame}
+
+
+\begin{frame}{Don't let an assistant silently invent missing metadata}
+Suppose you hand an assistant eight biweekly measles counts ($1, 2, 7, 4, 20, 38, 125, 290$; Grais \emph{et al.}, 2006; Nguyen, 2026) without supplying catchment population $N$ or vaccination coverage
+\vfill
+\begin{itemize}
+\item \boldimportant{What unguided models do (Don't)}: silently write \code{N = 10000} and \code{S0 = 9999} inside generated code, then report susceptible depletion $S(t)/N$ as if $N$ were measured evidence
+\vfill
+\item \boldimportant{What you must require (Do)}: instruct the assistant to list missing metadata explicitly (\emph{``Do not guess missing units or population sizes; ask or treat them as explicit scenario grids''}; Nguyen, 2026)
+\vfill
+\item Whenever $N$, $S_0$ or reporting fraction $\rho$ is unmeasured, label its numerical value as a \emph{scenario assumption} and run sensitivity sweeps across plausible ranges
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Fit is not forecast}
+Fitting the rising phase of an outbreak is easy; predicting when it turns over is a different mathematical problem (Nguyen, 2026)
+\vfill
+\begin{itemize}
+\item \boldimportant{Fit versus forecast}: an exponential growth rate $r = \beta S_0/N - \gamma$ constrains the initial slope during biweeks~$1$--$8$ while leaving peak height and turnaround time weakly identified
+\vfill
+\item \boldimportant{Scenario versus evidence}: if a scenario assuming $\rho = 0.5$ and $S_0 = 15{,}000$ lands close to biweeks~$9$--$16$, that score still does \emph{not} prove $\rho = 0.5$ was true (trade-off between $\rho$ and $S_0$)
+\vfill
+\item \boldimportant{Conditional versus structural uncertainty}: confidence bands inside one autonomous \code{SIR} model omit reactive vaccination campaigns, reporting changes and spatial importation
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Freeze predictions before seeing held-out data}
+AI tools with web search or full-folder access create new ways to contaminate validation through \defword{data leakage} and hindsight bias (Nguyen, 2026)
+\vfill
+\begin{itemize}
+\item \boldimportant{Don't}: allow a tool to search online for the historical outbreak, peek at held-out rows in another folder or refit model structure after seeing test outcomes while calling the result a ``forecast''
+\vfill
+\item \boldimportant{Do}: agree on evaluation metrics \emph{before} reveal, commit frozen predictions and assumptions in Git (\code{git tag pre-reveal}) and store post-reveal runs in a separate \code{retrospective/} directory
+\vfill
+\item Preserve failed forecasts honestly in your lab record: learning \emph{why} a mechanistic assumption missed the peak is often more informative than a post-hoc curve fit
+\end{itemize}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Chat co-pilots versus coding agents}
+
+\begin{frame}{Anatomy of a disciplined scientific prompt}
+In Nguyen \emph{et al.}\ (2026, AMMnet Session~8), every chat request to a coding assistant specifies five explicit components rather than an open-ended wish
+\vfill
+\begin{enumerate}
+\item \boldimportant{Role and language}: mathematical epidemiologist working in R (\code{deSolve}), Python (\code{SciPy}) or Julia
+\item \boldimportant{Context and data semantics}: exact column names, time unit (\code{day}, \code{week} or \code{biweek}) and whether counts measure incident cases $\Delta C_w$ or prevalence $I(t_w)$
+\item \boldimportant{One bounded task}: a single step per prompt, following the loop \code{Concept -> Prompt -> Code -> Check}
+\item \boldimportant{Constraints}: permitted libraries, no rewriting of working functions and no invented parameter values
+\item \boldimportant{Verification}: require a diagnostic plot and a quantitative sanity check in the same response
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Weak prompt versus verifiable prompt}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\boldred{Don't: vague one-liner}
+\medskip
+
+\emph{``Write R code to fit an SIR model to my malaria CSV and plot the result''}
+\medskip
+\begin{itemize}
+\item Guesses daily rates on weekly rows
+\item Fits state $I(t_w)$ to incident counts
+\item Invents $N$ and starting guesses
+\item Produces a curve with zero conservation or residual checks
+\end{itemize}
+\end{column}
+\begin{column}{0.50\textwidth}
+\boldimportant{Do: constrained \& verifiable}
+\medskip
+
+\emph{``Weekly confirmed cases in \code{cases} ($\Delta t = 1\text{ week}$, fixed $N = 192{,}043$). Augment \code{SIR} in \code{deSolve} with $C'(t) = \beta S I/N$, fit $\Delta C_w$ by Poisson log-likelihood and assert $|S+I+R-N| < 10^{-8}$''}
+\medskip
+\begin{itemize}
+\item Fixes units and observation map $\Delta C_w$
+\item Names the exact likelihood and solver
+\item Enforces an automated invariant check
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{From chat windows to file-aware coding agents}
+A \defword{coding agent} pairs a language model with local tools that read folders, edit scripts, execute terminal commands and inspect errors in a loop (Nguyen, 2026)
+\vfill
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lp{4.7cm}p{5.1cm}}
+\hline
+\textbf{Dimension} & \textbf{Chat window} & \textbf{File-aware coding agent} \\
+\hline
+Context source & Files and text pasted manually into messages & Reads repository files, scripts and tool outputs directly \\
+Execution & Human copies code into R, Python or Julia & Agent runs scripts, reads tracebacks and edits files \\
+Continuity & Decisions get buried in a scrolling chat log & Rules and plans persist on disk across fresh sessions \\
+Main hazard & Copy-pasting untested snippets blindly & Silent bulk edits, data overwrites or unapproved model sprawl \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Greater autonomy speeds up mechanical refactoring, yet \boldimportant{more autonomy never implies greater scientific validity} (Nguyen, 2026)
+\end{frame}
+
+
+\begin{frame}[fragile]{Write a project constitution (\code{AGENTS.md}) first}
+Before letting a coding agent touch equations or data, write persistent rules in version-controlled files at the root of the project (Nguyen, 2026; see \code{AGENTS.md} in this course repository)
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{backcolour},keywordstyle={},commentstyle=\color{codegreen},stringstyle={},escapeinside={}]
+# Project rules (AGENTS.md)
+- Raw surveillance files in DATA/ are read-only; write derived tables to OUTPUT/
+- Separate measured observations, literature priors, assumptions and estimates
+- Never invent catchment populations, reporting fractions or bibliographic DOIs
+- Declare explicitly whether each dataset is real (with citation) or synthetic
+- Assert population conservation and dimensional consistency in every simulation
+- Pause for human review before changing compartmental structure or likelihoods
+\end{lstlisting}
+\vfill
+When you open a fresh session tomorrow, instruct the agent to read \code{AGENTS.md} and \code{PLAN.md} from disk rather than relying on fragile chat memory
+\end{frame}
+
+
+\begin{frame}{Gate every agent workflow with human checkpoints}
+Adapted from Nguyen's (2026) phased outbreak-modelling protocol
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.80, every node/.style={transform shape}, >=Latex,
+  phase/.style={rectangle, rounded corners, draw, thick, fill=othercolour!14, minimum width=2.45cm, minimum height=1.25cm, align=center, font=\footnotesize\bfseries},
+  gate/.style={rectangle, rounded corners, draw, thick, fill=importantcolour!24, minimum width=1.9cm, minimum height=0.72cm, align=center, font=\scriptsize\bfseries}]
+  \node[phase] (p0) at (0, 0) {0. Constitution\\\code{AGENTS.md}};
+  \node[phase] (p1) at (3.6, 0) {1. Plan\\\code{PLAN.md} ($\le 3$ models)};
+  \node[phase] (p2) at (7.4, 0) {2. Implement\\code \& sensitivity};
+  \node[phase] (p3) at (11.1, 0) {3. Freeze\\\code{git tag}};
+  \node[phase] (p4) at (14.6, 0) {4. Reveal \&\\postmortem};
+
+  \draw[->, very thick, UMbrown] (p0) -- (p1);
+  \draw[->, very thick, UMbrown] (p1) -- (p2);
+  \draw[->, very thick, UMbrown] (p2) -- (p3);
+  \draw[->, very thick, UMbrown] (p3) -- (p4);
+
+  \node[gate] (g1) at (1.8, -1.45) {Human review};
+  \node[gate] (g2) at (5.5, -1.45) {Human review};
+  \node[gate] (g3) at (9.25, -1.45) {Human review};
+  \draw[->, thick, dashed, importantcolour] (g1) -- (1.8, -0.15);
+  \draw[->, thick, dashed, importantcolour] (g2) -- (5.5, -0.15);
+  \draw[->, thick, dashed, importantcolour] (g3) -- (9.25, -0.15);
+\end{tikzpicture}
+\end{center}
+\vfill
+\begin{itemize}
+\item Cap candidate models (at most three distinct mechanistic hypotheses in \code{PLAN.md}) so the agent cannot flood you with twenty unexamined fits
+\item Stop the agent immediately if it begins fitting models before \code{PLAN.md} is approved
+\end{itemize}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Literature, mathematical and numerical traps}
+
+\begin{frame}{Bibliographic fabrication and citation laundering}
+Autoregressive sampling reconstructs plausible-looking author--year--journal strings token by token, not database records
+\vfill
+\begin{itemize}
+\item Walters and Wilder (\emph{Scientific Reports}, 2023) audited ChatGPT literature lists and found widespread fabricated titles, non-existent DOIs and scrambled volume/page numbers
+\vfill
+\item Watch for a subtler failure mode, \defword{citation laundering}: the assistant cites a \emph{real} paper (e.g., Code\c{c}o, 2001 or Dana \emph{et al.}, 2026) while attributing to it a \emph{fabricated} parameter value that never appears in the PDF
+\vfill
+\item \boldimportant{Do}: search real bibliographic indexes (PubMed, Crossref, Google Scholar), use local unit-sphere retrieval over downloaded PDFs (Lectures~2--3) and verify every cited number and DOI with your own eyes
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Sycophancy and ``kitchen-sink'' compartmental models}
+Human preference ratings systematically reward agreeable, elaborate responses over blunt corrections (\defword{sycophancy}; Sharma \emph{et al.}, 2024)
+\vfill
+Ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, hospitalised, vector-larval and six age groups to fit 10 weeks of Arba Minch malaria tallies?''}, and it will praise your insight and output a $24$-ODE system with $45$ unidentifiable parameters
+\vfill
+\begin{itemize}
+\item Adding compartments without matching measurements does \boldimportant{not} make a model more realistic; it destroys structural and practical identifiability
+\item \boldimportant{Do}: start with the smallest deliberately simplified model that answers the biological question, and prompt adversarially (\emph{``List three parameters in my system that cannot be identified from weekly case counts alone''})
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Symbolic algebra and proof mirages}
+Language models imitate the \emph{rhetorical cadence} of mathematical proofs (\emph{``By standard next-generation algebra, it follows immediately that\dots''}) even when the middle step divides by zero or drops a minus sign
+\vfill
+\begin{itemize}
+\item Common errors include inverting $V_{\text{mat}}$ with transposed off-diagonal entries, claiming global asymptotic stability from local Jacobian eigenvalues alone and dropping demographic terms at the disease-free equilibrium
+\vfill
+\item \boldimportant{Do}: delegate tedious Jacobian differentiation and matrix inverses to deterministic computer algebra (\code{SymPy} or Julia, Lecture~3) and verify M-matrix and positivity hypotheses yourself on paper
+\vfill
+\item \boldimportant{Don't}: paste a prose proof generated by an LLM into a thesis or manuscript without checking every inequality line by line
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Five mandatory checks before trusting AI-assisted work}
+\begin{enumerate}
+\item \boldimportant{Dimensional and conservation unit tests}: assert $\bone^T M = \bzero^T$, $(S+I+R)' = 0$ (or $\Lambda - \mu N$), $f_i(\bx) \ge 0$ at $x_i = 0$ and explicit $\text{year}^{-1}$ or $\text{biweek}^{-1} \to \text{day}^{-1}$ scaling in code
+\vfill
+\item \boldimportant{Symbolic threshold verification}: verify every DFE and next-generation spectral radius $\rho(F V_{\text{mat}}^{-1})$ in \code{SymPy} or Julia, never in chat prose
+\vfill
+\item \boldimportant{Observation-model alignment}: fit integrated incidence $\Delta C_w$ (not point prevalence $I(t_w)$) to period case counts and track testing volume $T_w$
+\vfill
+\item \boldimportant{Synthetic ground-truth recovery}: simulate noisy synthetic data from known parameters and prove your optimiser recovers them before touching clinic data
+\vfill
+\item \boldimportant{Verbatim provenance}: verify every cited DOI, quote and parameter value against the primary PDF text
+\end{enumerate}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Ethics, privacy, authorship and your voice}
+
+\begin{frame}{Data privacy, line-lists and confidential peer review}
+Text pasted into consumer web interfaces or free cloud APIs leaves your laptop and may be logged outside institutional governance
+\vfill
+\begin{itemize}
+\item \boldred{Never upload to external chat services}
+  \begin{itemize}
+  \item Patient-level clinical line-lists (names, household GPS coordinates, hospital IDs)
+  \item Embargoed Ministry of Health or district PHEM outbreak dispatches
+  \item Unpublished manuscripts or grant proposals entrusted to you as a peer reviewer
+  \item Private API keys, SSH credentials or database passwords
+  \end{itemize}
+\vfill
+\item \boldimportant{Do}: when ethics approval permits automated processing of sensitive surveillance records, de-identify first and run quantized local models \boldimportant{100\% offline on your own machine} (Lecture~2)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Authorship, accountability and transparent disclosure}
+International publishing ethics bodies agree on three non-negotiable rules (COPE, 2023; ICMJE, 2024)
+\vfill
+\begin{enumerate}
+\item \boldimportant{No AI authorship}: an LLM or coding agent cannot be listed as an author or co-author because software cannot take legal or ethical responsibility for the integrity, accuracy and originality of published work
+\vfill
+\item \boldimportant{Transparent disclosure}: declare substantive AI use in the Methods or Acknowledgements section (naming the exact model/version and whether it assisted with code translation, text extraction or language editing)
+\vfill
+\item \boldimportant{Undivided human liability}: \emph{``The model hallucinated that reference''} or \emph{``Copilot wrote that likelihood''} is never an excuse; human authors remain 100\% accountable for every equation, figure, dataset and citation
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Protect your scientific voice from generic AI prose}
+Unedited LLM text has an unmistakable, hollow fingerprint that editors and peer reviewers spot within two sentences
+\vfill
+\begin{itemize}
+\item Inflated buzzwords (\emph{``delve''}, \emph{``underscore''}, \emph{``tapestry''}, \emph{``pivotal landscape''}, \emph{``seamless synergy''}), mechanical throat-clearing (\emph{``It is worth noting that\dots''}) and promotional conclusions erode credibility in the mathematics underneath
+\vfill
+\item \boldimportant{Don't}: ask a model to \emph{``write the Introduction and Discussion of my malaria paper''}
+\vfill
+\item \boldimportant{Do}: draft your own mathematical narrative directly. If you use an assistant to polish English grammar, constrain it with explicit style rules (\code{AGENTS.md}), forbid buzzwords and verify that precise technical statements (\emph{``locally asymptotically stable''}) were not smoothed into false ones (\emph{``globally stable''})
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Avoid cognitive offloading: the chalkboard test}
+For MSc and PhD students, the deepest danger of generative AI is \defword{deskilling}: outsourcing the very algebra, debugging and phase-plane sketches that build mathematical intuition
+\vfill
+\begin{importantremark}[The Arba Minch chalkboard test]
+Suppose the electricity cuts out and every laptop closes. Can you walk to the chalkboard, write down your dynamical system, state the physical units of every parameter, explain why solutions stay non-negative and trace what each function in your fitting script minimises?
+\end{importantremark}
+\vfill
+If the answer is \emph{no}, stop prompting for more code. Close the assistant and work a two-equation ``toy'' version by hand first
+\end{frame}
+
+
+\begin{frame}{Summary: do's and don'ts at a glance}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{lp{5.1cm}p{5.1cm}}
+\hline
+\textbf{Stage} & \textbf{\color{othercolour}Do} & \textbf{\color{importantcolour}Don't} \\
+\hline
+Workflow & Store rules in \code{AGENTS.md} and review \code{PLAN.md} ($\le 3$ models) before coding & Treat a long chat thread as a lab notebook or approve unreviewed agent runs \\
+Data \& priors & Separate observations, biology, assumptions and unknowns; cite primary PDFs & Let generated code invent $N$, $S_0$ or $\rho$, or copy unverified BibTeX / DOIs \\
+Formulation & Start parsimonious; verify DFEs, $\R_0$ and $\bone^T M = \bzero^T$ in \code{SymPy}/Julia & Accept sycophantic $24$-compartment models or unverified prose ``proofs'' \\
+Calibration & Fit $\Delta C_w$, recover synthetic ground truth and freeze forecasts pre-reveal & Fit prevalence $I(t_w)$ to case counts or call a retrospective refit a forecast \\
+Ethics \& voice & Keep sensitive data offline, disclose AI tools (COPE/ICMJE) and pass the chalkboard test & Upload clinical line-lists/peer-review PDFs or submit generic AI-generated prose \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Thank you, and enjoy experimenting critically with these tools during the Arba Minch school
+\end{frame}
+
+\end{document}

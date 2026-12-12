@@ -12,6 +12,7 @@ In January 2020, I published a paper titled *Mathematical epidemiology in a data
 - **Lecture 2 (`SLIDES/L02-NN-LLM-computation.Rnw` / `.pdf`)**: Neural networks, LLMs and genAI: computational aspects
 - **Lecture 3 (`SLIDES/L03-case-studies-1.Rnw` / `.pdf`)**: Some case studies (part 1)
 - **Lecture 4 (`SLIDES/L04-case-studies-2.Rnw` / `.pdf`)**: Some case studies (part 2)
+- **Lecture L$\infty$ (`SLIDES/Linf-dos-and-donts.Rnw` / `.pdf`)**: Do's and don'ts of using genAI in research
 - **Combined slide deck**: `SLIDES/all-slides.pdf`
 - **Course bibliography**: [SLIDES/course-bibliography.pdf](SLIDES/course-bibliography.pdf) (source: [SLIDES/course-bibliography.tex](SLIDES/course-bibliography.tex), BibTeX: [SLIDES/course-bibliography.bib](SLIDES/course-bibliography.bib))
 

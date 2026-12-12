@@ -1,39 +1,39 @@
 #!/bin/bash
 
 ##
-## Render the lecture slides (L01 to L04)
+## Render the lecture slides (L01 to L04 and Linf)
 ##
 
 set -e
 shopt -s nullglob
 
 # Clean up generated lecture tex, pdf and knitted slide figures to start fresh
-for f in L??-*.pdf
+for f in L0[1-9]-*.pdf Linf-*.pdf
 do
   rm -f "$f"
 done
-for f in L??-*.tex
+for f in L0[1-9]-*.tex Linf-*.tex
 do
   rm -f "$f"
 done
 rm -f all-slides.pdf
-for f in ../FIGS/L??-*-[0-9].pdf
+for f in ../FIGS/L0[1-9]-*-[0-9].pdf ../FIGS/Linf-*-[0-9].pdf
 do
   rm -f "$f"
 done
-for f in ../FIGS/L??-*-[0-9].png
+for f in ../FIGS/L0[1-9]-*-[0-9].png ../FIGS/Linf-*-[0-9].png
 do
   rm -f "$f"
 done
 
-# Knit all lecture slide decks in order
-for f in L??-*.Rnw
+# Knit all lecture slide decks in order (L01..L04, then Linf)
+for f in L0[1-9]-*.Rnw Linf-*.Rnw
 do
   Rscript -e "library(knitr); knit('$f')"
 done
 
 # Compile the resulting LaTeX files (three passes for cross-references and TOC)
-for f in L??-*.tex
+for f in L0[1-9]-*.tex Linf-*.tex
 do
   pdflatex -interaction=nonstopmode "$f"
   pdflatex -interaction=nonstopmode "$f"
@@ -41,7 +41,7 @@ do
 done
 
 # Report any overfull hbox or vbox warnings before cleaning log files
-for logf in L??-*.log
+for logf in L0[1-9]-*.log Linf-*.log
 do
   if grep -E "Overfull \\\\[hv]box" "$logf" >/dev/null 2>&1; then
     echo "=== Layout warnings in $logf ==="
@@ -54,5 +54,5 @@ find . -maxdepth 1 \( -name "*.aux" -o -name "*-concordance.tex" -o -name "*.fdb
 
 # Concatenate all lecture PDFs into all-slides.pdf and compact it
 chmod +x "$(dirname "$0")/compact-slides"
-pdftk L??-*.pdf cat output all-slides.pdf
+pdftk L0[1-9]-*.pdf Linf-*.pdf cat output all-slides.pdf
 "$(dirname "$0")/compact-slides" all-slides.pdf
