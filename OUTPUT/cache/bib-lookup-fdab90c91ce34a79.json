@@ -1,0 +1,22 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1162/neco.1989.1.4.541",
+  "title": "Backpropagation Applied to Handwritten Zip Code Recognition",
+  "author_surnames": [
+    "lecun",
+    "boser",
+    "denker",
+    "henderson",
+    "howard",
+    "hubbard",
+    "jackel"
+  ],
+  "years": [
+    1989
+  ],
+  "volume": "1",
+  "first_page": "541",
+  "cache_key": "fdab90c91ce34a79",
+  "from_cache": false
+}

@@ -1,0 +1,23 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2106.09685",
+  "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "author_surnames": [
+    "hu",
+    "shen",
+    "wallis",
+    "zhu",
+    "li",
+    "wang",
+    "wang",
+    "chen"
+  ],
+  "years": [
+    2021
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "836d0445927731d5",
+  "from_cache": false
+}

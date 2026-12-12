@@ -1,0 +1,19 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2305.14314",
+  "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+  "author_surnames": [
+    "dettmers",
+    "pagnoni",
+    "holtzman",
+    "zettlemoyer"
+  ],
+  "years": [
+    2023
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "a6fd25c26f31ede5",
+  "from_cache": false
+}

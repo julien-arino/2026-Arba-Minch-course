@@ -33,7 +33,7 @@ ollama pull qwen2.5-coder:3b
 - **Shared definitions**:
   - `CODE/functions-and-definitions.R`: centralised parameters, Okabe-Ito `ggplot2` theme, SIR integrator and explicit two-layer reverse-mode MLP trainer
   - `CODE/functions-and-definitions.jl`: conservative worker allocation (`setup_workers`), baseline parameters, RK4 integrator and exact Doob-Gillespie CTMC simulator
-  - `CODE/functions-and-definitions.py`: centralised parameters (`get_base_p`), SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking and unit-sphere embeddings
+  - `CODE/functions-and-definitions.py`: centralised parameters (`get_base_p`), SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking, unit-sphere embeddings and cached Crossref/DataCite/arXiv BibTeX helpers
 - **Lecture 1**:
   - `CODE/L01-mlp-piecewise-demo.R`: constructive piecewise-linear SIR spline and reverse-mode gradient verification
   - `CODE/L01-tokenisation-demo.py`: byte-pair subword comparison across English, French, Amharic Fidäl and ODE notation
@@ -47,6 +47,7 @@ ollama pull qwen2.5-coder:3b
 - **Lecture 3**:
   - `CODE/L03-bulletin-extraction.py`: Arba Minch weekly PHEM malaria bulletin extraction and conservation-law audit
   - `CODE/L03-local-rag-parameters.py`: zero-shot fabrication audit versus grounded parameter table with annual-to-daily unit conversion
+  - `CODE/L03-promed-ethiopia-malaria.py`: ProMED-mail Ethiopia malaria post extraction and deduplication audit
   - `CODE/L03-symbolic-r0.py` and `CODE/L03-symbolic-r0.jl`: `SymPy` and Julia verification of `SVIWR` cholera with oral vaccination
   - `CODE/plot-L03-surveillance.R`: builds Lecture 3 figures
 - **Lecture 4**:
@@ -55,3 +56,5 @@ ollama pull qwen2.5-coder:3b
   - `CODE/run-L04-sirs-forcing-cpu.py`: CPU-fitted non-autonomous `SIRS` ODE identifying multivariate Gamo Zone transmission `beta(z(t))` via a 43-parameter two-layer ansatz
   - `CODE/run-L04-rift-valley-metapop.jl`: 5-patch Southern Rift Valley metapopulation simulation and column-conservation check
   - `CODE/plot-L04-forcing.R` and `CODE/plot-L04-metapop.R`: build Lecture 4 figures
+- **Lecture L$\infty$**:
+  - `CODE/Linf-validate-bibliography.py`: deterministic `.bib` auditor against Crossref, DataCite, arXiv and Semantic Scholar (with SHA-256 offline cache, synthetic hallucination trap tests and clickable-DOI LaTeX report emission)

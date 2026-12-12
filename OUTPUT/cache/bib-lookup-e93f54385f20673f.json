@@ -1,0 +1,35 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2203.02155",
+  "title": "Training language models to follow instructions with human feedback",
+  "author_surnames": [
+    "ouyang",
+    "wu",
+    "jiang",
+    "almeida",
+    "wainwright",
+    "mishkin",
+    "zhang",
+    "agarwal",
+    "slama",
+    "ray",
+    "schulman",
+    "hilton",
+    "kelton",
+    "miller",
+    "simens",
+    "askell",
+    "welinder",
+    "christiano",
+    "leike",
+    "lowe"
+  ],
+  "years": [
+    2022
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "e93f54385f20673f",
+  "from_cache": false
+}

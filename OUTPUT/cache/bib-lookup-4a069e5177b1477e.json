@@ -1,0 +1,21 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1806.07366",
+  "title": "Neural Ordinary Differential Equations",
+  "author_surnames": [
+    "chen",
+    "rubanova",
+    "bettencourt",
+    "duvenaud"
+  ],
+  "years": [
+    2018,
+    2019,
+    2026
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "4a069e5177b1477e",
+  "from_cache": false
+}

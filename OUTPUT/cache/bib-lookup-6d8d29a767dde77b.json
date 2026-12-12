@@ -1,0 +1,19 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1016/s0893-6080(05)80131-5",
+  "title": "Multilayer feedforward networks with a nonpolynomial activation function can approximate any function",
+  "author_surnames": [
+    "leshno",
+    "lin",
+    "pinkus",
+    "schocken"
+  ],
+  "years": [
+    1993
+  ],
+  "volume": "6",
+  "first_page": "861",
+  "cache_key": "6d8d29a767dde77b",
+  "from_cache": false
+}

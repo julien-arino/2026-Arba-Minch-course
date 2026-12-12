@@ -1,0 +1,19 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1109/cvpr.2016.90",
+  "title": "Deep Residual Learning for Image Recognition",
+  "author_surnames": [
+    "he",
+    "zhang",
+    "ren",
+    "sun"
+  ],
+  "years": [
+    2016
+  ],
+  "volume": "",
+  "first_page": "770",
+  "cache_key": "e1989ee0cb053822",
+  "from_cache": false
+}

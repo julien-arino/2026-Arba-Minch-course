@@ -1,0 +1,17 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1910.07467",
+  "title": "Root Mean Square Layer Normalization",
+  "author_surnames": [
+    "zhang",
+    "sennrich"
+  ],
+  "years": [
+    2019
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "3c9c6203d645f787",
+  "from_cache": false
+}

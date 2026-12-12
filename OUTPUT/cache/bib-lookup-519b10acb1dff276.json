@@ -1,0 +1,21 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1016/j.neucom.2023.127063",
+  "title": "RoFormer: Enhanced transformer with Rotary Position Embedding",
+  "author_surnames": [
+    "su",
+    "ahmed",
+    "lu",
+    "pan",
+    "bo",
+    "liu"
+  ],
+  "years": [
+    2024
+  ],
+  "volume": "568",
+  "first_page": "127063",
+  "cache_key": "519b10acb1dff276",
+  "from_cache": false
+}

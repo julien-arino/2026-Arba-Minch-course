@@ -1,0 +1,17 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1016/s0025-5564(02)00108-6",
+  "title": "Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission",
+  "author_surnames": [
+    "driessche",
+    "watmough"
+  ],
+  "years": [
+    2002
+  ],
+  "volume": "180",
+  "first_page": "29",
+  "cache_key": "d958be7bcf5c0c3e",
+  "from_cache": false
+}

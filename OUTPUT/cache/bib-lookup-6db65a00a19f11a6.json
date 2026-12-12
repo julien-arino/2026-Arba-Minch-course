@@ -1,0 +1,22 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2305.18290",
+  "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+  "author_surnames": [
+    "rafailov",
+    "sharma",
+    "mitchell",
+    "ermon",
+    "manning",
+    "finn"
+  ],
+  "years": [
+    2023,
+    2024
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "6db65a00a19f11a6",
+  "from_cache": false
+}

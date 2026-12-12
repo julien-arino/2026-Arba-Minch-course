@@ -1,0 +1,16 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1037/h0042519",
+  "title": "The perceptron: A probabilistic model for information storage and organization in the brain.",
+  "author_surnames": [
+    "rosenblatt"
+  ],
+  "years": [
+    1958
+  ],
+  "volume": "65",
+  "first_page": "386",
+  "cache_key": "ec2c0dda43084e23",
+  "from_cache": false
+}

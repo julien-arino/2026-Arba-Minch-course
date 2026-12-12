@@ -1,0 +1,25 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2001.04385",
+  "title": "Universal Differential Equations for Scientific Machine Learning",
+  "author_surnames": [
+    "rackauckas",
+    "ma",
+    "martensen",
+    "warner",
+    "zubov",
+    "supekar",
+    "skinner",
+    "ramadhan",
+    "edelman"
+  ],
+  "years": [
+    2020,
+    2021
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "b1d7493aad7087bc",
+  "from_cache": false
+}

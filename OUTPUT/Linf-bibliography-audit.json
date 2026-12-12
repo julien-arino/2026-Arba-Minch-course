@@ -1,0 +1,30 @@
+{
+  "bib_file": "course-bibliography.bib",
+  "total_entries": 58,
+  "verified_via_registry": 48,
+  "no_doi_with_url": 9,
+  "no_doi_manual_check": 1,
+  "failed_entries": 0,
+  "failed_keys": [],
+  "synthetic_adversarial_tests_note": "Synthetic BibTeX entries constructed to test detection of fabricated DOIs, hijacked DOIs and scrambled metadata",
+  "synthetic_adversarial_results": [
+    {
+      "cite_key": "SyntheticFakeDOI2024",
+      "status": "DOI_NOT_FOUND",
+      "audit_passed": false,
+      "audit_note": "identifier_not_found (http_404)"
+    },
+    {
+      "cite_key": "SyntheticHijackedDOI2024",
+      "status": "METADATA_MISMATCH",
+      "audit_passed": false,
+      "audit_note": "title_mismatch(dice=0.00); author_mismatch(bib=kebede, reg=['arino']); year_mismatch(bib=2024, reg=[2020]); volume_mismatch(bib=9, reg=5); page_mismatch(bib=101, reg=161)"
+    },
+    {
+      "cite_key": "SyntheticScrambledMeta2014",
+      "status": "METADATA_MISMATCH",
+      "audit_passed": false,
+      "audit_note": "year_mismatch(bib=2014, reg=[2001]); volume_mismatch(bib=19, reg=1)"
+    }
+  ]
+}

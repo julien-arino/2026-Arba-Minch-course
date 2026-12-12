@@ -1,0 +1,18 @@
+{
+  "found": true,
+  "source": "Crossref",
+  "doi": "10.1038/323533a0",
+  "title": "Learning representations by back-propagating errors",
+  "author_surnames": [
+    "rumelhart",
+    "hinton",
+    "williams"
+  ],
+  "years": [
+    1986
+  ],
+  "volume": "323",
+  "first_page": "533",
+  "cache_key": "d57c746937631486",
+  "from_cache": false
+}

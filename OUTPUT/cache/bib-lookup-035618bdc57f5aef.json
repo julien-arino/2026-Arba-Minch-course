@@ -1,0 +1,35 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2310.13548",
+  "title": "Towards Understanding Sycophancy in Language Models",
+  "author_surnames": [
+    "sharma",
+    "tong",
+    "korbak",
+    "duvenaud",
+    "askell",
+    "bowman",
+    "cheng",
+    "durmus",
+    "dodds",
+    "johnston",
+    "kravec",
+    "maxwell",
+    "mccandlish",
+    "ndousse",
+    "rausch",
+    "schiefer",
+    "yan",
+    "zhang",
+    "perez"
+  ],
+  "years": [
+    2023,
+    2025
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "035618bdc57f5aef",
+  "from_cache": false
+}

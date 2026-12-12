@@ -1,0 +1,19 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1412.6980",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "author_surnames": [
+    "kingma",
+    "ba"
+  ],
+  "years": [
+    2014,
+    2015,
+    2017
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "935b168071c98ab4",
+  "from_cache": false
+}

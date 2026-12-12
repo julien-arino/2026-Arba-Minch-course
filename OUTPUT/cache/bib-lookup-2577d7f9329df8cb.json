@@ -1,0 +1,28 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2005.11401",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "author_surnames": [
+    "lewis",
+    "perez",
+    "piktus",
+    "petroni",
+    "karpukhin",
+    "goyal",
+    "kuttler",
+    "lewis",
+    "yih",
+    "rocktaschel",
+    "riedel",
+    "kiela"
+  ],
+  "years": [
+    2020,
+    2021
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "2577d7f9329df8cb",
+  "from_cache": false
+}

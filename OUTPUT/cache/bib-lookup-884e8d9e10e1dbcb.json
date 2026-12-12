@@ -1,0 +1,20 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1606.08415",
+  "title": "Gaussian Error Linear Units (GELUs)",
+  "author_surnames": [
+    "hendrycks",
+    "gimpel"
+  ],
+  "years": [
+    2016,
+    2018,
+    2020,
+    2023
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "884e8d9e10e1dbcb",
+  "from_cache": false
+}

@@ -1,0 +1,24 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1706.03762",
+  "title": "Attention Is All You Need",
+  "author_surnames": [
+    "vaswani",
+    "shazeer",
+    "parmar",
+    "uszkoreit",
+    "jones",
+    "gomez",
+    "kaiser",
+    "polosukhin"
+  ],
+  "years": [
+    2017,
+    2023
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "fb89e331316456c2",
+  "from_cache": false
+}

@@ -1,0 +1,22 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.2011.13456",
+  "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+  "author_surnames": [
+    "song",
+    "dickstein",
+    "kingma",
+    "kumar",
+    "ermon",
+    "poole"
+  ],
+  "years": [
+    2020,
+    2021
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "e694aed6a231f395",
+  "from_cache": false
+}

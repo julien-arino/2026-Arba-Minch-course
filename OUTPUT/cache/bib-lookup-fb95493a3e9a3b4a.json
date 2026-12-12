@@ -1,0 +1,21 @@
+{
+  "found": true,
+  "source": "DataCite",
+  "doi": "10.48550/arXiv.1904.09751",
+  "title": "The Curious Case of Neural Text Degeneration",
+  "author_surnames": [
+    "holtzman",
+    "buys",
+    "du",
+    "forbes",
+    "choi"
+  ],
+  "years": [
+    2019,
+    2020
+  ],
+  "volume": "",
+  "first_page": "",
+  "cache_key": "fb95493a3e9a3b4a",
+  "from_cache": false
+}
