@@ -317,6 +317,36 @@ Autonomy accelerates mechanical refactoring, yet \boldimportant{greater autonomy
 \end{frame}
 
 
+\begin{frame}{Ask the agent to write code that verifies the output}
+Coding agents are very good at writing executable scripts, particularly in popular languages such as Python and R that are heavily represented in training corpora
+\vfill
+\begin{itemize}
+\item Rich ecosystems in Python (\code{pandas}, \code{SciPy}, \code{SymPy}, \code{requests}) and R (\code{tidyverse}, \code{deSolve}, \code{httr2}) let the agent assemble well-tested library calls rather than inventing low-level routines
+\vfill
+\item Because a file-aware agent can run its own script and inspect tracebacks, syntax bugs are fixed automatically while \emph{silent mathematical or factual errors} still require deterministic tests
+\end{itemize}
+\vfill
+\begin{importantremark}[Use code to audit outputs]
+Never ask an assistant to verify an answer in prose; ask the agent to write and run deterministic Python or R code to verify the output across data assimilation, computations, calibration and bibliographic work
+\end{importantremark}
+\end{frame}
+
+
+\begin{frame}{Verification by code across Lectures 1 to 4}
+Throughout this course, I paired generative steps with deterministic verification scripts
+\vfill
+\begin{itemize}
+\item \boldimportant{Theory and numerics (\code{L01}, \code{L02})}: R and Python scripts test spline extrapolation outside the training interval, row-stochastic attention ($P(X)\bone = \bone$) and $4$-bit block-discretisation error
+\vfill
+\item \boldimportant{Data assimilation (\code{L02}, \code{L03})}: Python and R scripts audit extracted bulletins and ProMED posts for tally conservation ($I_{\text{Pf}} + I_{\text{Pv}} = I$), substring grounding, deduplication and $\text{year}^{-1} \to \text{day}^{-1}$ scaling
+\vfill
+\item \boldimportant{Computations and calibration (\code{L03}, \code{L04})}: \code{SymPy}, R and Julia scripts verify $\R_c = \rho(F V_{\text{mat}}^{-1})$, cross-check ODEs against Gillespie Markov chains, test synthetic $\Delta C_w$ recovery and assert $\bone^T M = \bzero^T$
+\vfill
+\item \boldimportant{Bibliographic work (\code{L03}, \code{L}$\infty$)}: Python scripts check extracted parameters against local passages (\code{L03}) and query Crossref, PubMed and arXiv to verify \code{.bib} entries and clickable DOIs
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}[fragile]{Put persistent project rules on disk (\code{AGENTS.md})}
 Instead of repeating instructions in fragile chat threads, commit a short rules file at the root of your repository (as I do in \code{AGENTS.md} and \code{.agents/rules/} for this course; see also Nguyen, 2026)
 \begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{backcolour},keywordstyle={},commentstyle=\color{codegreen},stringstyle={},escapeinside={}]
@@ -430,7 +460,7 @@ If the answer is \emph{no}, stop prompting for more code. Close the assistant an
 Formulation & Start parsimonious; prove positivity on paper and verify $\R_0$ \& $\bone^T M = \bzero^T$ in \code{SymPy}/Julia & Accept sycophantic $24$-compartment models or unverified prose ``proofs'' \\
 Data \& priors & Separate observations, priors, assumptions and unknowns; verify primary PDFs by hand & Let scripts invent $N$, $S_0$ or $\rho$, or copy unverified BibTeX / laundered citations \\
 Calibration & Audit generated likelihoods ($\Delta C_w$), test synthetic recovery and block web/folder leakage & Paste default LLM \code{sum((I - cases)\^{}2)} code or let agents read held-out files \\
-Workflow & Give bounded unit-explicit prompts, keep rules in \code{AGENTS.md} and review plans first & Rely on scrolling chat logs as a lab notebook or run unreviewed bulk agent edits \\
+Workflow & Ask agents for Python/R verification scripts, keep rules in \code{AGENTS.md} and review plans & Rely on scrolling chat logs as a lab notebook or run unreviewed bulk agent edits \\
 Ethics \& voice & Keep sensitive data/reviews offline, disclose AI tools (COPE/ICMJE) and pass the chalkboard test & Upload clinical line-lists or peer-review PDFs, or submit generic AI-generated prose \\
 \hline
 \end{tabular}
