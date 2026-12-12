@@ -43,3 +43,9 @@ Apply these rules whenever drafting, editing or reviewing prose across LaTeX man
 - **Never oversell**: Call simplified models what they are ("deliberately over-simplified", "toy models"), note unrealistic parameter regimes plainly and state what a framework cannot address (e.g., ODEs vs contact tracing) without defensive apologies.
 - **Separate explanation from forecasting**: Acknowledge openly when mechanistic models prioritise structural understanding over short-term statistical forecasting.
 - **Direct scope and data limits**: Interrogate data limitations (reporting delays, under-ascertainment, spatial aggregation mismatches) upfront, state omitted routine proofs or out-of-scope analyses plainly and close discussions with concrete limitations or next questions rather than promotional claims of novelty or impact.
+
+## Citations and data provenance
+
+- **Always cite sources**: Whenever referring to a published model, method, theorem or external fact, always cite its source. Either add the reference to the common bibliography file (`.bib`) or cite it directly in the slides; whenever a source is cited directly in the slides, also add it to the common bibliography file.
+- **Declare data provenance explicitly**: Whenever data are presented, plotted or analysed, state plainly whether they are real data (and if so, where they come from) or made-up (synthetic) data constructed to illustrate a point.
+
