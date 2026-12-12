@@ -130,22 +130,22 @@ build_plot_L02_low_rank <- function(output_dir = file.path(repo_root, "OUTPUT"),
       names_to = "metric",
       values_to = "pct"
     ) %>%
-    mutate(
-      metric_label = ifelse(
-        metric == "spectral_energy_pct",
-        "Spectral energy ||Delta W_r||_F^2 / ||Delta W||_F^2 (%)",
-        "Trainable parameter share 2 r / d (%)"
-      )
-    )
+    mutate(metric = factor(metric, levels = c("spectral_energy_pct", "param_fraction_pct")))
 
-  ggplot(df, aes(x = rank_r, y = pct, colour = metric_label, shape = metric_label)) +
+  legend_labels <- c(
+    spectral_energy_pct = expression(paste("Captured Frobenius norm ", "||", Delta, W[r], "||"[F]^2 / "||", Delta, W, "||"[F]^2, " (%)")),
+    param_fraction_pct = expression(paste("Trainable parameter share ", 2 * r / d, " (%)"))
+  )
+
+  ggplot(df, aes(x = rank_r, y = pct, colour = metric, shape = metric)) +
     geom_line(linewidth = 1.15) +
     geom_point(size = 3.1) +
     scale_x_log10(breaks = c(1, 2, 4, 8, 16, 32, 64, 128)) +
-    scale_colour_manual(values = unname(course_cols[c("purple", "green")])) +
+    scale_colour_manual(values = unname(course_cols[c("purple", "green")]), labels = legend_labels) +
+    scale_shape_manual(values = c(16, 17), labels = legend_labels) +
     labs(
-      title = "Low-rank updates W_0 + B A^T capture spectral energy with few parameters",
-      x = "Perturbation rank r (log scale, d = 512)",
+      title = expression(paste("Synthetic rank-", r, " trade-off for ", W[0] + B * A^T, " (", sigma[k] == k^{-1.35}, ", ", d == 512, ")")),
+      x = expression(paste("Perturbation rank ", r, " (log scale, ", d == 512, ")")),
       y = "Percentage (%)",
       colour = NULL,
       shape = NULL

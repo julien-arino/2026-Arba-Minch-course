@@ -253,6 +253,8 @@ Let $\Delta W = U \Sigma V^T \in \M_{m,n}(\IR)$ have singular values $\sigma_1 \
 \|\Delta W - \Delta W_r\|_F = \left(\sum_{k=r+1}^p \sigma_k^2\right)^{1/2}
 \]
 \end{theorem}
+\vfill
+Here $\|A\|_F = \bigl(\sum_{i,j} a_{ij}^2\bigr)^{1/2} = \bigl(\tr(A^T A)\bigr)^{1/2}$ is the \defword{Frobenius norm} (the Euclidean norm on $\M_{m,n}(\IR)$ identified with $\IR^{mn}$)
 \end{frame}
 
 
@@ -272,6 +274,20 @@ In machine-learning parlance, this factored update is called \emph{LoRA} (low-ra
 \item Forward evaluation computes $W_0 \bx + B (A^T \bx)$ in $O(r(m+n))$ extra operations while keeping $W_0$ in $4$-bit block format
 \item Trainable parameters drop from $mn$ to $r(m+n)$: for $m = n = 4096$ and $r = 8$, $r(m+n)/(mn) = 16/4096 \approx 0.39\%$
 \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Numerical illustration: synthetic low-rank trade-off}
+To visualise Eckart--Young--Mirsky, \code{CODE/L02-local-model-benchmark.py} builds a \boldimportant{synthetic} $512 \times 512$ update matrix $\Delta W = U \Sigma V^T$ with random orthogonal $U, V$ and prescribed decaying singular values $\sigma_k = k^{-1.35}$ ($k = 1, \dots, 512$)
+\vfill
+Against truncation rank $r \in \{1, 2, 4, 8, 16, 32, 64, 128\}$, the next figure plots two percentages on the same axis
+\begin{itemize}
+\item \boldimportant{Captured squared Frobenius norm} (\emph{spectral energy}): $\|\Delta W_r\|_F^2 / \|\Delta W\|_F^2 = \bigl(\sum_{k=1}^r \sigma_k^2\bigr) / \bigl(\sum_{k=1}^{512} \sigma_k^2\bigr)$
+\vfill
+\item \boldimportant{Trainable parameter share}: $2 r d / d^2 = 2 r / d$ for $B, A \in \M_{d, r}(\IR)$ ($d = 512$)
+\end{itemize}
+\vfill
+We want the top curve near $100\%$ while the bottom curve stays near $0\%$: at $r = 8$, $\Delta W_r$ already captures $98.8\%$ of $\|\Delta W\|_F^2$ using $3.1\%$ of the entries
 \end{frame}
 
 
