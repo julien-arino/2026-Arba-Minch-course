@@ -361,11 +361,6 @@ b_{\text{day}} = \frac{31.47}{1{,}000 \times 365}\text{ day}^{-1} \approx 8.62 \
 LLM-generated scripts routinely divide by $1{,}000$ ($0.03147$) while forgetting the $1/365\text{ year/day}$ factor, multiplying host population growth by $365\times$ and distorting endemic equilibria
 \end{frame}
 
-<<unit-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
-print(build_plot_L03_unit_trap(use_title = TRUE))
-@
-\maxFrameImage{\Sexpr{knitr::fig_chunk("unit-trap", "pdf")}}
-
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
