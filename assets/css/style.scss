@@ -1,0 +1,120 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+body {
+    color: #2d3138;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+    color: #1b1f24;
+}
+
+h2 {
+    margin-bottom: 0.6em;
+}
+
+h3 {
+    margin-top: 1.4em;
+    margin-bottom: 0.45em;
+}
+
+a {
+    color: #0072b2;
+    text-decoration: none;
+    font-size: 1em;
+    font-weight: normal;
+}
+
+a:hover, a:focus {
+    color: #055080;
+    text-decoration: underline;
+    font-weight: normal;
+}
+
+header img {
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 0.75em;
+}
+
+ol, ul {
+    margin-top: 0.45em;
+    margin-bottom: 0.65em;
+    padding-left: 1.75em;
+}
+
+ol li, ul li {
+    margin-top: 0.2em;
+    margin-bottom: 0.2em;
+    padding: 0;
+}
+
+ol li p, ul li p {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+code {
+    background-color: #f4f6f8;
+    border: 1px solid #e1e6eb;
+    border-radius: 3px;
+    padding: 0.1em 0.35em;
+    font-size: 0.88em;
+    color: #1f2933;
+}
+
+pre {
+    background-color: #f6f8fa;
+    border: 1px solid #e1e6eb;
+    border-radius: 5px;
+    padding: 0.75em 1em;
+    overflow-x: auto;
+}
+
+pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8em 0 1.2em 0;
+    font-size: 0.94em;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.45em 0.6em;
+    border-bottom: 1px solid #e1e6eb;
+    vertical-align: top;
+}
+
+th {
+    color: #1b1f24;
+    border-bottom: 2px solid #cbd2d9;
+    font-weight: 600;
+}
+
+@media screen and (min-width: 1024px) {
+    .wrapper {
+        width: 940px;
+    }
+
+    header {
+        width: 250px;
+    }
+
+    section {
+        width: 620px;
+    }
+
+    footer {
+        width: 250px;
+    }
+}

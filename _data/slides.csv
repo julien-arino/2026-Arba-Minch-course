@@ -1,0 +1,6 @@
+lecture_label,pdf_filename,title,rnw_filename
+Lecture 1,L01-NN-LLM-theory.pdf,"Neural networks, LLMs and genAI: a brief theoretical overview",L01-NN-LLM-theory.Rnw
+Lecture 2,L02-NN-LLM-computation.pdf,"Neural networks, LLMs and genAI: computational aspects",L02-NN-LLM-computation.Rnw
+Lecture 3,L03-case-studies-1.pdf,Some case studies (part 1),L03-case-studies-1.Rnw
+Lecture 4,L04-case-studies-2.pdf,Some case studies (part 2),L04-case-studies-2.Rnw
+Lecture L∞,Linf-dos-and-donts.pdf,Do's and don'ts of using genAI in research,Linf-dos-and-donts.Rnw

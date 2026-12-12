@@ -50,3 +50,8 @@ __pycache__/
 *.toc
 *.vrb
 *.thmcount
+
+# Local Jekyll build outputs
+_site/
+.sass-cache/
+.jekyll-cache/

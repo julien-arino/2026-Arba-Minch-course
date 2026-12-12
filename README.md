@@ -2,6 +2,8 @@
 
 Course material, Beamer slides and offline companion scripts for the four-lecture mini-course taught by Julien Arino at the **3MC-PIMS-SIMONS Summer School on Mathematical Modelling and Emerging Tools** (Arba Minch University, Ethiopia, December 2026).
 
+Course website: <https://julien-arino.github.io/2026-Arba-Minch-course/>
+
 ## Course overview
 
 In January 2020, I published a paper titled *Mathematical epidemiology in a data-rich world* (*Infectious Disease Modelling* 5:161-188, 2020). Since then, we lived through the COVID-19 pandemic and large language models (LLMs) emerged as widely accessible tools. Across four 90-minute lectures, this mini-course examines how neural networks, LLMs and generative AI fit into the mathematical modelling cycle, using examples drawn primarily from infectious disease epidemiology in Arba Minch and across Ethiopia. All demonstrations rely on free-tier endpoints or small local open-weight models able to run on modest 8 GB RAM CPU laptops without a subscription.

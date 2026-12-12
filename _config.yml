@@ -1,0 +1,12 @@
+title: Mathematical modelling in days of LLMs and genAI
+logo: /assets/img/arba-minch-course-logo.jpg
+description: Slides, code and offline resources for the December 2026 3MC-PIMS-SIMONS Summer School mini-course at Arba Minch University
+show_downloads: true
+theme: jekyll-theme-minimal
+google_analytics: UA-1943806-8
+plugins:
+  - jekyll-sitemap
+exclude:
+  - .agents
+  - OUTPUT/cache
+  - SLIDES/FIGS-slides-admin
