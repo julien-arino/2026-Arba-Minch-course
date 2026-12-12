@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"National\",\n  \"cases_text\": \"1 251 910\",\n  \"deaths_text\": \"none\",\n  \"time_window\": \"2 months\",\n  \"source_cited\": \"Science\"\n}",
+  "wall_seconds": 16.4983,
+  "prompt_tokens": 522,
+  "output_tokens": 53,
+  "prefill_tok_per_sec": 42.52,
+  "decode_tok_per_sec": 12.63,
+  "cache_key": "35755ded3c84701d",
+  "from_cache": false
+}

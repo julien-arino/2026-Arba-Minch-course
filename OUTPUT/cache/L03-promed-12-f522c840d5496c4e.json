@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"Tigray\",\n  \"cases_text\": \"17 000\",\n  \"deaths_text\": \"13\",\n  \"time_window\": \"2 weeks\",\n  \"source_cited\": \"Addis Standard\"\n}",
+  "wall_seconds": 11.149,
+  "prompt_tokens": 533,
+  "output_tokens": 55,
+  "prefill_tok_per_sec": 78.46,
+  "decode_tok_per_sec": 12.74,
+  "cache_key": "f522c840d5496c4e",
+  "from_cache": false
+}

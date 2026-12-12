@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"Amhara\",\n  \"cases_text\": \"51 650\",\n  \"deaths_text\": \"none\",\n  \"time_window\": \"1 week\",\n  \"source_cited\": \"Addis Standard\"\n}",
+  "wall_seconds": 11.4595,
+  "prompt_tokens": 545,
+  "output_tokens": 54,
+  "prefill_tok_per_sec": 76.11,
+  "decode_tok_per_sec": 12.67,
+  "cache_key": "b4c2c9a8339ac790",
+  "from_cache": false
+}

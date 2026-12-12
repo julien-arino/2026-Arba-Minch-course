@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"Oromia\",\n  \"cases_text\": \"36\",\n  \"deaths_text\": \"36\",\n  \"time_window\": \"2 months\",\n  \"source_cited\": \"Daily Times\"\n}",
+  "wall_seconds": 11.4267,
+  "prompt_tokens": 564,
+  "output_tokens": 50,
+  "prefill_tok_per_sec": 75.77,
+  "decode_tok_per_sec": 12.64,
+  "cache_key": "bb761533503fd56c",
+  "from_cache": false
+}

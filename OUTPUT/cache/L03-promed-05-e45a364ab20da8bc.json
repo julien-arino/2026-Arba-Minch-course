@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"Oromia\",\n  \"cases_text\": \"36\",\n  \"deaths_text\": \"36\",\n  \"time_window\": \"2 months\",\n  \"source_cited\": \"Anadolu Agency\"\n}",
+  "wall_seconds": 12.476,
+  "prompt_tokens": 587,
+  "output_tokens": 52,
+  "prefill_tok_per_sec": 70.64,
+  "decode_tok_per_sec": 12.59,
+  "cache_key": "e45a364ab20da8bc",
+  "from_cache": false
+}

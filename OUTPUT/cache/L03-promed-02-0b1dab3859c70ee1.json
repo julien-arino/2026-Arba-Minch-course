@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"Afar\",\n  \"cases_text\": \"3153\",\n  \"deaths_text\": \"none\",\n  \"time_window\": \"1 week\",\n  \"source_cited\": \"Outbreak News Today\"\n}",
+  "wall_seconds": 12.2681,
+  "prompt_tokens": 573,
+  "output_tokens": 52,
+  "prefill_tok_per_sec": 70.82,
+  "decode_tok_per_sec": 12.58,
+  "cache_key": "0b1dab3859c70ee1",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"National\",\n  \"cases_text\": \"7.3 million\",\n  \"deaths_text\": \"1157\",\n  \"time_window\": \"1 week\",\n  \"source_cited\": \"World Health Organization (WHO)\"\n}",
+  "wall_seconds": 10.9469,
+  "prompt_tokens": 520,
+  "output_tokens": 55,
+  "prefill_tok_per_sec": 78.34,
+  "decode_tok_per_sec": 12.83,
+  "cache_key": "3aa1f486679951f6",
+  "from_cache": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\n  \"region\": \"National\",\n  \"cases_text\": \"1,251,910\",\n  \"deaths_text\": \"none\",\n  \"time_window\": \"Jan. 1-June 25, 2023\",\n  \"source_cited\": \"Crisis24\"\n}",
+  "wall_seconds": 14.4486,
+  "prompt_tokens": 600,
+  "output_tokens": 70,
+  "prefill_tok_per_sec": 68.68,
+  "decode_tok_per_sec": 12.35,
+  "cache_key": "151d645a303caa9f",
+  "from_cache": false
+}

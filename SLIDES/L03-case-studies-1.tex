@@ -240,6 +240,52 @@ Even after a table passes every arithmetic invariant, a modeller must interrogat
 \end{frame}
 
 
+\begin{frame}{Real-world follow-up: ProMED-mail malaria dispatches}
+To test the same workflow on real event-based surveillance, \code{DATA/promed-ethiopia-malaria.json} collects $14$ real ProMED-mail dispatches on malaria in Ethiopia ($2$ November $2022$ to $27$ December $2024$) across \code{PRO/EDR}, \code{PRO/EAFR} and \code{PRO/MENA}
+\vfill
+Real dispatches introduce three complications absent from clean weekly bulletins
+\begin{itemize}
+\item \boldimportant{Cross-list duplication}: the same outbreak is reposted within $48\text{ hours}$ across regional and global lists (including bilingual English/Arabic \code{PRO/MENA} posts)
+\vfill
+\item \boldimportant{Mixed scales}: national year-to-date totals ($4.7$ to $8.4\text{ million}$), weekly regional surges ($51{,}650$ in Amhara, $17{,}000$ in Tigray), multi-month death tallies and an \emph{Anopheles stephensi} vector alert
+\vfill
+\item \boldimportant{Multi-disease prose}: the June $2023$ Afar dispatch mixes dengue counts ($410$ weekly, $3{,}800$ total) with malaria ($3{,}153$ weekly)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Local extraction and deterministic audit on ProMED}
+
+In \code{CODE/L03-promed-ethiopia-malaria.py}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic Python scales numbers, checks substring grounding, checks malaria CFR plausibility and deduplicates $14$ posts into $9$ events
+\vfill
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccrrl}
+\hline
+\textbf{Event} & \textbf{Date} & \textbf{Posts} & \textbf{Region} & \textbf{Cases} & \textbf{Deaths} & \textbf{Deterministic audit} \\
+\hline
+E01 & 2022-11-02 & 1 & National & 1{,}251{,}910 & -- & \boldimportant{FLAGGED}: ungrounded count \\
+E02 & 2023-06-19 & 1 & Afar & 3{,}153 & -- & OK \\
+E03 & 2023-07-06 & 1 & National & 1{,}251{,}910 & -- & OK \\
+E04 & 2023-10-01 & 2 & Oromia & 36 & 36 & \boldimportant{FLAGGED}: CFR $= 100\%$ \\
+E05 & 2024-09-03 & 2 & National & 4{,}700{,}000 & 918 & OK (2 cross-posts merged) \\
+E06 & 2024-10-24 & 2 & Amhara & 51{,}650 & -- & OK (2 cross-posts merged) \\
+E07 & 2024-11-02 & 1 & National & 7{,}300{,}000 & 1{,}157 & OK \\
+E08 & 2024-11-19 & 2 & Tigray & 17{,}000 & 13 & OK (2 cross-posts merged) \\
+E09 & 2024-12-26 & 2 & National & 8{,}400{,}000 & -- & OK (2 cross-posts merged) \\
+
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Deterministic checks caught a prompt-example hallucination on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
+\end{frame}
+
+
+\maxFrameImage{../FIGS/L03-promed-timeline-1.pdf}
+
+
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
@@ -468,16 +514,17 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \end{itemize}
 \vfill
 \begin{center}
-\footnotesize
+\scriptsize
 \begin{tabular}{ll}
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Case study task} \\
 \hline
-\code{CODE/L03-bulletin-extraction.py} & Arba Minch PHEM bulletin extraction + Week~6 audit \\
+\code{CODE/L03-bulletin-extraction.py} & Arba Minch fake bulletin extraction + Week~6 audit \\
+\code{CODE/L03-promed-ethiopia-malaria.py} & ProMED-mail extraction, deduplication and audit \\
 \code{CODE/L03-local-rag-parameters.py} & Zero-shot audit vs unit-sphere parameter table \\
 \code{CODE/L03-symbolic-r0.py} & \code{SymPy} proof of DFE and $\R_c(\nu, \delta)$ for \code{SVIWR} cholera \\
 \code{CODE/L03-symbolic-r0.jl} & Independent Julia dual-number NGM eigenvalue check \\
-\code{CODE/plot-L03-surveillance.R} & Generates all five Lecture~3 figures in \code{FIGS/} \\
+\code{CODE/plot-L03-surveillance.R} & Generates all six Lecture~3 figures in \code{FIGS/} \\
 \hline
 \end{tabular}
 \end{center}

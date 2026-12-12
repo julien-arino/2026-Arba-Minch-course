@@ -195,11 +195,156 @@ build_plot_L03_cholera_contours <- function(output_dir = file.path(repo_root, "O
     theme_course(base_size = 12.5, use_title = use_title)
 }
 
+# 6. Real-world ProMED-mail Ethiopia malaria timeline (2023-2024) vs WHO 2024 benchmarks
+build_plot_L03_promed_timeline <- function(
+    output_dir = file.path(repo_root, "OUTPUT"),
+    data_dir = file.path(repo_root, "DATA"),
+    use_title = TRUE) {
+  pm <- read_csv(file.path(output_dir, "L03-promed-ethiopia-malaria.csv"), show_col_types = FALSE) %>%
+    mutate(
+      date = as.Date(date_iso),
+      cases_num = suppressWarnings(as.numeric(reported_cases)),
+      cases_millions = cases_num / 1e6
+    )
+
+  who_2024 <- read_csv(file.path(data_dir, "who-gho-ethiopia-malaria.csv"), show_col_types = FALSE) %>%
+    filter(year == 2024)
+  who_conf_m <- who_2024$confirmed_cases[1] / 1e6
+  who_est_m <- who_2024$estimated_cases[1] / 1e6
+
+  # Audited national cumulative points (grounded, non-duplicate)
+  nat_unique <- pm %>%
+    filter(scope == "national", !is_duplicate, numbers_grounded, !is.na(cases_millions)) %>%
+    mutate(
+      year_grp = format(date, "%Y"),
+      lbl = case_when(
+        date_iso == "2023-07-06" ~ "1.25M\n(H1 2023)",
+        date_iso == "2024-09-03" ~ "4.7M\n(Jan-Aug)",
+        date_iso == "2024-11-02" ~ "7.3M\n(WHO DON)",
+        date_iso == "2024-12-26" ~ "8.4M\n(Dec 2024)",
+        TRUE ~ sprintf("%.2fM", cases_millions)
+      )
+    )
+
+  # Cross-list duplicate national points (plotted hollow to show deduplication)
+  nat_dups <- pm %>%
+    filter(scope == "national", is_duplicate, numbers_grounded, !is.na(cases_millions))
+
+  # Regional alerts (different spatial/temporal scale, shown on a dedicated bottom track)
+  reg_unique <- pm %>%
+    filter(scope == "regional", !is_duplicate) %>%
+    mutate(
+      track_y = 0.55,
+      reg_lbl = case_when(
+        region == "Afar" ~ "Afar\n3,153/wk",
+        region == "Oromia" ~ "Oromia\n36 deaths*",
+        region == "Amhara" ~ "Amhara\n51,650/wk",
+        region == "Tigray" ~ "Tigray\n17,000/wk",
+        TRUE ~ region
+      ),
+      lbl_hjust = case_when(
+        region == "Afar" ~ 1.25,
+        region == "Amhara" ~ 1.05,
+        region == "Tigray" ~ -0.08,
+        TRUE ~ 0.5
+      ),
+      lbl_y = case_when(
+        region == "Afar" ~ 1.20,
+        region == "Amhara" ~ 1.55,
+        region == "Tigray" ~ 1.55,
+        TRUE ~ 1.55
+      )
+    )
+
+  series_cols <- c(
+    "Audited national cumulative (unique)" = course_cols[["green"]],
+    "Cross-list duplicate (flagged)" = course_cols[["orange"]],
+    "Regional alert (separate scale)" = course_cols[["purple"]]
+  )
+
+  ggplot() +
+    geom_hline(yintercept = who_est_m, linetype = "dashed", colour = course_cols[["skyblue"]], linewidth = 0.85) +
+    geom_hline(yintercept = who_conf_m, linetype = "dotted", colour = course_cols[["vermilion"]], linewidth = 0.9) +
+    annotate(
+      "text", x = as.Date("2023-05-05"), y = who_est_m + 0.5,
+      label = sprintf("WHO 2024 estimated total: %.2fM", who_est_m),
+      hjust = 0, size = 3.4, fontface = "bold", colour = course_cols[["skyblue"]]
+    ) +
+    annotate(
+      "text", x = as.Date("2023-05-05"), y = who_conf_m + 0.5,
+      label = sprintf("WHO 2024 lab-confirmed: %.2fM", who_conf_m),
+      hjust = 0, size = 3.4, fontface = "bold", colour = course_cols[["vermilion"]]
+    ) +
+    geom_line(
+      data = filter(nat_unique, year_grp == "2024"),
+      aes(x = date, y = cases_millions),
+      colour = course_cols[["green"]], linewidth = 1.25
+    ) +
+    geom_point(
+      data = nat_unique,
+      aes(
+        x = date, y = cases_millions,
+        shape = "Audited national cumulative (unique)",
+        colour = "Audited national cumulative (unique)"
+      ),
+      size = 3.8
+    ) +
+    geom_point(
+      data = nat_dups,
+      aes(
+        x = date, y = cases_millions,
+        shape = "Cross-list duplicate (flagged)",
+        colour = "Cross-list duplicate (flagged)"
+      ),
+      size = 4.8, stroke = 1.25
+    ) +
+    geom_text(
+      data = nat_unique,
+      aes(x = date, y = cases_millions, label = lbl),
+      vjust = -0.65, hjust = 0.45, size = 3.3, fontface = "bold", colour = "#0F172A"
+    ) +
+    geom_point(
+      data = reg_unique,
+      aes(
+        x = date, y = track_y,
+        shape = "Regional alert (separate scale)",
+        colour = "Regional alert (separate scale)"
+      ),
+      size = 3.4
+    ) +
+    geom_text(
+      data = reg_unique,
+      aes(x = date, y = lbl_y, label = reg_lbl, hjust = lbl_hjust),
+      vjust = 0, size = 3.0, colour = course_cols[["purple"]]
+    ) +
+    scale_colour_manual(values = series_cols) +
+    scale_shape_manual(values = c(
+      "Audited national cumulative (unique)" = 16,
+      "Cross-list duplicate (flagged)" = 1,
+      "Regional alert (separate scale)" = 17
+    )) +
+    scale_x_date(
+      limits = c(as.Date("2023-04-20"), as.Date("2025-02-15")),
+      breaks = as.Date(c("2023-07-01", "2023-11-01", "2024-03-01", "2024-07-01", "2024-11-01")),
+      date_labels = "%b %Y"
+    ) +
+    coord_cartesian(ylim = c(0, 13.7)) +
+    labs(
+      title = "Audited ProMED-mail Ethiopia malaria dispatches (2023-2024) vs WHO 2024 totals",
+      x = "ProMED-mail dispatch date (*Oromia flagged for implausible CFR; 2022 vector post omitted)",
+      y = "National cumulative cases (millions)",
+      colour = NULL,
+      shape = NULL
+    ) +
+    theme_course(base_size = 12.2, use_title = use_title)
+}
+
 if (sys.nframe() == 0L) {
   figs_dir <- file.path(repo_root, "FIGS")
   save_course_plot(build_plot_L03_who_malaria(use_title = TRUE), "L03-who-ethiopia-malaria", figs_dir = figs_dir)
   save_course_plot(build_plot_L03_kebele_burden(use_title = TRUE), "L03-arba-minch-kebeles", figs_dir = figs_dir)
   save_course_plot(build_plot_L03_bulletin_audit(use_title = TRUE), "L03-bulletin-audit", figs_dir = figs_dir)
+  save_course_plot(build_plot_L03_promed_timeline(use_title = TRUE), "L03-promed-ethiopia-malaria", figs_dir = figs_dir)
   save_course_plot(build_plot_L03_unit_trap(use_title = TRUE), "L03-unit-trap-simulation", figs_dir = figs_dir)
   save_course_plot(build_plot_L03_cholera_contours(use_title = TRUE), "L03-cholera-rc-contours", figs_dir = figs_dir)
   cat("Saved all Lecture 3 figures in FIGS/\n")

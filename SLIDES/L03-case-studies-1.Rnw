@@ -208,6 +208,82 @@ Even after a table passes every arithmetic invariant, a modeller must interrogat
 \end{frame}
 
 
+\begin{frame}{Real-world follow-up: ProMED-mail malaria dispatches}
+To test the same workflow on real event-based surveillance, \code{DATA/promed-ethiopia-malaria.json} collects $14$ real ProMED-mail dispatches on malaria in Ethiopia ($2$ November $2022$ to $27$ December $2024$) across \code{PRO/EDR}, \code{PRO/EAFR} and \code{PRO/MENA}
+\vfill
+Real dispatches introduce three complications absent from clean weekly bulletins
+\begin{itemize}
+\item \boldimportant{Cross-list duplication}: the same outbreak is reposted within $48\text{ hours}$ across regional and global lists (including bilingual English/Arabic \code{PRO/MENA} posts)
+\vfill
+\item \boldimportant{Mixed scales}: national year-to-date totals ($4.7$ to $8.4\text{ million}$), weekly regional surges ($51{,}650$ in Amhara, $17{,}000$ in Tigray), multi-month death tallies and an \emph{Anopheles stephensi} vector alert
+\vfill
+\item \boldimportant{Multi-disease prose}: the June $2023$ Afar dispatch mixes dengue counts ($410$ weekly, $3{,}800$ total) with malaria ($3{,}153$ weekly)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Local extraction and deterministic audit on ProMED}
+<<promed-table,echo=FALSE>>=
+pm_df <- readr::read_csv("../OUTPUT/L03-promed-ethiopia-malaria.csv", show_col_types = FALSE)
+pm_ev <- pm_df %>%
+  dplyr::group_by(event_id) %>%
+  dplyr::summarise(
+    date_iso = dplyr::first(date_iso),
+    n_posts = dplyr::n(),
+    region = dplyr::first(region),
+    scope = dplyr::first(scope),
+    reported_cases = dplyr::first(reported_cases),
+    reported_deaths = dplyr::first(reported_deaths),
+    numbers_grounded = all(numbers_grounded),
+    cfr_plausible = all(cfr_plausible),
+    .groups = "drop"
+  )
+@
+In \code{CODE/L03-promed-ethiopia-malaria.py}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic Python scales numbers, checks substring grounding, checks malaria CFR plausibility and deduplicates $14$ posts into $9$ events
+\vfill
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccrrl}
+\hline
+\textbf{Event} & \textbf{Date} & \textbf{Posts} & \textbf{Region} & \textbf{Cases} & \textbf{Deaths} & \textbf{Deterministic audit} \\
+\hline
+<<promed-rows,echo=FALSE,results='asis'>>=
+fmt_int <- function(x) {
+  if (is.na(x)) return("--")
+  formatC(as.numeric(x), format = "d", big.mark = "{,}")
+}
+for (i in seq_len(nrow(pm_ev))) {
+  r <- pm_ev[i, ]
+  audit_txt <- if (!isTRUE(r$numbers_grounded)) {
+    "\\boldimportant{FLAGGED}: ungrounded count"
+  } else if (!isTRUE(r$cfr_plausible)) {
+    "\\boldimportant{FLAGGED}: CFR $= 100\\%$"
+  } else if (r$n_posts > 1) {
+    sprintf("OK (%d cross-posts merged)", r$n_posts)
+  } else {
+    "OK"
+  }
+  cat(sprintf(
+    "%s & %s & %d & %s & %s & %s & %s \\\\\n",
+    r$event_id, r$date_iso, r$n_posts, r$region,
+    fmt_int(r$reported_cases), fmt_int(r$reported_deaths), audit_txt
+  ))
+}
+@
+\hline
+\end{tabular}
+\end{center}
+\vfill
+Deterministic checks caught a prompt-example hallucination on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
+\end{frame}
+
+<<promed-timeline,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
+print(build_plot_L03_promed_timeline(use_title = TRUE))
+@
+\maxFrameImage{\Sexpr{knitr::fig_chunk("promed-timeline", "pdf")}}
+
+
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
@@ -447,16 +523,17 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \end{itemize}
 \vfill
 \begin{center}
-\footnotesize
+\scriptsize
 \begin{tabular}{ll}
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Case study task} \\
 \hline
-\code{CODE/L03-bulletin-extraction.py} & Arba Minch PHEM bulletin extraction + Week~6 audit \\
+\code{CODE/L03-bulletin-extraction.py} & Arba Minch fake bulletin extraction + Week~6 audit \\
+\code{CODE/L03-promed-ethiopia-malaria.py} & ProMED-mail extraction, deduplication and audit \\
 \code{CODE/L03-local-rag-parameters.py} & Zero-shot audit vs unit-sphere parameter table \\
 \code{CODE/L03-symbolic-r0.py} & \code{SymPy} proof of DFE and $\R_c(\nu, \delta)$ for \code{SVIWR} cholera \\
 \code{CODE/L03-symbolic-r0.jl} & Independent Julia dual-number NGM eigenvalue check \\
-\code{CODE/plot-L03-surveillance.R} & Generates all five Lecture~3 figures in \code{FIGS/} \\
+\code{CODE/plot-L03-surveillance.R} & Generates all six Lecture~3 figures in \code{FIGS/} \\
 \hline
 \end{tabular}
 \end{center}
