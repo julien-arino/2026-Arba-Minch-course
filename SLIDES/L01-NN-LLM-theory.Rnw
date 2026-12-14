@@ -57,9 +57,9 @@ Looking back from December 2026, January 2020 feels like another era
 \item Soon after, large language models (LLMs) and generative AI tools became widely accessible
 \end{itemize}
 \vfill
-Here, I examine where these tools help in the mathematical modelling process, where they fail and how to use them on modest hardware without paid subscriptions
-\vfill
 So I propose that the equivalent course should now be called ``Mathematical modelling in days of LLMs and genAI''
+\vfill
+Here, I examine where these tools help in the mathematical modelling process, where they fail and how to use them on modest hardware without paid subscriptions
 \end{frame}
 
 
@@ -175,26 +175,41 @@ A large language model is a particular empirical function approximator $f_\theta
 \end{itemize}
 \vfill
 \begin{alertblock}{Prediction vs understanding}
-An LLM predicts conditional distributions over discrete symbols; it does not understand epidemiology
+An LLM \emph{predicts} conditional distributions over discrete symbols; it \emph{does not understand} epidemiology
 \end{alertblock}
 \end{frame}
 
 
-\begin{frame}{Operational rules and roadmap for our four lectures}
+\begin{frame}{Operational rules}
 All material in the course repository is built around realistic constraints
+\vfill
 \begin{itemize}
 \item \textbf{Small machines}: 2 to 3 year old laptops with 8~GB RAM and a standard CPU (no discrete GPU)
+\vfill
+\item \textbf{Produced and tested in low-powered VMs}: these slides are produced and all code is tested in Ubuntu~24.04 Linux VMs with 2 Intel Xeon vCPUs (2.30~GHz, 1 thread per core), 7.8~GB RAM (8~GB swap) and no GPU.
+They are a good example of low-powered machines
+\vfill
 \item \textbf{Zero subscriptions}: local open-weight models and free-tier APIs only
+\vfill
 \item \textbf{Offline-first}: every dataset, simulation and LLM output is cached in \code{DATA/} and \code{OUTPUT/}, with heavily commented R, Python and Julia scripts in \code{CODE/}
 \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Roadmap}
+Plan across the four lectures
 \vfill
-\textbf{Plan across the four lectures}
 \begin{enumerate}
 \item \textbf{Lecture 01}: What neural networks, LLMs and generative AI are and the mathematics inside them
+\vfill
 \item \textbf{Lecture 02}: How to run these models on a modest laptop, search local papers and enforce reliable outputs
+\vfill
 \item \textbf{Lecture 03}: Case studies (part 1): surveillance bulletins, literature parametrisation and symbolic $\R_0$
+\vfill
 \item \textbf{Lecture 04}: Case studies (part 2): simulation cross-checks, calibration traps and hybrid neural ODEs
 \end{enumerate}
+\vfill
+Companion deck \textbf{Lecture L$\infty$}: do's and don'ts of using genAI in research
 \end{frame}
 
 
@@ -349,7 +364,10 @@ Given an input vector $\bx \in \IR^p$, a \defword{scalar neural unit} (\emph{art
 \[
 a = \sigma\left(\bw^T \bx + b\right)
 \]
-where $\sigma: \IR \to \IR$ is a chosen scalar nonlinear function and $\bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR$
+where $\sigma: \IR \to \IR$ is a chosen scalar nonlinear function and
+\[
+\bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR
+\]
 \end{importantdefinition}
 \vfill
 Using homogeneous coordinates $\hat{\bx} = (\bx^T, 1)^T \in \IR^{p+1}$ and $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ reduces the affine functional to the standard Euclidean inner product $z = \hat{\bw}^T \hat{\bx}$
@@ -391,18 +409,6 @@ For a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar function $\sigm
 \item \defword{Gaussian-gated linear} ($\GELU$, Hendrycks \& Gimpel, 2016; standard in LLMs): $\GELU(z) = z\,\Phi(z)$, where $\Phi$ is the $\N(0,1)$ cumulative distribution function, providing a $C^\infty$ smoothing of $z_+$
 \end{itemize}
 \end{definition}
-\end{frame}
-
-
-\begin{frame}{Visualising the four scalar nonlinearities}
-In the next figure, we plot the four scalar activation functions of \defref{def:nonlinearities} across the pre-image interval $z \in [-4, 4]$
-\vfill
-\begin{itemize}
-\item Top left: the \boldimportant{Heaviside step} $H(z)$, jumping discontinuously from $0$ to $1$ at $z = 0$
-\item Top right: the \boldimportant{rectified linear} unit $\max(0, z)$, zero for $z \le 0$ and affine with slope $1$ for $z > 0$
-\item Bottom left: the \boldimportant{logistic} sigmoid $1/(1 + \mathrm{e}^{-z})$, smoothly mapping $\IR$ into $(0, 1)$
-\item Bottom right: the \boldimportant{Gaussian-gated GELU} $z\Phi(z)$, tracking $\max(0, z)$ smoothly with a small negative dip below $z = 0$
-\end{itemize}
 \end{frame}
 
 
@@ -486,6 +492,41 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
 \vfill
 \item \textbf{Consequence}: no single-layer unit can realise (hence learn) XOR; separating the four vertices requires composing at least two affine-nonlinear maps so the first map sends $\{0, 1\}^2$ to a linearly separable set
 \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Linear separability: OR vs XOR in $\IR^2$}
+\begin{importantdefinition}[Linear separability]
+\label{def:linear-separability}
+Two sets $X_+, X_- \subset \IR^p$ are \defword{linearly separable} if there exist $\bw \in \IR^p \setminus \{\b0\}$ and $b \in \IR$ such that $\bw^T \bx + b > 0$ for all $\bx \in X_+$ and $\bw^T \bx + b < 0$ for all $\bx \in X_-$
+\end{importantdefinition}
+\vfill
+{\centering
+\begin{tikzpicture}[scale=1.72, auto, >=Latex]
+  \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.35,1.35);
+  \draw[thick, ->] (-0.3,0) -- (1.45,0) node[right, font=\small] {$x_1$};
+  \draw[thick, ->] (0,-0.3) -- (0,1.45) node[above, font=\small] {$x_2$};
+  \draw[very thick, importantcolour, dashed] (-0.2, 0.7) -- (0.7, -0.2);
+  \node[above right, font=\scriptsize, text=importantcolour] at (0.18, 0.30) {$x_1 + x_2 = 0.5$};
+  \xorpt{0,0}{xorBlue}
+  \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+  \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+  \xorpt{1,1}{xorDarkGreen}\xorring{1,1}
+  \node[font=\bfseries\footnotesize] at (0.5, -0.48) {OR: linearly separable};
+\end{tikzpicture}
+\hspace{1.4cm}
+\begin{tikzpicture}[scale=1.72, auto, >=Latex]
+  \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.35,1.35);
+  \draw[thick, ->] (-0.3,0) -- (1.45,0) node[right, font=\small] {$x_1$};
+  \draw[thick, ->] (0,-0.3) -- (0,1.45) node[above, font=\small] {$x_2$};
+  \xorpt{0,0}{xorBlue}
+  \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+  \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+  \xorpt{1,1}{xorBlue}
+  \node[font=\bfseries\footnotesize, text=importantcolour] at (0.5, -0.48) {XOR: not linearly separable};
+\end{tikzpicture}\par}
+\vfill
+The mathematics is unambiguous: when sets are not linearly separable, we must \defword{compose} layers to map inputs into a linearly separable set
 \end{frame}
 
 
@@ -855,7 +896,8 @@ W = W^{(L)} W^{(L-1)} \cdots W^{(1)} \qquad
 \]
 \end{importanttheorem}
 \vfill
-In words, composing $100$ purely affine layers adds zero expressive power beyond a single matrix. Any narrow intermediate width $p_\ell < p_0$ permanently restricts the image to an affine subspace of dimension at most $p_\ell$
+E.g., composing $100$ purely affine layers adds zero expressive power beyond a single matrix.
+Any narrow intermediate width $p_\ell < p_0$ permanently restricts the image to an affine subspace of dimension at most $p_\ell$
 \end{frame}
 
 
@@ -919,35 +961,46 @@ whose columns span $\by$ (specifically, $\by = A^{(1)}(1, -2)^T$)
 \begin{frame}{Universal approximation on compact sets}
 \begin{importanttheorem}[Cybenko, 1989; Hornik, 1991; Leshno et al., 1993]
 \label{th:universal-approx}
-Let $\sigma \in C(\IR)$ be non-polynomial (for instance $\sigma(z) = \max(0, z)$, $\tanh(z)$ or $\GELU(z)$) and let $K \subset \IR^p$ be compact. Then the linear span of ridge functions
+Let $\sigma \in C(\IR)$ be non-polynomial (for instance $\sigma(z) = \max(0, z)$, $\tanh(z)$ or $\GELU(z)$) and let $K \subset \IR^p$ be compact.
+Then the linear span of ridge functions
 \[
 \F_\sigma = \left\{ f(\bx) = \sum_{j=1}^m c_j\,\sigma\big(\bw_j^T \bx + b_j\big) + c_0 \;:\; m \in \IN,\; \bw_j \in \IR^p,\; b_j, c_j \in \IR \right\}
 \]
 is dense in $C(K)$ under the uniform norm $\|g - f\|_{\infty, K} = \sup_{\bx \in K} |g(\bx) - f(\bx)|$
 \end{importanttheorem}
 \vfill
-Read the hypotheses with a mathematician's eye
-\begin{enumerate}
-\item For $\sigma(z) = \max(0, z)$ in dimension $p = 1$, $f(x)$ is literally a \textbf{continuous piecewise-affine spline} whose slope changes at the knots $k_j = -b_j / w_j$
-\item Approximation holds \textbf{only on the compact set $K$}: outside $K$, a $\max(0, z)$ network extrapolates linearly (illustrated next on a synthetic SIR ODE trajectory)
-\end{enumerate}
+Each term $\sigma(\bw_j^T \bx + b_j)$ is a single hidden unit (\defref{def:single-unit}), so $\F_\sigma$ is the class of all two-layer feedforward networks of arbitrary finite width $m$
 \end{frame}
 
-\begin{frame}{Example: approximating a synthetic SIR curve on $K = [0, 42]$}
-To illustrate \thmref{th:universal-approx}, consider a synthetic SIR ODE trajectory on $[0, 80]$ days ($\Delta t = 0.5$, $N = 10\,000$, $I(0) = 25$, $R(0) = 0$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3$)
-\[
-S' = -\frac{\beta S I}{N} \qquad
-I' = \frac{\beta S I}{N} - \gamma I \qquad
-R' = \gamma I
-\]
-\vfill
+
+\begin{frame}{What \thmref{th:universal-approx} guarantees and what it omits}
 \begin{itemize}
-\item \textbf{Network fitted on $K = [0, 42]$}: placing $m \in \{4, 18\}$ evenly spaced interior knots $0 < k_1 < \cdots < k_m < 42$, we fit a two-layer $\max(0, z)$ spline by ridge-stabilised least squares (\code{CODE/L01-mlp-piecewise-demo.\{R,jl,py\}})
+\item \textbf{Uniform accuracy with one hidden layer}: for any continuous function $g$ on a closed, bounded set $K \subset \IR^p$ and any tolerance $\varepsilon > 0$, some finite width $m$ and weights keep $|g(\bx) - f(\bx)| < \varepsilon$ at every $\bx \in K$
+\vfill
+\item \textbf{Role of non-polynomial $\sigma$}: a degree-$d$ polynomial activation only generates degree-$d$ polynomials regardless of $m$.
+A non-polynomial curve bends locally; for $p = 1$, a $\max(0, z)$ network is a continuous piecewise-affine spline changing slope at knots $k_j = -b_j / w_j$
+\vfill
+\item \textbf{Existence, not construction}: \thmref{th:universal-approx} gives no bound on the required width $m$ (which can grow exponentially in $p$), no sample-size guarantee and no algorithm to find the weights
+\vfill
+\item \textbf{Bound to the compact domain $K$}: outside $K$, approximation fails; a $\max(0, z)$ network extrapolates linearly and can break invariants such as nonnegativity
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Example: approximating a synthetic SIR curve on $K = [0, 42]$}
+In the next figure, we plot $I(t)$ (solid) from a \boldimportant{synthetic} SIR ODE on $[0, 80]$ days ($N = 10\,000$, $I(0) = 25$, $R(0) = 0$, $\beta = 0.42$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3$)
+\vfill
+\begin{enumerate}
+\item \textbf{Train on $K$, test outside}: sample at $\Delta t = 0.5$, fit on the $85$ points in $K = [0, 42]$ (growth through peak) and withhold $(42, 80]$ (shaded region)
+\vfill
+\item \textbf{Fix knots and solve linearly}: place $m \in \{4, 18\}$ evenly spaced knots $0 < k_1 < \cdots < k_m < 42$ in the two-layer $\max(0, z)$ spline
 \[
 f_m(t) = c_0 + c_1 t + \sum_{j=1}^m w_j \max(0, t - k_j)
 \]
-\item \textbf{What the next figure shows}: on $K$, $\sup_{t \in K} |I(t) - f_m(t)|$ drops from $251$ ($m = 4$) to $17.5$ ($m = 18$); for $t > k_m$, every hinge is active, so $f_m(t)$ extrapolates linearly with negative slope and crosses $I = 0$ (day $48.5$ for $m = 4$, day $51$ for $m = 18$)
-\end{itemize}
+Fixed knots make $f_m$ linear in $(c_0, c_1, w_1, \ldots, w_m)$, fitted by ridge least squares ($\lambda = 10^{-6}$) in \code{CODE/L01-mlp-piecewise-demo.\{R,jl,py\}}
+\vfill
+\item \textbf{Accuracy vs extrapolation}: on $K$, $\sup_K |I - f_m|$ drops from $251$ ($m = 4$, dashed blue) to $17.5$ ($m = 18$, orange); past $k_m$, every hinge stays active, so $f_m$ extrapolates linearly and crosses $I = 0$ (by days $48.5$ and $51$)
+\end{enumerate}
 \end{frame}
 
 
@@ -990,8 +1043,8 @@ with step size $\eta > 0$ (\emph{learning rate} in ML parlance)
 \end{frame}
 
 
-\begin{frame}{Worked trace: two Widrow--Hoff updates to learn OR}
-Trace $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta(y_i - \hat{y}_i)\hat{\bx}_i$ on the logical OR gate with $\eta = 0.1$, $\hat{\bx} = (x_1, x_2, 1)^T$ and $\hat{\bw}^{(0)} = (0, 0, 0)^T$
+\begin{frame}{Example: two Widrow--Hoff updates to learn OR}
+Follow $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta(y_i - \hat{y}_i)\hat{\bx}_i$ on the logical OR gate with $\eta = 0.1$, $\hat{\bx} = (x_1, x_2, 1)^T$ and $\hat{\bw}^{(0)} = (0, 0, 0)^T$
 \vfill
 \begin{enumerate}
 \item \textbf{Step 1}: present $\bx = (1, 1)^T$ ($y = 1$). Since $(\hat{\bw}^{(0)})^T \hat{\bx} = 0 \le 0$, we predict $\hat{y} = 0$ (error $y - \hat{y} = 1$)
@@ -1086,7 +1139,7 @@ Expanding the logarithm in \defref{def:kl} for a target $\by \in \Delta_{C-1}$ a
 \vfill
 \item For a one-hot class label $\by = \be_k$ ($y_k = 1$, $y_c = 0$ for $c \neq k$), the entropy term vanishes and $\ell(\bp, \be_k) = \mathrm{KL}(\be_k \,\|\, \bp) = -\ln p_k$
 \vfill
-\item Later in this lecture, $\mathrm{KL}$ reappears both in next-token log-likelihood training and as a regulariser $\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$ during preference alignment
+\item Later in this lecture, $\mathrm{KL}$ reappears both in next-symbol log-likelihood training and as a regulariser $\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$ during preference alignment
 \end{itemize}
 \end{frame}
 
@@ -1232,7 +1285,7 @@ An invertible parser maps any UTF-8 string into a finite sequence of integer ind
 \[
 (t_1, t_2, \ldots, t_n) \in \{1, \ldots, V\}^n
 \]
-where elements of $\Sigma$ are called \emph{subword tokens} in natural language processing (NLP) parlance
+where each element of $\Sigma$ (a character, word piece or whole word) is called a \defword{token} (or \emph{subword token}) in natural language processing (NLP) parlance
 \vfill
 Why subwords rather than characters or whole dictionary words?
 \begin{itemize}
@@ -1417,6 +1470,26 @@ The exact same long-range coupling appears in mathematical modelling code: when 
 \end{itemize}
 \vfill
 That architecture is the \defword{Transformer} (Vaswani et al., 2017; the ``T'' in GPT, generative pre-trained transformer, and the core engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with nonnegative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
+\end{frame}
+
+
+\begin{frame}{What is a Transformer, really?}
+\begin{importantdefinition}[Transformer]
+\label{def:transformer-overview}
+A \defword{Transformer} is a matrix-to-matrix neural network updating an $n \times d$ sequence matrix $X^{(0)} \in \M_{nd}$ through $L$ layers of the same shape
+\[
+X^{(0)} \longmapsto X^{(1)} \longmapsto \cdots \longmapsto X^{(L)} \in \M_{nd}
+\]
+transforming isolated token rows into context-dependent vectors by alternating two operations at each layer
+\end{importantdefinition}
+\vfill
+\begin{itemize}
+\item \textbf{Row mixing (context)}: left-multiply by a state-dependent $n \times n$ row-stochastic matrix $P(X)$ so row $i$ averages relevant earlier rows $1, \ldots, i$
+\vfill
+\item \textbf{Row-wise MLP (features)}: apply the same small feedforward network independently to each row $\bx_i \in \IR^d$, transforming its $d$ coordinates
+\vfill
+\item \textbf{Variable length, fixed weights}: parameters depend on $d$, not $n$; after $L$ layers, row $n$ of $X^{(L)}$ yields the next-token probabilities in $\mathring{\Delta}_{V-1}$
+\end{itemize}
 \end{frame}
 
 
