@@ -5,16 +5,10 @@
 # Run from the repository root:
 #   Rscript CODE/L02-ollama-client.R
 
-suppressPackageStartupMessages({
-  library(httr2)
-  library(jsonlite)
-})
-
 repo_root <- if (dir.exists("OUTPUT")) "." else ".."
 source(file.path(repo_root, "CODE/functions-and-definitions.R"))
 
-# Query a local Ollama endpoint (http://127.0.0.1:11434/api/chat) or load a
-# cached JSON file when running without a live local server.
+# Query local Ollama via shared helpers or fall back to L02-r-client-demo.json offline
 ollama_chat_r <- function(
   model = "qwen2.5:1.5b",
   prompt,
@@ -23,44 +17,33 @@ ollama_chat_r <- function(
   cache_file = file.path(repo_root, "OUTPUT/cache/L02-r-client-demo.json")
 ) {
   dir.create(dirname(cache_file), recursive = TRUE, showWarnings = FALSE)
-  base_url <- Sys.getenv("OLLAMA_HOST", unset = "http://127.0.0.1:11434")
-
-  # Attempt live local HTTP POST first; fall back to cached disk record if offline
-  body_list <- list(
-    model = model,
-    messages = list(
-      list(role = "system", content = system_prompt),
-      list(role = "user", content = prompt)
-    ),
-    stream = FALSE,
-    options = list(temperature = 0, seed = 2026L, num_ctx = 2048L)
-  )
-  if (!is.null(json_schema)) {
-    body_list$format <- json_schema
-  }
-
-  live_result <- tryCatch({
-    req <- request(paste0(base_url, "/api/chat")) %>%
-      req_body_json(body_list, auto_unbox = TRUE) %>%
-      req_timeout(120)
-    resp <- req_perform(req)
-    parsed <- resp_body_json(resp, simplifyVector = FALSE)
-    out <- list(
-      model = model,
-      content = parsed$message$content,
-      eval_count = parsed$eval_count
-    )
-    write_json(out, cache_file, pretty = TRUE, auto_unbox = TRUE)
-    out
-  }, error = function(e) {
-    if (file.exists(cache_file)) {
-      read_json(cache_file, simplifyVector = TRUE)
-    } else {
-      stop("Ollama server unavailable and no cached file found at ", cache_file)
+  if (ollama_server_available()) {
+    live_res <- tryCatch({
+      res <- ollama_chat(
+        model = model,
+        user_prompt = prompt,
+        system_prompt = system_prompt,
+        temperature = 0.0,
+        json_schema = json_schema,
+        num_ctx = 2048L,
+        use_cache = FALSE
+      )
+      out <- list(
+        model = model,
+        content = res$content,
+        eval_count = res$output_tokens
+      )
+      jsonlite::write_json(out, cache_file, pretty = TRUE, auto_unbox = TRUE)
+      out
+    }, error = function(e) NULL)
+    if (!is.null(live_res)) {
+      return(live_res)
     }
-  })
-
-  live_result
+  }
+  if (file.exists(cache_file)) {
+    return(jsonlite::read_json(cache_file, simplifyVector = TRUE))
+  }
+  stop("Ollama server unavailable and no cached file found at ", cache_file)
 }
 
 # Formal JSON Schema enforcing integer counts and numeric positivity rate
@@ -88,7 +71,7 @@ reply <- ollama_chat_r(
   json_schema = kebele_schema
 )
 
-extracted <- fromJSON(reply$content)
+extracted <- jsonlite::fromJSON(reply$content)
 # Deterministic mathematical verification of the extracted ratio
 computed_pct <- round(100 * extracted$confirmed / extracted$tested, 1)
 stopifnot(abs(computed_pct - extracted$positivity_pct) < 0.2)

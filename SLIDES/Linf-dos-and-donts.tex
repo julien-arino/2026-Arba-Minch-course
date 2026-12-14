@@ -166,7 +166,7 @@ Universal differential equation & Non-autonomous ODE with a $P$-parameter ansatz
 \begin{frame}{Sycophancy and ``kitchen-sink'' compartmental models}
 Human preference ratings systematically reward agreeable, elaborate responses over blunt corrections (\defword{sycophancy}; Sharma \emph{et al.}, 2024)
 \vfill
-Ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, hospitalised, vector-larval and six age groups to fit 10 weeks of Arba Minch malaria tallies?''}, and it will praise your insight and output a $24$-ODE system with $45$ unidentifiable parameters
+Ask an assistant: \emph{``Should we add asymptomatic, pre-symptomatic, hospitalised, vector-larval and six age groups to fit 10 weeks of Arba Minch malaria tallies?''}, and it praises your insight and outputs a $24$-ODE system with $45$ unidentifiable parameters
 \vfill
 \begin{itemize}
 \item Adding compartments without matching measurements does \boldimportant{not} make a model more realistic; it destroys structural and practical identifiability
@@ -327,22 +327,22 @@ Coding agents are very good at writing executable scripts, particularly in popul
 \end{itemize}
 \vfill
 \begin{importantremark}[Use code to audit outputs]
-Never ask an assistant to verify an answer in prose; ask the agent to write and run deterministic Python or R code to verify the output across data assimilation, computations, calibration and bibliographic work
+Never ask an assistant to verify an answer in prose; ask the agent to write and run deterministic Python, R or Julia code to verify the output across data assimilation, computations, calibration and bibliographic work
 \end{importantremark}
 \end{frame}
 
 
 \begin{frame}{Verification by code across Lectures 1 to 4}
-Throughout this course, I paired generative steps with deterministic verification scripts
+Throughout this course, I pair generative steps with deterministic verification scripts
 \vfill
 \begin{itemize}
-\item \boldimportant{Theory and numerics (\code{L01}, \code{L02})}: R and Python scripts test spline extrapolation outside the training interval, row-stochastic attention ($P(X)\bone = \bone$) and $4$-bit block-discretisation error
+\item \boldimportant{Theory and numerics (\code{L01}, \code{L02})}: R, Julia and Python scripts test spline extrapolation outside the training interval, row-stochastic attention ($P(X)\bone = \bone$) and $4$-bit block-discretisation error
 \vfill
-\item \boldimportant{Data assimilation (\code{L02}, \code{L03})}: Python and R scripts audit extracted bulletins and ProMED posts for tally conservation ($I_{\text{Pf}} + I_{\text{Pv}} = I$), substring grounding, deduplication and $\text{year}^{-1} \to \text{day}^{-1}$ scaling
+\item \boldimportant{Data assimilation (\code{L02}, \code{L03})}: Python, R and Julia scripts audit extracted bulletins and ProMED posts for tally conservation ($I_{\text{Pf}} + I_{\text{Pv}} = I$), substring grounding, deduplication and $\text{year}^{-1} \to \text{day}^{-1}$ scaling
 \vfill
-\item \boldimportant{Computations and calibration (\code{L03}, \code{L04})}: \code{SymPy}, R and Julia scripts verify $\R_c = \rho(F V_{\text{mat}}^{-1})$, cross-check ODEs against Gillespie Markov chains, test synthetic $\Delta C_w$ recovery and assert $\bone^T M = \bzero^T$
+\item \boldimportant{Computations and calibration (\code{L03}, \code{L04})}: Python, R and Julia scripts verify $\R_c = \rho(F V_{\text{mat}}^{-1})$, cross-check ODEs against Gillespie Markov chains, test synthetic $\Delta C_w$ recovery and assert $\bone^T M = \bzero^T$
 \vfill
-\item \boldimportant{Bibliographic work (\code{L03}, \code{L}$\infty$)}: Python scripts check extracted parameters against local passages (\code{L03}) and audit \code{.bib} entries against Crossref, DataCite and arXiv (\code{CODE/Linf-validate-bibliography.py})
+\item \boldimportant{Bibliographic work (\code{L03}, \code{L}$\infty$)}: Python, R and Julia scripts check extracted parameters against local passages (\code{L03}) and audit \code{.bib} entries against Crossref, DataCite and arXiv (\code{CODE/Linf-validate-bibliography.\{py,R,jl\}})
 \end{itemize}
 \end{frame}
 
@@ -388,7 +388,7 @@ Rather than trusting a model's memory of the literature, I use the coding agent 
 \begin{enumerate}
 \item \boldimportant{Collect primary PDFs in the project}: gather the PDFs relevant to the paper (and in particular every paper cited) inside a project folder whenever possible, so the agent reads verbatim text rather than guessing from weights
 \vfill
-\item \boldimportant{Script an automated \code{.bib} check}: have the agent generate Python code (\code{CODE/Linf-validate-bibliography.py}) that queries Crossref, DataCite and arXiv for every entry in the \code{.bib} file to verify DOIs, titles, authors, volumes and page numbers
+\item \boldimportant{Script an automated \code{.bib} check}: have the agent generate verification code (\code{CODE/Linf-validate-bibliography.\{py,R,jl\}}) that queries Crossref, DataCite and arXiv for every entry in the \code{.bib} file to verify DOIs, titles, authors, volumes and page numbers
 \vfill
 \item \boldimportant{Compile a reference list with clickable DOIs}: insist that the agent produces a standalone document of cited publications with clickable \code{doi:...} links (such as \code{SLIDES/course-bibliography.pdf} and \code{OUTPUT/Linf-verified-bibliography.tex}) so every source can be clicked and checked
 \end{enumerate}
@@ -396,7 +396,8 @@ Rather than trusting a model's memory of the literature, I use the coding agent 
 
 
 \begin{frame}[fragile]{Validating a \code{.bib} file in Python}
-Checking HTTP $200$ on \code{doi.org} is not enough: LLMs often recycle a real DOI onto a fabricated paper. \code{CODE/Linf-validate-bibliography.py} compares every resolved record against the \code{.bib} fields
+Checking HTTP $200$ on \code{doi.org} is not enough: LLMs often recycle a real DOI onto a fabricated paper.
+\code{CODE/Linf-validate-bibliography.\{py,R,jl\}} compare every resolved record against the \code{.bib} fields
 \begin{lstlisting}[style=PythonStyle]
 # Query Crossref, DataCite (10.48550/arXiv.*) or arXiv with SHA-256 disk cache
 reg = defs.lookup_registry_metadata(doi=norm_doi, eprint=eprint, use_cache=True)
@@ -412,13 +413,13 @@ vol_ok    = (not bib_volume or not reg["volume"]) or (bib_volume == reg["volume"
 page_ok   = (not bib_page or not reg["first_page"]) or (bib_page == reg["first_page"])
 \end{lstlisting}
 \vfill
-Run on any manuscript with \code{python3 CODE/Linf-validate-bibliography.py -{}-bib paper.bib} (or \code{-{}-offline} using cached responses in \code{OUTPUT/cache/})
+Run on any manuscript with \code{Linf-validate-bibliography.\{py,R,jl\}} (\code{-{}-bib paper.bib} or \code{-{}-offline} using cached responses in \code{OUTPUT/cache/})
 \end{frame}
 
 
 \begin{frame}{Auditing \code{course-bibliography.bib} and synthetic traps}
 \begin{itemize}
-\item \boldimportant{Real course database (\code{SLIDES/course-bibliography.bib}, $58$ entries)}: $48$ verified via Crossref, DataCite, arXiv and Semantic Scholar, $9$ URL-referenced reports without DOIs, $1$ historical $1957$ report flagged for manual inspection and $0$ failures
+\item \boldimportant{Real course database (\code{SLIDES/course-bibliography.bib}, $63$ entries)}: $52$ verified via Crossref, DataCite, arXiv and Semantic Scholar, $10$ URL-referenced reports without DOIs, $1$ historical $1957$ report flagged for manual inspection and $0$ failures
 \item During preparation of these slides, the script caught a real $1990$ reprint DOI (\code{10.1007/BF02459570}) attached to the $1943$ McCulloch--Pitts entry instead of \code{10.1007/BF02478259}
 \end{itemize}
 \vfill
@@ -543,7 +544,7 @@ The second half of \code{authorial-voice-rules.md} protects mathematical exposit
 For MSc and PhD students, the deepest risk of generative AI is \defword{deskilling}: outsourcing the very hand calculations, debugging and phase-portrait sketches that build mathematical intuition
 \vfill
 \begin{importantremark}[The chalkboard test]
-Suppose the electricity is out for an extended period of time and every laptop closes. Can you walk to the chalkboard, write down your dynamical system, state the physical units of every parameter, explain why trajectories stay non-negative and state precisely what objective function your fitting script minimises?
+Suppose the electricity is out for an extended period of time and every laptop closes. Can you walk to the chalkboard, write down your dynamical system, state the physical units of every parameter, explain why trajectories stay nonnegative and state precisely what objective function your fitting script minimises?
 \end{importantremark}
 \vfill
 If the answer is \emph{no}, stop prompting for more code. Close the assistant and work a two-equation ``toy'' version by hand first
@@ -561,7 +562,7 @@ If the answer is \emph{no}, stop prompting for more code. Close the assistant an
 Formulation & Start parsimonious; prove positivity on paper and verify $\R_0$ \& $\bone^T M = \bzero^T$ in \code{SymPy}/Julia & Accept sycophantic $24$-compartment models or unverified prose ``proofs'' \\
 Data \& priors & Separate observations, priors, assumptions and unknowns; verify primary PDFs by hand & Let scripts invent $N$, $S_0$ or $\rho$, or copy unverified BibTeX / laundered citations \\
 Calibration & Audit generated likelihoods ($\Delta C_w$), test synthetic recovery and block web/folder leakage & Paste default LLM \code{sum((I - cases)\^{}2)} code or let agents read held-out files \\
-Workflow & Ask agents for Python/R verification scripts, keep rules in \code{AGENTS.md} and review plans & Rely on scrolling chat logs as a lab notebook or run unreviewed bulk agent edits \\
+Workflow & Ask agents for Python/R/Julia verification scripts, keep rules in \code{AGENTS.md} and review plans & Rely on scrolling chat logs as a lab notebook or run unreviewed bulk agent edits \\
 Ethics \& voice & Keep sensitive data/reviews offline, disclose AI tools (COPE/ICMJE) and pass the chalkboard test & Upload clinical line-lists or peer-review PDFs, or submit generic AI-generated prose \\
 \hline
 \end{tabular}

@@ -24,6 +24,7 @@ Apply these rules whenever drafting, editing or reviewing prose across LaTeX man
 ## Spelling, punctuation and formatting
 
 - **UK English spelling**: Default to UK spelling unless instructed otherwise, including *modelling, modelled, modellers, behaviour, summarise, characterise, organisation, realisations, spatialisation, analyse, endeavour, scrutinise, travellers, centre, programme* (for research/policy; *program* is acceptable for computer code) and *parametrise* / *parametrisation* (no *e* after *t*).
+- **Closed mathematical compounds**: Write *nonnegative* / *nonnegativity* (not *non-negative*) and *nonlinear* / *nonlinearity* / *nonlinearities* (not *non-linear*).
 - **No Oxford commas**: Write `A, B and C`, never `A, B, and C`.
 - **No em dashes in prose**: Never use em dashes (`---` or `—`) or spaced en dashes (` -- `) as parenthetical punctuation in sentences; use commas, parentheses, colons, semicolons or separate sentences instead. In LaTeX, `--` is permitted in sectioning titles (`\section`, `\subsection`, `\subsubsection`, etc., e.g., `\subsection{Refinement -- Parametric stochasticity}`) and tight compound terms (e.g., `\emph{importation}--\emph{amplification}`).
 - **Sentence case**: Capitalise only the first word, proper nouns and acronyms in all titles, headings, LaTeX sectioning commands (`\title`, `\chapter`, `\section`, `\subsection`, `\subsubsection`), captions and figure labels.

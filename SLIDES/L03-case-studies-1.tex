@@ -114,6 +114,17 @@ Open data from the WHO Global Health Observatory (\code{DATA/who-gho-ethiopia-ma
 \end{frame}
 
 
+\begin{frame}{Visualising national WHO malaria trends in Ethiopia}
+In the next figure, we plot \boldimportant{real surveillance data} from \code{DATA/who-gho-ethiopia-malaria.csv} (WHO Global Health Observatory, $2000$--$2024$)
+\vfill
+\begin{itemize}
+\item The solid blue curve (with shaded envelope) traces WHO estimated total annual cases from $2000$ to $2024$, peaking at $12.32\text{ million}$ in $2013$, falling to $2.65\text{ million}$ in $2019$ and rebounding to $12.44\text{ million}$ in $2024$
+\item The dashed orange curve traces laboratory-confirmed cases reported from $2015$ onward, reaching $4.32\text{ million}$ in $2024$
+\item The vertical dotted reference line marks the January $2020$ paper, right before the fourfold resurgence over the final five years
+\end{itemize}
+\end{frame}
+
+
 \maxFrameImage{../FIGS/L03-who-malaria-1.pdf}
 
 
@@ -124,6 +135,17 @@ Dana \emph{et al.}\ (\emph{Malaria Journal}, 2026, \code{PMC12797795}) investiga
 \item Across all six kebeles (\textbf{Sikela}, \textbf{Secha}, \textbf{Nechisar}, \textbf{Bere Ediget}, \textbf{Limat} and \textbf{Gurba}), $22{,}794$ febrile patients were tested by rapid diagnostic test (RDT) or microscopy
 \item Table~4 lists $5{,}183$ confirmed cases across the six kebeles (positivity $22.7\%$, attack rate $41.2$ per $1{,}000$), with health-centre testing reporting $71\%$ \emph{Plasmodium falciparum} and $29\%$ \emph{Plasmodium vivax}
 \item Attack rates peaked in \textbf{Sikela} ($54.1$ per $1{,}000$) and \textbf{Secha} ($48.98$ per $1{,}000$), near the Kulfo, Sille and Elgo river breeding habitats and Lake Chamo shoreline
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Visualising kebele malaria burden in Arba Minch Town}
+In the next figure, we plot \boldimportant{real published case counts} across the six kebeles of Arba Minch Town from October $2022$ to December $2023$ (Dana \emph{et al.}, 2026)
+\vfill
+\begin{itemize}
+\item Horizontal bars rank confirmed cases from Sikela ($1{,}150$) and Secha ($1{,}029$) down to Nechisar ($976$), Limat ($824$), Bere Ediget ($789$) and Gurba ($415$)
+\item Each label next to the bar reports confirmed cases, attack rate (AR per $1{,}000$) and slide positivity rate (SPR)
+\item Lowland river-bordering and lakeside kebeles carry both the largest caseloads and attack rates above $46$ per $1{,}000$
 \end{itemize}
 \end{frame}
 
@@ -181,14 +203,14 @@ Consider the two naive extremes for parsing $50$ such weekly dispatches
 \item \boldimportant{Unconstrained small LLM chat}: wraps answers in markdown commentary, renames columns from week to week or ``helpfully'' alters arithmetic silently
 \end{itemize}
 \vfill
-Instead, \code{CODE/L03-bulletin-extraction.py} applies \boldimportant{schema-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema
+Instead, \code{CODE/L03-bulletin-extraction.\{py,R,jl\}} apply \boldimportant{schema-masked JSON decoding} on local \code{llama3.2:3b} ($2.0\text{ GB}$) with temperature $\tau = 0$, instructing the model to copy reported integers verbatim into a fixed $9$-field schema
 \end{frame}
 
 
 \begin{frame}{Deterministic conservation laws on surveillance tables}
 Let $T_w$, $I_w$, $I_{w,\text{Pf}}$, $I_{w,\text{Pv}}$ and $C_w$ denote tested patients, total confirmed cases, species-specific counts and cumulative confirmed cases in epidemiological week $w$
 \vfill
-Every extracted row must pass three deterministic invariants in R or Python before entering any calibration routine
+Every extracted row must pass three deterministic invariants in R, Julia or Python before entering any calibration routine
 \begin{align*}
 \text{Species partition} &\quad I_{w,\text{Pf}} + I_{w,\text{Pv}} - I_w = 0 \\
 \text{Cumulative first difference} &\quad C_w - C_{w-1} - I_w = 0 \qquad (w \ge 2) \\
@@ -226,6 +248,17 @@ The unverified Week~6 telephone tally ($249 + 113 = 362 \neq 352$, $C_6 = 4{,}57
 \end{frame}
 
 
+\begin{frame}{Visualising deterministic bulletin audit flags}
+In the next figure, we plot weekly confirmed malaria cases across eight \boldimportant{synthetic teaching bulletins} modelled on Arba Minch Town (\code{W01}--\code{W08})
+\vfill
+\begin{itemize}
+\item Bar heights show extracted weekly case counts, green for weeks passing both algebraic invariants and orange for flagged weeks (\code{W06} and \code{W07})
+\item Black diamonds mark the species sum $I_{\text{Pf}} + I_{\text{Pv}}$ for comparison against the reported weekly total
+\item In \code{W06}, the diamond sits $10$ cases above the bar ($249 + 113 = 362 \neq 352$), producing the $(-10, +10)$ cumulative step anomaly across \code{W06}--\code{W07}
+\end{itemize}
+\end{frame}
+
+
 \maxFrameImage{../FIGS/L03-bulletin-audit-1.pdf}
 
 
@@ -256,7 +289,7 @@ Real dispatches introduce three complications absent from clean weekly bulletins
 
 \begin{frame}{Local extraction and deterministic audit on ProMED}
 
-In \code{CODE/L03-promed-ethiopia-malaria.py}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic Python scales numbers, checks substring grounding, checks malaria case fatality ratio (CFR) plausibility and deduplicates $14$ posts into $9$ events
+In \code{CODE/L03-promed-ethiopia-malaria.\{py,R,jl\}}, local \code{qwen2.5:1.5b} copies verbatim count strings while deterministic code scales numbers, checks substring grounding, checks malaria case fatality ratio (CFR) plausibility and deduplicates $14$ posts into $9$ events
 \vfill
 \begin{center}
 \scriptsize
@@ -279,7 +312,18 @@ E09 & 2024-12-26 & 2 & National & 8{,}400{,}000 & -- & OK (2 cross-posts merged)
 \end{tabular}
 \end{center}
 \vfill
-Deterministic checks caught a number copied from the instruction example on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
+Deterministic checks catch a number copied from the instruction example on \code{E01} (vector alert) and deaths copied into cases on \code{E04} (Oromia) while merging $5$ cross-list duplicates
+\end{frame}
+
+
+\begin{frame}{Visualising the audited ProMED-mail dispatch timeline}
+In the next figure, we plot \boldimportant{real audited counts} extracted from ProMED-mail Ethiopia malaria dispatches ($2023$--$2024$) against WHO $2024$ national reference totals
+\vfill
+\begin{itemize}
+\item Filled green circles track deduplicated national cumulative totals ($1.25\text{M}$ in H1~$2023$, rising from $4.7\text{M}$ to $8.4\text{M}$ across $2024$), while amber rings mark cross-list duplicates
+\item Purple triangles near the horizontal axis index four regional alerts on a separate scale (\code{E04} Oromia flagged for $100\%$ reported CFR; the $2022$ vector post is omitted)
+\item Horizontal reference lines compare these informal reports with WHO $2024$ lab-confirmed ($4.32\text{M}$, dotted orange) and estimated total ($12.44\text{M}$, dashed blue) burdens
+\end{itemize}
 \end{frame}
 
 
@@ -308,13 +352,13 @@ Auditing \code{OUTPUT/L03-zeroshot-vs-rag-audit.json} highlights three recurrent
 
 
 \begin{frame}{A four-stage grounded parametrisation pipeline}
-\code{CODE/L03-local-rag-parameters.py} replaces ungrounded recall with four verifiable steps
+\code{CODE/L03-local-rag-parameters.\{py,R,jl\}} replace ungrounded recall with four verifiable steps
 \vfill
 \begin{enumerate}
 \item \boldimportant{Unit-sphere retrieval}: project six real-source summaries in \code{DATA/ethiopia-literature-passages.json} (Dana et al., 2026; Abate et al., 2025; Tomas et al., 2022; Demoze et al., 2025; WHO, 2024; World Bank, 2025) onto $\mathbb{S}^{767}$ using \code{nomic-embed-text} (Nussbaum et al., 2024) and retrieve the highest inner-product passage $\bhat{u}_{i^*}$ (Lewis et al., 2020)
 \item \boldimportant{Schema-masked extraction}: extract \code{(reported\_value, reported\_units, source\_doc\_id, verbatim\_quote)} using \code{qwen2.5:1.5b}
-\item \boldimportant{Substring provenance test}: verify deterministically in Python that \code{verbatim\_quote} occurs inside passage $d_{i^*}$
-\item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit Python rules
+\item \boldimportant{Substring provenance test}: verify deterministically that \code{verbatim\_quote} occurs inside passage $d_{i^*}$
+\item \boldimportant{Deterministic dimensional conversion}: map every extracted quantity into canonical ODE units ($\text{day}^{-1}$ or persons) using explicit conversion rules in R, Julia or Python
 \end{enumerate}
 \end{frame}
 
@@ -429,7 +473,8 @@ When prompted to derive the control reproduction number $\R_c$ of this $5$-dimen
 \item Drop disease-induced mortality $\alpha$ from $(\gamma + \alpha + \mu)$
 \end{itemize}
 \vfill
-\boldimportant{Rule of workflow}: never ask the LLM to \emph{be} a computer algebra system. Have it write (or run directly) a short \code{SymPy} (\code{CODE/L03-symbolic-r0.py}) and Julia (\code{CODE/L03-symbolic-r0.jl}) script that verifies every algebraic identity mechanically
+\boldimportant{Rule of workflow}: never ask the LLM to \emph{be} a computer algebra system.
+Have it write (or run directly) a short script in \code{SymPy} (\code{CODE/L03-symbolic-r0.py}), R (\code{CODE/L03-symbolic-r0.R}) or Julia (\code{CODE/L03-symbolic-r0.jl}) that verifies every algebraic identity mechanically
 \end{frame}
 
 
@@ -437,7 +482,7 @@ When prompted to derive the control reproduction number $\R_c$ of this $5$-dimen
 \begin{importantproposition}[Well-posedness and DFE of the \code{SVIWR} model]
 For initial data in $\IRplus^5$ with $N(0) > 0$ and strictly positive parameters
 \begin{enumerate}
-\item The non-negative cone $\IRplus^5$ is positively invariant ($S'= \Lambda + \omega V > 0$ at $S=0$, $V'=\nu S \ge 0$ at $V=0$, $I'=0$ at $I=W=0$, $R'=\gamma I \ge 0$ at $R=0$ and $W'=\xi I \ge 0$ at $W=0$)
+\item The nonnegative cone $\IRplus^5$ is positively invariant ($S'= \Lambda + \omega V > 0$ at $S=0$, $V'=\nu S \ge 0$ at $V=0$, $I'=0$ at $I=W=0$, $R'=\gamma I \ge 0$ at $R=0$ and $W'=\xi I \ge 0$ at $W=0$)
 \item Total human population satisfies $N' = \Lambda - \mu N - \alpha I \le \Lambda - \mu N$, so $\limsup_{t\to\infty} N(t) \le \Lambda/\mu =: N^*$
 \item Setting $I = R = W = 0$ yields the unique disease-free equilibrium $E_0 = (S^*, V^*, 0, 0, 0)$ with
 \[
@@ -475,7 +520,18 @@ Every factor in $\R_c(\nu, \delta) = \chi(\nu)\bigl(\R_{0,D} + \R_{0,W}(\delta)\
 \item $\R_{0,D} = \beta_D / (\gamma + \alpha + \mu)$ counts secondary infections generated via person-to-person household contact over one infectious period $1/(\gamma + \alpha + \mu)$
 \item $\R_{0,W}(\delta) = (\beta_W N^* / \kappa) \cdot \xi / (\gamma + \alpha + \mu) \cdot (1/\delta)$ multiplies shedding $\xi / (\gamma+\alpha+\mu)$, aquatic persistence time $1/\delta$ and water-to-human uptake $\beta_W N^* / \kappa$
 \item Water chlorination and sanitation increase $\delta$, shrinking $\R_{0,W}(\delta)$ hyperbolically without affecting $\R_{0,D}$, whereas oral vaccination $\nu$ scales \emph{both} pathways simultaneously by $\chi(\nu) \in (1-\varepsilon, 1]$
-\item Next, we plot $\R_c(\nu, \delta)$ using \boldimportant{illustrative cholera parameters} to inspect the joint elimination boundary $\R_c < 1$
+\item Because vaccination acts multiplicatively across both pathways, combining moderate vaccination coverage with modest chlorination can bring $\R_c$ below $1$ when either intervention alone fails
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Visualising the cholera control boundary $\R_c(\nu, \delta)$}
+In the next figure, we plot the control reproduction number $\R_c(\nu, \delta)$ over daily oral vaccination rate $\nu \in [0, 1.2]\%$ and aquatic clearance rate $\delta \in [0.18, 0.60]\text{ day}^{-1}$ using \boldimportant{illustrative cholera parameters}
+\vfill
+\begin{itemize}
+\item Warm shading shows $\R_c \in [0.84, 5.77]$ across the intervention plane, with white level curves marking integer thresholds above $1$
+\item The thick black contour $\R_c(\nu, \delta) = 1$ separates the endemic outbreak regime below left from the elimination regime ($\R_c < 1$) at upper right
+\item Reaching $\R_c < 1$ in this example requires raising both chlorination clearance ($\delta \gtrsim 0.48\text{ day}^{-1}$) and daily vaccination ($\nu \gtrsim 0.4\%$)
 \end{itemize}
 \end{frame}
 
@@ -500,7 +556,7 @@ K_ngm = sp.simplify(F_mat * V_mat.inv())
 R_c_sym = [sp.factor(ev) for ev in K_ngm.eigenvals() if sp.simplify(ev) != 0][0]
 \end{lstlisting}
 \vfill
-Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_{\text{mat}}^{-1})$ to $<10^{-12}$
+Independent numerical checks in \code{CODE/L03-symbolic-r0.\{jl,R\}} match $\rho(F V_{\text{mat}}^{-1})$ to $<10^{-12}$
 \end{frame}
 
 
@@ -508,7 +564,7 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \begin{itemize}
 \item \boldimportant{Surveillance extraction}: pair schema-masked JSON with conservation invariants ($I_{\text{Pf}} + I_{\text{Pv}} = I$, $C_w - C_{w-1} = I_w$) to catch tally errors automatically
 \item \boldimportant{Parametrisation}: ground every rate in unit-sphere retrieved passages with verbatim quotes and explicit dimensional conversion to $\text{day}^{-1}$
-\item \boldimportant{Threshold analysis}: delegate next-generation Jacobians and spectral radii to \code{SymPy} and Julia rather than prose completions
+\item \boldimportant{Threshold analysis}: delegate next-generation Jacobians and spectral radii to \code{SymPy}, Julia or R rather than prose completions
 \end{itemize}
 \vfill
 \begin{center}
@@ -517,11 +573,10 @@ Independent numerical check in \code{CODE/L03-symbolic-r0.jl} matches $\rho(F V_
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Case study task} \\
 \hline
-\code{CODE/L03-bulletin-extraction.py} & Arba Minch fake bulletin extraction + Week~6 audit \\
-\code{CODE/L03-promed-ethiopia-malaria.py} & ProMED-mail extraction, deduplication and audit \\
-\code{CODE/L03-local-rag-parameters.py} & Ungrounded recall audit vs unit-sphere parameter table \\
-\code{CODE/L03-symbolic-r0.py} & \code{SymPy} proof of DFE and $\R_c(\nu, \delta)$ for \code{SVIWR} cholera \\
-\code{CODE/L03-symbolic-r0.jl} & Independent Julia forward-mode derivative check of $\R_c$ \\
+\code{CODE/L03-bulletin-extraction.\{py,R,jl\}} & Arba Minch fake bulletin extraction + Week~6 audit \\
+\code{CODE/L03-promed-ethiopia-malaria.\{py,R,jl\}} & ProMED-mail extraction, deduplication and audit \\
+\code{CODE/L03-local-rag-parameters.\{py,R,jl\}} & Ungrounded recall audit vs unit-sphere parameter table \\
+\code{CODE/L03-symbolic-r0.\{py,R,jl\}} & Symbolic/numerical \code{SVIWR} DFE and $\R_c(\nu, \delta)$ checks \\
 \code{CODE/plot-L03-surveillance.R} & Generates all six Lecture~3 figures in \code{FIGS/} \\
 \hline
 \end{tabular}

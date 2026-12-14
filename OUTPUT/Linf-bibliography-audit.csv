@@ -2,6 +2,7 @@ cite_key,entry_type,doi,eprint,registry_source,status,title_dice,author_match,ye
 Abate2025,article,10.1186/s12936-025-05337-2,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Arino2020,article,10.1016/j.idm.2019.12.008,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 ArinovandenDriessche2003,article,10.1080/08898480306720,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
+Bengio2003,article,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 BradleyTerry1952,article,10.1093/biomet/39.3-4.324,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Chen2018,inproceedings,10.48550/arXiv.1806.07366,1806.07366,DataCite,VERIFIED,1.0,True,True,,,True,OK
 Codeco2001,article,10.1186/1471-2334-1-1,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
@@ -21,12 +22,14 @@ Hornik1991,article,10.1016/0893-6080(91)90009-T,,Crossref,VERIFIED,1.0,True,True
 Hu2022,inproceedings,10.48550/arXiv.2106.09685,2106.09685,DataCite,VERIFIED,1.0,True,True,,,True,pub_year=2022_after_arxiv=2021
 Jumper2021,article,10.1038/s41586-021-03819-2,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 KingmaBa2015,inproceedings,10.48550/arXiv.1412.6980,1412.6980,DataCite,VERIFIED,1.0,True,True,,,True,OK
+KullbackLeibler1951,article,10.1214/aoms/1177729694,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Kurtz1970,article,10.2307/3212147,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 LeCun1989,article,10.1162/neco.1989.1.4.541,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Leshno1993,article,10.1016/S0893-6080(05)80131-5,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Lewis2020,inproceedings,10.48550/arXiv.2005.11401,2005.11401,DataCite,VERIFIED,1.0,True,True,,,True,OK
 Lipman2023,inproceedings,10.48550/arXiv.2210.02747,2210.02747,DataCite,VERIFIED,1.0,True,True,,,True,OK
 Madoff2004,article,10.1086/422003,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
+Markov2006,article,10.1017/S0269889706001074,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 McCarthy1955,article,10.1609/aimag.v27i4.1904,,SemanticScholar,VERIFIED,1.0,True,True,True,True,True,OK
 McCullochPitts1943,article,10.1007/BF02478259,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 MinskyPapert1969,book,10.7551/mitpress/11301.001.0001,,Crossref,VERIFIED,1.0,True,True,,,True,orig_year=1969_digital_doi=2017
@@ -45,11 +48,13 @@ Su2024,article,10.1016/j.neucom.2023.127063,2104.09864,Crossref,VERIFIED,1.0,Tru
 Tomas2022,article,10.1016/j.parepi.2022.e00278,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 vandenDriesscheWatmough2002,article,10.1016/S0025-5564(02)00108-6,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Vaswani2017,inproceedings,10.48550/arXiv.1706.03762,1706.03762,DataCite,VERIFIED,1.0,True,True,,,True,OK
+Walker1931,article,10.1098/rspa.1931.0069,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 Whittle1955,article,10.1093/biomet/42.1-2.116,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 WHOCholera2024,techreport,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 WHOGHO2025,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 WidrowHoff1960,inproceedings,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 WorldBankWDI2025,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
+Yule1927,article,10.1098/rsta.1927.0007,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
 ZhangSennrich2019,inproceedings,10.48550/arXiv.1910.07467,1910.07467,DataCite,VERIFIED,1.0,True,True,,,True,OK
 COPE2023,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 ICMJE2024,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi

@@ -29,12 +29,26 @@ CACHE_DIR = REPO_ROOT / "OUTPUT" / "cache"
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 
-def get_base_p() -> Dict[str, float]:
+def get_base_p() -> Dict[str, Any]:
     """
     Return centralised baseline parameters as a dictionary so default biological
     and numerical constants are never hardcoded across individual Python scripts.
     """
     return {
+        # Baseline Kermack-McKendrick SIR ODE and Lecture 1 toy network defaults
+        "N": 10_000.0,
+        "I0": 25.0,
+        "R0_init": 0.0,
+        "beta": 0.42,
+        "gamma": 0.14,
+        "t_end": 80.0,
+        "t_train_max": 42.0,
+        "dt": 0.5,
+        "hinge_widths": [4, 18],
+        "mlp_hidden_width": 16,
+        "gd_step_size": 0.04,
+        "gd_steps": 1500,
+        "temperatures": [0.15, 0.75, 2.50],
         # Reference Arba Minch catchment population (Dana et al., 2026; PMC11921638)
         "N_arba_minch": 192_043.0,
         # Demographic turnover for Ethiopia (World Bank 2024: ~31.47 and ~6.20 per 1000/yr)
@@ -700,4 +714,359 @@ def lookup_registry_metadata(
             "doi": norm_doi,
             "reason": f"{type(exc).__name__}",
         }
+
+
+OPENAI_COMPAT_PROVIDERS: Dict[str, Dict[str, Optional[str]]] = {
+    "ollama": {
+        "url": f"{OLLAMA_BASE_URL}/v1/chat/completions",
+        "env_key": None,
+        "model": "qwen2.5:1.5b",
+    },
+    "groq": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "env_key": "GROQ_API_KEY",
+        "model": "llama-3.3-70b-versatile",
+    },
+    "gemini": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "env_key": "GEMINI_API_KEY",
+        "model": "gemini-2.5-flash",
+    },
+    "openrouter": {
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "env_key": "OPENROUTER_API_KEY",
+        "model": "meta-llama/llama-3.3-70b-instruct:free",
+    },
+}
+
+
+def call_openai_compat_chat(
+    provider: str,
+    prompt: str,
+    system: str = "You are a concise mathematical epidemiologist.",
+    temperature: float = 0.0,
+    timeout_sec: float = 60.0,
+) -> str:
+    """
+    Send one chat-completion request to an OpenAI-compatible endpoint
+    (Ollama, GroqCloud, Google AI Studio or OpenRouter) and return the reply text.
+    """
+    if provider not in OPENAI_COMPAT_PROVIDERS:
+        raise ValueError(f"Unknown provider '{provider}'. Expected one of {list(OPENAI_COMPAT_PROVIDERS)}.")
+    cfg = OPENAI_COMPAT_PROVIDERS[provider]
+
+    headers: Dict[str, str] = {"Content-Type": "application/json"}
+    env_key = cfg["env_key"]
+    if env_key is not None:
+        api_key = os.environ.get(env_key, "").strip()
+        if not api_key:
+            raise RuntimeError(
+                f"Environment variable {env_key} is not set. "
+                f"Export it in your shell or .env file before calling provider='{provider}'."
+            )
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    payload = {
+        "model": cfg["model"],
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": temperature,
+    }
+
+    resp = requests.post(str(cfg["url"]), headers=headers, json=payload, timeout=timeout_sec)
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
+
+
+def boltzmann_gibbs(z: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    """
+    Numerically stable Boltzmann-Gibbs map (softmax with temperature) mapping
+    any vector z in R^V onto the open probability simplex Delta_{V-1}.
+    """
+    arr = np.asarray(z, dtype=np.float64)
+    scaled = arr / float(temperature)
+    shifted = scaled - np.max(scaled)
+    weights = np.exp(shifted)
+    return weights / np.sum(weights)
+
+
+def shannon_entropy(p: np.ndarray) -> float:
+    """
+    Shannon entropy H(p) = - sum_j p_j ln(p_j) in nats for p in Delta_{V-1}.
+    """
+    arr = np.asarray(p, dtype=np.float64)
+    pos = arr[arr > 0.0]
+    return float(-np.sum(pos * np.log(pos)))
+
+
+def so2_block_rotation(position_index: int, dim: int, base: float = 10000.0) -> np.ndarray:
+    """
+    Construct the d x d orthogonal block-diagonal rotation matrix R_m in SO(2)^(d/2)
+    for sequence position m (0-indexed). Because R_m^T R_j = R_{j - m}, inner
+    products depend strictly on relative lag (j - m).
+    """
+    if dim % 2 != 0:
+        raise ValueError("Dimension d_k must be even for 2x2 SO(2) blocks.")
+    rot = np.zeros((dim, dim), dtype=np.float64)
+    for r in range(dim // 2):
+        omega_r = base ** (-2.0 * r / dim)
+        angle = position_index * omega_r
+        c, s = float(np.cos(angle)), float(np.sin(angle))
+        rot[2 * r : 2 * r + 2, 2 * r : 2 * r + 2] = np.array([[c, -s], [s, c]])
+    return rot
+
+
+def row_boltzmann_gibbs(score_matrix: np.ndarray) -> np.ndarray:
+    """
+    Apply the Boltzmann-Gibbs map independently to each row of an n x n matrix
+    (with -inf entries in the strict upper triangle mapped cleanly to 0).
+    """
+    scores = np.asarray(score_matrix, dtype=np.float64)
+    row_max = np.max(scores, axis=1, keepdims=True)
+    exp_shifted = np.exp(scores - row_max)
+    row_sums = np.sum(exp_shifted, axis=1, keepdims=True)
+    return exp_shifted / row_sums
+
+
+def sir_rhs(t: float, state: Any, parms: Dict[str, Any]) -> np.ndarray:
+    """
+    Right-hand side of the deterministic Kermack-McKendrick SIR ODE system.
+    """
+    S, I, _R = float(state[0]), float(state[1]), float(state[2])
+    infection_flow = float(parms["beta"]) * S * I / float(parms["N"])
+    recovery_flow = float(parms["gamma"]) * I
+    return np.array([-infection_flow, infection_flow - recovery_flow, recovery_flow], dtype=np.float64)
+
+
+def simulate_sir(parms: Optional[Dict[str, Any]] = None) -> Dict[str, np.ndarray]:
+    """
+    Numerically integrate the reference SIR ODE over [0, t_end] with step dt.
+    """
+    from scipy.integrate import solve_ivp
+
+    if parms is None:
+        parms = get_base_p()
+    t_end = float(parms["t_end"])
+    dt = float(parms["dt"])
+    times = np.arange(0.0, t_end + 1e-12, dt, dtype=np.float64)
+    init_state = np.array(
+        [
+            float(parms["N"]) - float(parms["I0"]) - float(parms["R0_init"]),
+            float(parms["I0"]),
+            float(parms["R0_init"]),
+        ],
+        dtype=np.float64,
+    )
+    sol = solve_ivp(
+        fun=lambda t, y: sir_rhs(t, y, parms),
+        t_span=(0.0, t_end),
+        y0=init_state,
+        t_eval=times,
+        method="LSODA",
+        rtol=1e-8,
+        atol=1e-10,
+    )
+    return {
+        "time": sol.t,
+        "S": sol.y[0],
+        "I": sol.y[1],
+        "R": sol.y[2],
+    }
+
+
+def fit_relu_hinge_net(x_train: np.ndarray, y_train: np.ndarray, n_units: int) -> Dict[str, np.ndarray]:
+    """
+    Fit a 2-layer rectified linear network f(t) = c0 + c1*t + sum_j w_j max(0, t - knot_j)
+    using evenly spaced interior knots and ridge-stabilised least squares.
+    """
+    x_arr = np.asarray(x_train, dtype=np.float64)
+    y_arr = np.asarray(y_train, dtype=np.float64)
+    knots = np.linspace(float(np.min(x_arr)), float(np.max(x_arr)), n_units + 2)[1:-1]
+    hinge_cols = np.column_stack([np.maximum(0.0, x_arr - k) for k in knots])
+    design_mat = np.column_stack([np.ones_like(x_arr), x_arr, hinge_cols])
+    reg_diag = np.diag(np.concatenate(([0.0, 0.0], np.full(n_units, 1e-6))))
+    coeffs = np.linalg.solve(design_mat.T @ design_mat + reg_diag, design_mat.T @ y_arr)
+    return {"knots": knots, "coeffs": coeffs}
+
+
+def eval_relu_hinge_net(model: Dict[str, np.ndarray], x_eval: np.ndarray) -> np.ndarray:
+    """
+    Evaluate a fitted 2-layer max(0, z) hinge network at arbitrary query points.
+    """
+    x_arr = np.asarray(x_eval, dtype=np.float64)
+    hinge_cols = np.column_stack([np.maximum(0.0, x_arr - k) for k in model["knots"]])
+    design_mat = np.column_stack([np.ones_like(x_arr), x_arr, hinge_cols])
+    return design_mat @ model["coeffs"]
+
+
+def train_two_layer_mlp_gd(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    hidden_width: int = 16,
+    step_size: float = 0.04,
+    n_steps: int = 1500,
+    seed: int = 2026,
+) -> Dict[str, Any]:
+    """
+    Train a 2-layer feedforward network f_theta(x) = W2 * tanh(W1 * x + b1) + b2
+    from scratch via reverse-mode chain rule and gradient descent.
+    """
+    rng = np.random.default_rng(seed)
+    x_arr = np.asarray(x_train, dtype=np.float64)
+    y_arr = np.asarray(y_train, dtype=np.float64)
+    n_obs = x_arr.size
+
+    x_min = float(np.min(x_arr))
+    x_span = float(np.max(x_arr)) - x_min
+    x_scaled = (2.0 * (x_arr - x_min) / x_span - 1.0).reshape(1, n_obs)
+
+    y_scale = float(np.max(np.abs(y_arr)))
+    y_scaled = (y_arr / y_scale).reshape(1, n_obs)
+
+    W1 = rng.normal(0.0, 1.2, size=(hidden_width, 1))
+    b1 = np.linspace(-1.0, 1.0, hidden_width).reshape(hidden_width, 1)
+    W2 = rng.normal(0.0, 0.3, size=(1, hidden_width))
+    b2 = np.zeros((1, 1), dtype=np.float64)
+
+    one_row = np.ones((1, n_obs), dtype=np.float64)
+    loss_history = np.zeros(n_steps, dtype=np.float64)
+
+    for step in range(n_steps):
+        Z1 = W1 @ x_scaled + b1 @ one_row
+        A1 = np.tanh(Z1)
+        Y_hat = W2 @ A1 + b2 @ one_row
+
+        residual = Y_hat - y_scaled
+        loss_history[step] = 0.5 * float(np.mean(residual ** 2))
+
+        delta2 = residual / n_obs
+        grad_W2 = delta2 @ A1.T
+        grad_b2 = np.sum(delta2, axis=1, keepdims=True)
+
+        delta1 = (W2.T @ delta2) * (1.0 - A1 ** 2)
+        grad_W1 = delta1 @ x_scaled.T
+        grad_b1 = np.sum(delta1, axis=1, keepdims=True)
+
+        W1 -= step_size * grad_W1
+        b1 -= step_size * grad_b1
+        W2 -= step_size * grad_W2
+        b2 -= step_size * grad_b2
+
+    return {
+        "W1": W1,
+        "b1": b1,
+        "W2": W2,
+        "b2": b2,
+        "x_min": x_min,
+        "x_span": x_span,
+        "y_scale": y_scale,
+        "loss_history": loss_history,
+    }
+
+
+def rk4_integrate(
+    rhs_fn,
+    u0: np.ndarray,
+    t_span: Tuple[float, float],
+    dt: float,
+    parms: Any,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Classical fourth-order Runge-Kutta integrator on a uniform time grid matching
+    the Julia rk4_integrate helper.
+    """
+    t0, tf = float(t_span[0]), float(t_span[1])
+    n_steps = round((tf - t0) / dt)
+    times = np.linspace(t0, t0 + n_steps * dt, n_steps + 1)
+    u = np.asarray(u0, dtype=np.float64).copy()
+    traj = np.empty((n_steps + 1, u.size), dtype=np.float64)
+    traj[0, :] = u
+
+    for step in range(n_steps):
+        t = float(times[step])
+        k1 = np.asarray(rhs_fn(u, parms, t), dtype=np.float64)
+        k2 = np.asarray(rhs_fn(u + 0.5 * dt * k1, parms, t + 0.5 * dt), dtype=np.float64)
+        k3 = np.asarray(rhs_fn(u + 0.5 * dt * k2, parms, t + 0.5 * dt), dtype=np.float64)
+        k4 = np.asarray(rhs_fn(u + dt * k3, parms, t + dt), dtype=np.float64)
+        u = u + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        traj[step + 1, :] = u
+
+    return times, traj
+
+
+def gillespie_sir_single(
+    N: int,
+    I0: int,
+    beta: float,
+    gamma: float,
+    t_end: float,
+    rng: np.random.Generator,
+) -> Dict[str, np.ndarray]:
+    """
+    Simulate one exact continuous-time Markov chain trajectory of the stochastic
+    SIR epidemic via Doob-Gillespie's direct method on an integer-day grid.
+    """
+    S = int(N) - int(I0)
+    I = int(I0)
+    R = 0
+    cum_inf = int(I0)
+    t = 0.0
+
+    day_grid = np.arange(0.0, t_end + 1e-12, 1.0, dtype=np.float64)
+    n_days = day_grid.size
+    S_grid = np.zeros(n_days, dtype=np.int64)
+    I_grid = np.zeros(n_days, dtype=np.int64)
+    R_grid = np.zeros(n_days, dtype=np.int64)
+    C_grid = np.zeros(n_days, dtype=np.int64)
+
+    grid_idx = 0
+    while grid_idx < n_days and day_grid[grid_idx] <= t:
+        S_grid[grid_idx] = S
+        I_grid[grid_idx] = I
+        R_grid[grid_idx] = R
+        C_grid[grid_idx] = cum_inf
+        grid_idx += 1
+
+    while t < t_end and I > 0:
+        rate_inf = beta * S * I / N
+        rate_rec = gamma * I
+        total_rate = rate_inf + rate_rec
+        if total_rate <= 0.0:
+            break
+        dt_wait = float(-np.log(rng.random()) / total_rate)
+        t_next = t + dt_wait
+
+        while grid_idx < n_days and day_grid[grid_idx] <= t_next:
+            S_grid[grid_idx] = S
+            I_grid[grid_idx] = I
+            R_grid[grid_idx] = R
+            C_grid[grid_idx] = cum_inf
+            grid_idx += 1
+
+        t = t_next
+        if rng.random() * total_rate < rate_inf:
+            S -= 1
+            I += 1
+            cum_inf += 1
+        else:
+            I -= 1
+            R += 1
+
+    while grid_idx < n_days:
+        S_grid[grid_idx] = S
+        I_grid[grid_idx] = I
+        R_grid[grid_idx] = R
+        C_grid[grid_idx] = cum_inf
+        grid_idx += 1
+
+    return {
+        "day": day_grid,
+        "S": S_grid,
+        "I": I_grid,
+        "R": R_grid,
+        "cum_infections": C_grid,
+    }
+
 

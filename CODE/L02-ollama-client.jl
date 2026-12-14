@@ -24,44 +24,30 @@ function ollama_chat_jl(
     cache_path::String = joinpath(@__DIR__, "..", "OUTPUT", "cache", "L02-julia-client-demo.json"),
 )
     mkpath(dirname(cache_path))
-    base_url = get(ENV, "OLLAMA_HOST", "http://127.0.0.1:11434")
-
-    payload = Dict{String, Any}(
-        "model" => model,
-        "messages" => [
-            Dict("role" => "system", "content" => system_prompt),
-            Dict("role" => "user", "content" => prompt),
-        ],
-        "stream" => false,
-        "options" => Dict("temperature" => 0.0, "seed" => 2026, "num_ctx" => 2048),
-    )
-    if json_schema !== nothing
-        payload["format"] = json_schema
-    end
-
-    try
-        resp = HTTP.post(
-            "$(base_url)/api/chat",
-            ["Content-Type" => "application/json"],
-            JSON3.write(payload);
-            request_timeout = 120,
-        )
-        parsed = JSON3.read(String(resp.body))
-        record = Dict(
-            "model" => model,
-            "content" => String(parsed.message.content),
-        )
-        open(cache_path, "w") do io
-            JSON3.pretty(io, record)
+    if ollama_server_available()
+        try
+            res = ollama_chat(
+                model,
+                prompt;
+                system_prompt = system_prompt,
+                temperature = 0.0,
+                json_schema = json_schema,
+                num_ctx = 2048,
+                use_cache = false,
+            )
+            record = Dict("model" => model, "content" => res["content"])
+            open(cache_path, "w") do io
+                JSON3.pretty(io, record)
+            end
+            return record
+        catch
         end
-        return record
-    catch
-        if isfile(cache_path)
-            raw = JSON3.read(read(cache_path, String))
-            return Dict("model" => String(raw.model), "content" => String(raw.content))
-        end
-        error("Ollama server unreachable and cache file missing at $(cache_path)")
     end
+    if isfile(cache_path)
+        raw = JSON3.read(read(cache_path, String))
+        return Dict("model" => String(raw.model), "content" => String(raw.content))
+    end
+    error("Ollama server unreachable and cache file missing at $(cache_path)")
 end
 
 p_base = get_base_p()

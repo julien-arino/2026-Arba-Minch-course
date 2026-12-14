@@ -4,7 +4,7 @@ SVIWR model with oral cholera vaccination (OCV) and environmental Vibrio decay
 using SymPy.
 
 Rather than trusting prose algebra from a language model, this script verifies:
-  1. Essential non-negativity (forward invariance of the non-negative orthant)
+  1. Essential nonnegativity (forward invariance of the nonnegative orthant)
   2. Boundedness / dissipation of total human population N = S + V + I + R
   3. Existence and uniqueness of the disease-free equilibrium (DFE)
   4. Symbolic next-generation matrices F, V_mat and control reproduction number
@@ -32,7 +32,7 @@ OUTPUT_DIR = REPO_ROOT / "OUTPUT"
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Declare strictly positive symbolic parameters and non-negative state variables
+    # Declare strictly positive symbolic parameters and nonnegative state variables
     S, V, I, R, W = sp.symbols("S V I R W", nonnegative=True)
     Lambda, mu, beta_D, beta_W, kappa = sp.symbols(
         "Lambda mu beta_D beta_W kappa", positive=True

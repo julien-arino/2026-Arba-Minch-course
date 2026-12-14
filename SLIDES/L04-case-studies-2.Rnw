@@ -84,8 +84,19 @@ However, syntax that runs without throwing an exception can still be \boldimport
 A reliable safeguard when translating an epidemic model is to compare two independent mathematical formulations of the same process (connecting to J.~Watmough's stochastic epidemic lectures)
 \vfill
 \begin{itemize}
-\item Using illustrative parameters ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$), \code{CODE/run-L04-ctmc-check.jl} compares $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}; Doob, 1945; Gillespie, 1977) simulations against fourth-order Runge--Kutta ODE integration
+\item Using illustrative parameters ($N = 1{,}000$, $I_0 = 8$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3.0$), \code{CODE/run-L04-ctmc-check.\{jl,R,py\}} compare $250$ exact Doob--Gillespie continuous-time Markov chain (\code{CTMC}; Doob, 1945; Gillespie, 1977) simulations against fourth-order Runge--Kutta ODE integration
 \item Notice why the unconditional \code{CTMC} mean sits slightly below the deterministic trajectory: minor outbreaks extinguish early with branching-process probability $\approx (1/\R_0)^{I_0}$ (Whittle, 1955), whereas major outbreaks track the large-population deterministic ODE limit (\emph{fluid limit}; Kurtz, 1970)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Visualising the synthetic CTMC vs ODE cross-check}
+In the next figure, we plot infectious prevalence $I(t)$ from $250$ \boldimportant{synthetic Doob--Gillespie} realisations against fourth-order Runge--Kutta ODE integration over $t \in [0, 70]\text{ days}$
+\vfill
+\begin{itemize}
+\item The light blue ribbon spans the $10\%$--$90\%$ interdecile band across the $250$ simulated runs, with thin slate paths showing individual realisations
+\item The solid orange curve traces the deterministic RK4 solution $I(t)$ (peaking near $300$ around day~$20$), while the dashed blue curve shows the unconditional CTMC ensemble mean
+\item The ensemble mean sits slightly below the deterministic trajectory near peak because early-extinguishing minor runs pull the unconditional average down
 \end{itemize}
 \end{frame}
 
@@ -115,7 +126,7 @@ When the reporting interval $\Delta t = 7\text{ days}$ exceeds the mean infectio
 <<recovery-table,echo=FALSE>>=
 rec_df <- readr::read_csv("../OUTPUT/L04-parameter-recovery-summary.csv", show_col_types = FALSE)
 @
-In \code{CODE/L04-incidence-fitting-audit.R}, we simulate Poisson weekly case counts from known ground truth ($\beta = 0.45\text{ day}^{-1}$, $\gamma = 0.25\text{ day}^{-1}$, $\R_0 = 1.80$) and test both objectives
+In \code{CODE/L04-incidence-fitting-audit.\{R,jl,py\}}, we simulate Poisson weekly case counts from known ground truth ($\beta = 0.45\text{ day}^{-1}$, $\gamma = 0.25\text{ day}^{-1}$, $\R_0 = 1.80$) and test both objectives
 \vfill
 \begin{center}
 \scriptsize
@@ -139,6 +150,17 @@ for (i in seq_len(nrow(rec_df))) {
 \end{center}
 \vfill
 Look at row~2: matching $I(t_w)$ to weekly cases visually passes through the data points while estimating an infectious period nearly \boldimportant{twice as long as truth} and inflating $\widehat{\R}_0$
+\end{frame}
+
+
+\begin{frame}{Visualising the prevalence-versus-incidence trap}
+In the next figure, we plot \boldimportant{synthetic weekly case data} (\code{W1}--\code{W12}, black dots) alongside the fitted curves from \code{CODE/L04-incidence-fitting-audit.\{R,jl,py\}}
+\vfill
+\begin{itemize}
+\item The solid green curve plots the properly integrated weekly incidence $\Delta C_w$, tracking the data with recovered parameters close to ground truth ($1/\gamma = 4\text{ days}$)
+\item The dashed amber curve shows how matching point prevalence $I(t_w)$ passes straight through the black dots while estimating $1/\hat{\gamma}$ at nearly twice its true duration
+\item Plotting the true weekly incidence implied by those biased naive parameters (dash-dotted vermillion curve) exposes the unit mismatch via a large overshoot at Week~4
+\end{itemize}
 \end{frame}
 
 <<incidence-trap,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
@@ -220,14 +242,14 @@ captures non-monotone interactions on $\IR^5$ using \boldimportant{$P = 6\times 
 \begin{importantproperty}[Positivity and conservation for all $\btheta \in \IR^P$]
 Because $\beta_{\btheta}(\bz(t)) \in (0, \beta_{\max})$ is smooth and positive for \emph{every} $\btheta \in \IR^P$, standard non-autonomous ODE theory immediately gives
 \begin{enumerate}
-\item The non-negative orthant $\IRplus^3$ remains positively invariant for any parameter vector $\btheta$
+\item The nonnegative orthant $\IRplus^3$ remains positively invariant for any parameter vector $\btheta$
 \item Summing the three equations gives $(S + I + R)' = \mu(N - (S+I+R))$, so $S(0)+I(0)+R(0)=N$ implies $S(t)+I(t)+R(t)=N$ for all $t \ge 0$ identically
 \end{enumerate}
 \end{importantproperty}
 \vfill
 \begin{itemize}
 \item Lecture~1 supplies only the $43$-parameter functional family $\beta_{\btheta}$ (Cybenko, 1989; Hornik, 1991; Leshno et al., 1993); no LLM is involved
-\item Fitting $\hat{\btheta}$ uses classical trust-region nonlinear least squares through a fourth-order Runge--Kutta solver (\code{CODE/run-L04-sirs-forcing-cpu.py}) in $\approx 17\text{ s}$ on a laptop CPU
+\item Fitting $\hat{\btheta}$ uses classical trust-region nonlinear least squares through a fourth-order Runge--Kutta solver (\code{CODE/run-L04-sirs-forcing-cpu.\{py,jl,R\}}) in $\approx 17\text{ s}$ on a laptop CPU
 \end{itemize}
 \end{frame}
 
@@ -270,10 +292,32 @@ for (i in seq_len(nrow(forcing_df))) {
 Calendar harmonics repeat the average cycle blindly, monotone $\beta(\bz)$ misses larval wash-out and the black-box network lacks $(S,I,R)$ memory, whereas the $43$-parameter \code{SIRS} ansatz tracks Year~3
 \end{frame}
 
+
+\begin{frame}{Visualising out-of-sample Year-3 malaria forecasts}
+In the next figure, we plot \boldimportant{synthetic weekly malaria cases} across Years~1--2 training (Weeks~$1$--$104$) and Year~3 out-of-sample testing (Weeks~$105$--$156$)
+\vfill
+\begin{itemize}
+\item A vertical dashed line at Week~$104$ enters the shaded Year-3 anomaly combining an El Ni\~no rainfall surge with indoor residual spraying and larval wash-out
+\item Calendar Fourier \code{SIRS} (dash-dotted blue), single-layer affine \code{SIRS} (dotted amber) and the unconstrained black-box network $f_{\btheta}(\bz, t)$ (dashed orange) all miss the anomalous peak near $600$ cases
+\item Only the $43$-parameter \code{SIRS} ansatz (solid green) preserves susceptibility depletion and captures both the amplitude and timing of the Year-3 epidemic wave
+\end{itemize}
+\end{frame}
+
 <<forcing-forecast,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_forcing_forecast(use_title = TRUE))
 @
 \maxFrameImage{\Sexpr{knitr::fig_chunk("forcing-forecast", "pdf")}}
+
+
+\begin{frame}{Visualising recovered latent transmission $\beta(\bz(t))$}
+In the next figure, we plot the latent daily transmission rate $\beta(t)$ implied by each fitted model over the same \boldimportant{synthetic} three-year horizon
+\vfill
+\begin{itemize}
+\item Although $\beta(\bz(t))$ is never observed directly during calibration, comparing against the synthetic ground-truth rate (solid dark curve) tests whether each model learns the mechanism
+\item The periodic Fourier ansatz (dash-dotted blue, $P = 5$) and monotone affine ansatz (dotted amber, $P = 6$) miss timing or high-rainfall wash-out drops
+\item Only the $43$-parameter two-layer $\beta_{\btheta}(\bz(t))$ (dashed green) recovers the sharp transmission surges and wash-out drops across training and Year-3 testing
+\end{itemize}
+\end{frame}
 
 <<forcing-beta,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
 print(build_plot_L04_forcing_beta(use_title = TRUE))
@@ -353,7 +397,7 @@ r0_glob <- meta_df$global_R0[1]
 @
 At the disease-free equilibrium, $F = \diag(\beta_1, \dots, \beta_P)$ and $V_{\text{mat}} = \Gamma - M$ (a matrix with non-positive off-diagonal entries and eigenvalues in the open right half-plane, hence an M-matrix with $V_{\text{mat}}^{-1} \ge 0$), giving global threshold $\R_0^{\text{global}} = \rho(F V_{\text{mat}}^{-1}) = \Sexpr{sprintf("%.3f", r0_glob)}$ (van den Driessche \& Watmough, 2002)
 \vfill
-Using illustrative patch $\R_{0,p}$ values and synthetic corridor travel flows, seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.jl} produces
+Using illustrative patch $\R_{0,p}$ values and synthetic corridor travel flows, seeding an outbreak solely in Arba Minch ($45$ cases) and Jinka ($20$ cases) in \code{CODE/run-L04-rift-valley-metapop.\{jl,R,py\}} produces
 \vfill
 \begin{center}
 \footnotesize
@@ -376,6 +420,17 @@ for (i in seq_len(nrow(meta_df))) {
 \end{center}
 \vfill
 Even though Wolaita Sodo ($\R_{0,3}=0.89$) and Addis Ababa ($\R_{0,1}=0.44$) cannot sustain endemic transmission alone, road mobility imports substantial delayed spillover cases
+\end{frame}
+
+
+\begin{frame}{Visualising illustrative Rift Valley spatial spillover}
+In the next figure, we plot infectious prevalence per $1{,}000$ residents across five Rift Valley corridor cities over $160\text{ days}$ using \boldimportant{illustrative parameters and synthetic travel flows}
+\vfill
+\begin{itemize}
+\item Solid curves show patches with local reproductive potential ($\R_{0,p} > 1$): seeded lowlands Jinka (blue, $\R_0 = 2.11$) and Arba Minch (orange, $\R_0 = 1.89$), plus mid-elevation Hawassa (amber, $\R_0 = 1.22$)
+\item Dashed curves show highland sinks ($\R_{0,p} < 1$): Wolaita Sodo (purple, $\R_0 = 0.89$) and Addis Ababa (dark slate, $\R_0 = 0.44$)
+\item Despite lacking local self-sustaining transmission, Wolaita Sodo experiences a visible imported wave peaking shortly after day~$50$ driven solely by road mobility from lowland sources
+\end{itemize}
 \end{frame}
 
 <<metapop,echo=FALSE,fig.width=8.8,fig.height=4.7,out.width='\\textwidth'>>=
@@ -404,10 +459,10 @@ print(build_plot_L04_metapop(use_title = TRUE))
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Case study task} \\
 \hline
-\code{CODE/run-L04-ctmc-check.jl} & $250$-run Gillespie Markov chain vs Runge--Kutta \code{SIR} \\
-\code{CODE/L04-incidence-fitting-audit.R} & Synthetic recovery audit of $\Delta C_w$ vs $I(t_w)$ calibration \\
-\code{CODE/run-L04-sirs-forcing-cpu.py} & Non-autonomous \code{SIRS} $\beta_{\btheta}(\bz(t))$ least-squares fit on CPU \\
-\code{CODE/run-L04-rift-valley-metapop.jl} & $5$-patch Rift Valley metapopulation and $\bone^T M = \bzero^T$ audit \\
+\code{CODE/run-L04-ctmc-check.\{jl,R,py\}} & $250$-run Gillespie Markov chain vs Runge--Kutta \code{SIR} \\
+\code{CODE/L04-incidence-fitting-audit.\{R,jl,py\}} & Synthetic recovery audit of $\Delta C_w$ vs $I(t_w)$ calibration \\
+\code{CODE/run-L04-sirs-forcing-cpu.\{py,jl,R\}} & Non-autonomous \code{SIRS} $\beta_{\btheta}(\bz(t))$ least-squares fit on CPU \\
+\code{CODE/run-L04-rift-valley-metapop.\{jl,R,py\}} & $5$-patch Rift Valley metapopulation and $\bone^T M = \bzero^T$ audit \\
 \code{CODE/plot-L04-forcing.R} & Builds Case Studies~4 and~5 figures in \code{FIGS/} \\
 \code{CODE/plot-L04-metapop.R} & Builds Case Study~6 spatial spillover figure in \code{FIGS/} \\
 \hline

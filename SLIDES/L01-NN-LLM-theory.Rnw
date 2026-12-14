@@ -58,6 +58,8 @@ Looking back from December 2026, January 2020 feels like another era
 \end{itemize}
 \vfill
 Here, I examine where these tools help in the mathematical modelling process, where they fail and how to use them on modest hardware without paid subscriptions
+\vfill
+So I propose that the equivalent course should now be called ``Mathematical modelling in days of LLMs and genAI''
 \end{frame}
 
 
@@ -199,11 +201,11 @@ All material in the course repository is built around realistic constraints
 \begin{frame}{Speaking mathematics rather than machine-learning jargon}
 Machine learning has invented opaque vernacular for standard mathematical objects
 \vfill
-As much as possible, I will use standard mathematical terminology rather than machine-learning jargon
+As much as possible, I use standard mathematical terminology rather than machine-learning jargon
 \begin{itemize}
-\item When a standard object carries a widely used machine-learning label, I will mention that label so you can recognise it in papers and documentation
+\item When a standard object carries a widely used machine-learning label, I mention that label so you can recognise it in papers and documentation
 \vfill
-\item Our reasoning, however, will stay grounded in the underlying mathematical objects rather than the local parlance
+\item Our reasoning, however, stays grounded in the underlying mathematical objects rather than the local parlance
 \end{itemize}
 \vfill
 Stripping away the jargon reveals compositions of familiar linear algebra, multivariable calculus, Markov operators and numerical ODE steps
@@ -263,13 +265,14 @@ Why do classical approximation families struggle when dimension $p$ is large?
 \[
 f(\bx) = \sum_{k=1}^M c_k \phi_k(\bx)
 \]
-\item An \defword{artificial neural network} instead takes one elementary operation (an affine map $W\bx + \bb$ followed by a simple 1D non-linear curve on each coordinate) and \textbf{composes it repeatedly}
+\item An \defword{artificial neural network} instead takes one elementary operation (an affine map $W\bx + \bb$ followed by a simple 1D nonlinear curve on each coordinate) and \textbf{composes it repeatedly}
 \[
 f_\theta(\bx) = \big(f_L \circ f_{L-1} \circ \cdots \circ f_1\big)(\bx)
 \]
 \end{itemize}
 \vfill
-\textbf{Why the word ``neural''?} In the 1940s and 1950s, early researchers drew loose inspiration from biological nerve cells summing signals across synapses. Just as aeroplanes fly with fixed wings rather than flapping feathers, modern neural networks are pure numerical linear algebra, not brain simulations
+\textbf{Why the word ``neural''?} In the 1940s and 1950s, early researchers drew loose inspiration from biological nerve cells summing signals across synapses.
+Modern neural networks are pure numerical linear algebra, not brain simulations
 \end{frame}
 
 
@@ -324,12 +327,12 @@ The same linear algebra and calculus govern both regimes, even though you train 
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Building blocks -- Single units and non-linearities}
+\SSsubsection{Building blocks -- Single units and nonlinearities}
 
 \begin{frame}{Affine hyperplanes and threshold units}
 McCulloch and Pitts (1943) and Rosenblatt (1957) motivated early neural models via stylised threshold units
 \vfill
-Stripped of biological metaphor, the basic building block is an \defword{affine functional} on $\IR^p$ followed by a scalar non-linearity
+Stripped of biological metaphor, the basic building block is an \defword{affine functional} on $\IR^p$ followed by a scalar nonlinearity
 \vfill
 Given an input vector $\bx = (x_1, \ldots, x_p)^T \in \IR^p$, a weight vector $\bw \in \IR^p$ and a scalar shift $b \in \IR$, the zero locus
 \[
@@ -344,13 +347,12 @@ is an \defword{affine hyperplane} with normal vector $\bw$, partitioning $\IR^p$
 \label{def:single-unit}
 Given an input vector $\bx \in \IR^p$, a \defword{scalar neural unit} (\emph{artificial neuron} in ML parlance) is parametrised by $\bw \in \IR^p$ and $b \in \IR$ and evaluates
 \[
-z = \bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR \qquad
-a = \sigma(z) = \sigma\big(\bw^T \bx + b\big) \in \IR
+a = \sigma\left(\bw^T \bx + b\right)
 \]
-where $\sigma: \IR \to \IR$ is a chosen scalar non-linear function
+where $\sigma: \IR \to \IR$ is a chosen scalar nonlinear function and $\bw^T \bx + b = \sum_{j=1}^p w_j x_j + b \in \IR$
 \end{importantdefinition}
 \vfill
-Introducing homogeneous coordinates $\hat{\bx} = (\bx^T, 1)^T \in \IR^{p+1}$ and $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ reduces the affine functional to the standard Euclidean inner product $z = \hat{\bw}^T \hat{\bx}$
+Using homogeneous coordinates $\hat{\bx} = (\bx^T, 1)^T \in \IR^{p+1}$ and $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ reduces the affine functional to the standard Euclidean inner product $z = \hat{\bw}^T \hat{\bx}$
 \end{frame}
 
 
@@ -378,8 +380,9 @@ Introducing homogeneous coordinates $\hat{\bx} = (\bx^T, 1)^T \in \IR^{p+1}$ and
 \end{frame}
 
 
-\begin{frame}{Standard coordinate-wise non-linearities}
-\begin{definition}[Entrywise scalar non-linearities]
+\begin{frame}{Standard coordinate-wise nonlinearities}
+\begin{definition}[Entrywise scalar nonlinearities]
+\label{def:nonlinearities}
 For a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar function $\sigma: \IR \to \IR$ acts \defword{entrywise}: $[\sigma(Z)]_{ij} = \sigma(z_{ij})$. Common choices include
 \begin{itemize}
 \item \defword{Heaviside step}: $H(z) = \11_{\{z > 0\}}$, discontinuous with zero derivative for $z \neq 0$
@@ -388,6 +391,18 @@ For a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar function $\sigm
 \item \defword{Gaussian-gated linear} ($\GELU$, Hendrycks \& Gimpel, 2016; standard in LLMs): $\GELU(z) = z\,\Phi(z)$, where $\Phi$ is the $\N(0,1)$ cumulative distribution function, providing a $C^\infty$ smoothing of $z_+$
 \end{itemize}
 \end{definition}
+\end{frame}
+
+
+\begin{frame}{Visualising the four scalar nonlinearities}
+In the next figure, we plot the four scalar activation functions of \defref{def:nonlinearities} across the pre-image interval $z \in [-4, 4]$
+\vfill
+\begin{itemize}
+\item Top left: the \boldimportant{Heaviside step} $H(z)$, jumping discontinuously from $0$ to $1$ at $z = 0$
+\item Top right: the \boldimportant{rectified linear} unit $\max(0, z)$, zero for $z \le 0$ and affine with slope $1$ for $z > 0$
+\item Bottom left: the \boldimportant{logistic} sigmoid $1/(1 + \mathrm{e}^{-z})$, smoothly mapping $\IR$ into $(0, 1)$
+\item Bottom right: the \boldimportant{Gaussian-gated GELU} $z\Phi(z)$, tracking $\max(0, z)$ smoothly with a small negative dip below $z = 0$
+\end{itemize}
 \end{frame}
 
 
@@ -478,7 +493,7 @@ Adding the middle two inequalities yields $w_1 + w_2 + 2b > 0$; since $b \le 0$,
 %%%%%%%%%%%%%%%%%%%
 \SSsubsection{Stacking layers and approximating functions}
 
-\begin{frame}{Composing affine maps with coordinate-wise non-linearities}
+\begin{frame}{Composing affine maps with coordinate-wise nonlinearities}
 \begin{center}
 \begin{tikzpicture}[scale=0.80, every node/.style={transform shape}, >=Latex]
   \foreach \idx/\y/\lbl in {1/2.0/x_1, 2/0.7/x_2, 3/-1.1/x_{p_0}} {
@@ -538,7 +553,7 @@ Mathematically, it makes more sense to think of the action of a network as a \de
 \end{frame}
 
 
-\begin{frame}{Solving XOR: setup and two-layer network (1/5)}
+\begin{frame}{Solving XOR (1/5): setup and two-layer network}
 Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
 \vfill
 \begin{columns}[c]
@@ -591,14 +606,14 @@ Decompose $f_\theta = f_2 \circ f_1$ ($L = 2$, widths $2, 2, 1$) into four steps
 \end{frame}
 
 
-\begin{frame}{Solving XOR: step 1, first affine transformation (2/5)}
+\begin{frame}{Solving XOR (2/5): step 1, first affine transformation}
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
-\bz^{(1)} = W^{(1)} \bx + \bb^{(1)} \qquad
-X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \;\;
-W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \;\;
-\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix} \qquad
-Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \;
+W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \;
+\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix}
+\;\text{ with }\; \bz^{(1)} = W^{(1)} \bx + \bb^{(1)}
+\implies Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]}
 \vfill
 \begin{center}
@@ -645,7 +660,7 @@ Since $\rank(W^{(1)}) = 1$, all four points collapse onto the line $z_2^{(1)} = 
 \end{frame}
 
 
-\begin{frame}{Solving XOR: step 2, first non-linear function (3/5)}
+\begin{frame}{Solving XOR (3/5): step 2, first nonlinear function}
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
 \ba^{(1)} = \sigma_1\big(\bz^{(1)}\big) \quad\text{with}\quad \sigma_1(z) = \max(0, z) \qquad\quad
@@ -696,13 +711,13 @@ Replacing negative coordinates by $0$ moves $(0, -1)$ up to $(0, 0)$ and fixes $
 \end{frame}
 
 
-\begin{frame}{Solving XOR: step 3, second affine transformation (4/5)}
+\begin{frame}{Solving XOR (4/5): step 3, second affine transformation}
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
-z^{(2)} = W^{(2)} \ba^{(1)} + b^{(2)} \qquad
 W^{(2)} = \begin{pmatrix} 2 & -4 \end{pmatrix} \;\;
-b^{(2)} = -1 \qquad
-\bz^{(2)} = A^{(1)}\big(W^{(2)}\big)^T - \11_4 =
+b^{(2)} = -1
+\;\text{ with }\; z^{(2)} = W^{(2)} \ba^{(1)} + b^{(2)}
+\implies \bz^{(2)} = A^{(1)}\big(W^{(2)}\big)^T - \11_4 =
 \begin{pmatrix} -1 \\ 1 \\ 1 \\ -1 \end{pmatrix}
 \]}
 \vfill
@@ -750,7 +765,7 @@ Both $(0, 0)$ and $(2, 1)$ lie on $2a_1^{(1)} - 4a_2^{(1)} - 1 = -1$, so they co
 \end{frame}
 
 
-\begin{frame}{Solving XOR: step 4, second non-linear function (5/5)}
+\begin{frame}{Solving XOR (5/5): step 4, second nonlinear function}
 {\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
 \[
 \hat{y} = \sigma_2\big(z^{(2)}\big) \quad\text{with}\quad \sigma_2(z) = \max(0, z) \qquad\quad
@@ -798,11 +813,13 @@ Applying $\sigma_2(z) = \max(0, z)$ (or the Heaviside function $H$) maps $-1 \ma
 \begin{frame}{Feedforward network in vector form}
 \begin{importantdefinition}[Feedforward neural network]
 \label{def:mlp}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}%
 Fix a number of layers $L \in \IN_+$ (the \defword{depth}), an input dimension $p_0 \in \IN_+$ and a number of scalar units (\emph{neurons}) $p_\ell \in \IN_+$ in each layer $\ell \in \{1, \ldots, L\}$ (the layer \defword{widths}). With $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$, $\bb^{(\ell)} \in \IR^{p_\ell}$ and entrywise map $\sigma_\ell : \IR \to \IR$, define $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$ by
 \[
 f_\ell(\bu) = \sigma_\ell\big(W^{(\ell)} \bu + \bb^{(\ell)}\big)
 \]
-A \defword{feedforward neural network} is the composition $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$
+A \defword{feedforward neural network} is the composition\par\vspace{4pt}
+{\centering $\displaystyle f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$\par}
 \end{importantdefinition}
 \vfill
 \begin{itemize}
@@ -826,7 +843,7 @@ Setting $A^{(0)} = X$, we write $Z^{(\ell)} = A^{(\ell-1)} (W^{(\ell)})^T + \11_
 \end{frame}
 
 
-\begin{frame}{Why non-linearity is mandatory: collapse and rank bottleneck}
+\begin{frame}{Why nonlinearity is mandatory: collapse and rank bottleneck}
 What happens if every $\sigma_\ell$ is the identity map on $\IR^{p_\ell}$?
 \vfill
 \begin{importanttheorem}[Affine collapse and rank bound]
@@ -842,7 +859,7 @@ In words, composing $100$ purely affine layers adds zero expressive power beyond
 \end{frame}
 
 
-\begin{frame}{Example by hand: collapsing a 2-layer linear network}
+\begin{frame}{Example: collapsing a 2-layer linear network}
 \textbf{Problem:} consider a 2-layer linear network mapping $\IR^3 \to \IR^2 \to \IR^3$ ($\sigma_1 = \sigma_2 = \mathrm{id}$) with
 \[
 W^{(1)} = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix} \qquad
@@ -869,7 +886,7 @@ W &= W^{(2)} W^{(1)} =
 \end{frame}
 
 
-\begin{frame}{Example by hand: verifying the rank bottleneck}
+\begin{frame}{Example: verifying the rank bottleneck}
 Although $W \in \M_3$ is a $3 \times 3$ matrix, \thmref{th:affine-collapse} guarantees that because the hidden layer has width $p_1 = 2$
 \[
 \rank(W) \le \min(3, 2, 3) = 2 < 3
@@ -885,13 +902,13 @@ we see that $R_1 + R_2 = (2 - 1,\; 5 - 2,\; -1 + 1) = (1, 3, 0) = R_3$. Since $R
 
 
 \begin{frame}{How $\max(0, z)$ (ReLU) breaks the rank bound on XOR}
-In our XOR example, the hidden affine matrix before $\sigma$ (\emph{pre-activation} in ML parlance) was
+In the XOR example, the hidden affine matrix before $\sigma$ (\emph{pre-activation} in ML parlance) is
 \[
 Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]
 Here column $2$ equals $(\text{column } 1) - \11_4$, so no affine combination of the columns of $Z^{(1)}$ can yield $\by = (0, 1, 1, 0)^T$
 \vfill
-Applying $\max(0, z)$ zeroed out only the $-1$ entry in row $1$, producing
+Applying $\max(0, z)$ zeroes out only the $-1$ entry in row $1$, producing
 \[
 A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]
@@ -916,6 +933,23 @@ Read the hypotheses with a mathematician's eye
 \end{enumerate}
 \end{frame}
 
+\begin{frame}{Example: approximating a synthetic SIR curve on $K = [0, 42]$}
+To illustrate \thmref{th:universal-approx}, consider a synthetic SIR ODE trajectory on $[0, 80]$ days ($\Delta t = 0.5$, $N = 10\,000$, $I(0) = 25$, $R(0) = 0$, $\beta = 0.42\text{ day}^{-1}$, $\gamma = 0.14\text{ day}^{-1}$, $\R_0 = 3$)
+\[
+S' = -\frac{\beta S I}{N} \qquad
+I' = \frac{\beta S I}{N} - \gamma I \qquad
+R' = \gamma I
+\]
+\vfill
+\begin{itemize}
+\item \textbf{Network fitted on $K = [0, 42]$}: placing $m \in \{4, 18\}$ evenly spaced interior knots $0 < k_1 < \cdots < k_m < 42$, we fit a two-layer $\max(0, z)$ spline by ridge-stabilised least squares (\code{CODE/L01-mlp-piecewise-demo.\{R,jl,py\}})
+\[
+f_m(t) = c_0 + c_1 t + \sum_{j=1}^m w_j \max(0, t - k_j)
+\]
+\item \textbf{What the next figure shows}: on $K$, $\sup_{t \in K} |I(t) - f_m(t)|$ drops from $251$ ($m = 4$) to $17.5$ ($m = 18$); for $t > k_m$, every hinge is active, so $f_m(t)$ extrapolates linearly with negative slope and crosses $I = 0$ (day $48.5$ for $m = 4$, day $51$ for $m = 18$)
+\end{itemize}
+\end{frame}
+
 
 <<piecewise-sir,echo=FALSE,fig.width=8.8,fig.height=4.7>>=
 print(build_plot_L01_piecewise_sir(output_dir = "../OUTPUT", use_title = TRUE))
@@ -931,7 +965,7 @@ print(build_plot_L01_piecewise_sir(output_dir = "../OUTPUT", use_title = TRUE))
 \begin{frame}{What ``training a neural network'' actually means}
 Popular articles speak of a neural network ``learning'' as if software gradually acquired human insight
 \vfill
-Mathematically, nothing mysterious happens once the layer widths $p_0, \ldots, p_L$ and scalar non-linearity $\sigma$ are chosen
+Mathematically, nothing mysterious happens once the layer widths $p_0, \ldots, p_L$ and scalar nonlinearity $\sigma$ are chosen
 \begin{enumerate}
 \item Every entry of every matrix $W^{(\ell)}$ and shift vector $\bb^{(\ell)}$ is just an unknown real number collected into one long vector $\theta \in \IR^P$
 \item We measure how badly $f_\theta(\bx_i)$ misses the known target $\by_i$ across the training dataset
@@ -996,7 +1030,63 @@ Two standard choices of point-wise discrepancy $\ell$ arise from maximum likelih
 \begin{itemize}
 \item \textbf{Squared Euclidean norm} $\ell(\hat{\by}, \by) = (1/2)\|\hat{\by} - \by\|_2^2$ for continuous regression under additive Gaussian noise
 \vfill
-\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp$ belongs to the open probability simplex $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance, equal to $\mathrm{KL}(\by \,\|\, \bp) = \sum_{c=1}^C y_c \ln(y_c/p_c)$ up to the constant entropy of $\by$)
+\item \textbf{Negative multinomial log-likelihood} $\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c$ when $\bp$ belongs to the open probability simplex $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ over $C$ discrete classes (\emph{cross-entropy loss} in ML parlance; linked to Kullback--Leibler divergence in \defref{def:kl})
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Kullback--Leibler divergence}
+Let $\Delta_{C-1} = \{\bq \in \IRplus^C : \sum_{c=1}^C q_c = 1\}$ be the closed probability simplex and $\mathring{\Delta}_{C-1} = \{\bp \in \IR_{>0}^C : \sum_{c=1}^C p_c = 1\}$ its interior
+\vfill
+\begin{importantdefinition}[Kullback--Leibler divergence; Kullback and Leibler, 1951]
+\label{def:kl}
+For $\bq \in \Delta_{C-1}$ and $\bp \in \mathring{\Delta}_{C-1}$, the \defword{Kullback--Leibler (KL) divergence} (or \emph{relative entropy}) from $\bp$ to $\bq$ is
+\[
+\mathrm{KL}(\bq \,\|\, \bp) = \sum_{c=1}^C q_c \ln\!\left(\frac{q_c}{p_c}\right)
+\]
+with the convention $0 \ln 0 = 0$
+\end{importantdefinition}
+\vfill
+In words, $\mathrm{KL}(\bq \,\|\, \bp)$ measures the expected log-likelihood ratio between a reference distribution $\bq$ and a model distribution $\bp$ when outcomes are drawn from $\bq$
+\end{frame}
+
+
+\begin{frame}{Properties of Kullback--Leibler divergence}
+\begin{property}[Divergence, not a metric]
+\label{prop:kl-properties}
+For all $\bq \in \Delta_{C-1}$ and $\bp \in \mathring{\Delta}_{C-1}$
+\begin{itemize}
+\item \textbf{Nonnegativity}: $\mathrm{KL}(\bq \,\|\, \bp) \ge 0$, with equality if and only if $\bp = \bq$
+\item \textbf{Asymmetry}: $\mathrm{KL}(\bq \,\|\, \bp) \neq \mathrm{KL}(\bp \,\|\, \bq)$ in general, and $\mathrm{KL}(\bq \,\|\, \bp) \to +\infty$ if $q_c > 0$ while $p_c \to 0^+$
+\end{itemize}
+\end{property}
+\vfill
+\begin{itemize}
+\item \textbf{Proof sketch of nonnegativity}: since $\ln$ is strictly concave, Jensen's inequality over $S = \{c : q_c > 0\}$ gives
+\[
+-\mathrm{KL}(\bq \,\|\, \bp) = \sum_{c \in S} q_c \ln\!\left(\frac{p_c}{q_c}\right) \le \ln\!\left(\sum_{c \in S} p_c\right) \le \ln 1 = 0
+\]
+with equality if and only if $S = \{1, \ldots, C\}$ and $p_c = q_c$ for every $c$
+\vfill
+\item \textbf{Practical meaning of asymmetry}: minimising $\mathrm{KL}(\bq \,\|\, \bp)$ over $\bp$ strongly penalises assigning $p_c \approx 0$ to any event with $q_c > 0$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{From cross-entropy to Kullback--Leibler divergence}
+Expanding the logarithm in \defref{def:kl} for a target $\by \in \Delta_{C-1}$ and a predicted distribution $\bp \in \mathring{\Delta}_{C-1}$ yields
+\[
+\ell(\bp, \by) = -\sum_{c=1}^C y_c \ln p_c = \mathrm{KL}(\by \,\|\, \bp) - \sum_{c=1}^C y_c \ln y_c
+\]
+\vfill
+\begin{itemize}
+\item The term $-\sum_{c=1}^C y_c \ln y_c \ge 0$ is the entropy of $\by$ and does not depend on the network parameters $\theta$
+\vfill
+\item Minimising negative multinomial log-likelihood $\ell(f_\theta(\bx), \by)$ over $\theta$ is therefore equivalent to minimising $\mathrm{KL}(\by \,\|\, f_\theta(\bx))$
+\vfill
+\item For a one-hot class label $\by = \be_k$ ($y_k = 1$, $y_c = 0$ for $c \neq k$), the entropy term vanishes and $\ell(\bp, \be_k) = \mathrm{KL}(\be_k \,\|\, \bp) = -\ln p_k$
+\vfill
+\item Later in this lecture, $\mathrm{KL}$ reappears both in next-token log-likelihood training and as a regulariser $\mathrm{KL}(\pi_\theta \,\|\, \pi_{\text{ref}})$ during preference alignment
 \end{itemize}
 \end{frame}
 
@@ -1059,15 +1149,8 @@ Following Robbins and Monro (1951), we draw a small uniform subsample $B_t \subs
 \]
 updating parameters via $\theta^{(t+1)} = \theta^{(t)} - \eta_t \hat{\bg}_t$ with step size $\eta_t > 0$ (or adaptive variants such as Adam, Kingma \& Ba, 2015, rescaling coordinates by exponential moving averages of past gradients and their squares)
 \vfill
-Note that $\theta \mapsto \L(\theta)$ is \textbf{non-convex} ($p_1! \cdots p_{L-1}!$ permutation-symmetric critical points), so convergence guarantees are local (illustrated next on a synthetic SIR curve)
+Note that $\theta \mapsto \L(\theta)$ is \textbf{non-convex} ($p_1! \cdots p_{L-1}!$ permutation-symmetric critical points), so convergence guarantees are local
 \end{frame}
-
-
-<<gd-loss,echo=FALSE,fig.width=8.5,fig.height=4.5>>=
-print(build_plot_L01_gd_loss(output_dir = "../OUTPUT", use_title = TRUE))
-@
-
-\maxFrameImage{\Sexpr{knitr::fig_chunk("gd-loss", "pdf")}}
 
 
 %%%%%%%%%%%%%%%%%%%
@@ -1082,7 +1165,8 @@ print(build_plot_L01_gd_loss(output_dir = "../OUTPUT", use_title = TRUE))
 \SSsubsection{Motivation -- What a language model is and does}
 
 \begin{frame}{From numbers to words: what is a language model?}
-Everything in \secref{sec:nn} mapped a numeric vector $\bx \in \IR^p$ to a numeric vector $\hat{\by} \in \IR^q$. How does a neural network appear to read questions and write prose or R code?
+Everything in \secref{sec:nn} maps a numeric vector $\bx \in \IR^p$ to a numeric vector $\hat{\by} \in \IR^q$.
+How does a neural network appear to read questions and write prose or R code?
 \vfill
 A \defword{language model} is a probability model over text built around one elementary task, \textbf{predicting the next piece of text given everything written so far}
 \vfill
@@ -1171,7 +1255,7 @@ Because merges follow empirical corpus frequency, strings abundant in the traini
 
 
 \begin{frame}{Consequence 1: numbers and equations fragment arbitrarily}
-Let us inspect what the $V = 200{,}000$ subword alphabet (\code{o200k\_base}, run in \code{CODE/L01-tokenisation-demo.py}) produces on the parameter string
+Let us inspect what the $V = 200{,}000$ subword alphabet (\code{o200k\_base}, run in \code{CODE/L01-tokenisation-demo.\{py,R,jl\}}) produces on the parameter string
 \[
 \code{N = 128543, beta = 0.428571}
 \]
@@ -1193,7 +1277,7 @@ Observe the mathematical consequence: to the network, \code{428} is merely symbo
 
 
 \begin{frame}{Consequence 2: unequal sequence length $n$ across human scripts}
-In \code{CODE/L01-tokenisation-demo.py}, we encode the \textbf{same} sentence (\emph{``Confirmed malaria cases in Arba Minch rose sharply after the rainy season.''}) across scripts and notation
+In \code{CODE/L01-tokenisation-demo.\{py,R,jl\}}, we encode the \textbf{same} sentence (\emph{``Confirmed malaria cases in Arba Minch rose sharply after the rainy season.''}) across scripts and notation
 \vfill
 \begin{center}
 \renewcommand{\arraystretch}{1.16}
@@ -1212,6 +1296,17 @@ Numeric parameters & $56$ & $56$ & $29$ & $29$ \\
 \end{center}
 \vfill
 Because Fidel characters use $3$ UTF-8 bytes and had a tiny share in web \emph{corpora}, Amharic requires $n = 107$ indices vs $n = 15$ in English: \textbf{over $7\times$ slower generation and $(107/15)^2 \approx 51\times$ larger $n \times n$ pairwise matrices} on the same laptop
+\end{frame}
+
+
+\begin{frame}{Visualising subword length $n$ across scripts}
+In the next figure, we plot raw Unicode character counts alongside encoded subword sequence lengths $n$ for the five test strings of \code{CODE/L01-tokenisation-demo.\{py,R,jl\}}
+\vfill
+\begin{itemize}
+\item Light blue bars show character counts, while dark blue and orange bars show subword length $n$ under alphabet sizes $V = 200\text{k}$ and $V = 100\text{k}$
+\item Latin prose and standard LaTeX equations compress strongly ($74 \to 15$ in English; $90 \to 42$ for the SIR system), whereas Amharic expands ($59 \to 107$ at $V = 200\text{k}$ and $59 \to 143$ at $V = 100\text{k}$)
+\item Numeric parameters compress far less than English prose ($56 \to 29$, roughly $2$ characters per subword vs $5$ in English) because multi-digit clusters merge inconsistently
+\end{itemize}
 \end{frame}
 
 
@@ -1271,7 +1366,7 @@ Any joint probability mass function on sequences $(t_1, \ldots, t_n) \in \{1, \l
 \begin{itemize}
 \item Classical $m$th-order Markov models truncate history to $m$ steps, requiring $V^m$ transition rows: already for $V = 50{,}000$ and $m = 4$, $V^m \approx 6.25 \times 10^{18}$ parameters
 \vfill
-\item Instead of storing a transition table, an \defword{autoregressive language model} learns a smooth parametric map
+\item Instead of storing a transition table, a parametric sequence model (formally an autoregressive model, \defref{def:ar-model}) learns a smooth map
 \[
 f_\theta : \{1, \ldots, V\}^{k-1} \longrightarrow \mathring{\Delta}_{V-1} = \left\{ \bp \in \IR_{>0}^V : \sum_{j=1}^V p_j = 1 \right\}
 \]
@@ -1321,7 +1416,7 @@ The exact same long-range coupling appears in mathematical modelling code: when 
 \item \textbf{The 2017 shift (\emph{Attention Is All You Need}, Vaswani et al.)}: discard sequential squashing completely. Let every position $i$ look directly back at \textbf{all} earlier positions $1, \ldots, i$ at once and form a \textbf{context-dependent weighted average} of their vectors
 \end{itemize}
 \vfill
-That architecture is the \defword{Transformer} (Vaswani et al., 2017; the ``T'' in GPT, generative pre-trained transformer, and the core engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with non-negative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
+That architecture is the \defword{Transformer} (Vaswani et al., 2017; the ``T'' in GPT, generative pre-trained transformer, and the core engine inside Llama, Qwen, Claude and Gemini). Mathematically, a weighted average with nonnegative weights summing to $1$ is multiplication by a \textbf{row-stochastic matrix}
 \end{frame}
 
 
@@ -1395,6 +1490,22 @@ Look at the matrix structure of $P(X)$
 \end{frame}
 
 
+\begin{frame}{Reading causal self-attention (\defref{def:self-attention}) in words}
+In words, \defref{def:self-attention} updates each sequence position $i \in \{1, \ldots, n\}$ as follows
+\vfill
+\begin{itemize}
+\item \textbf{Compare with the past ($Q K^T / \sqrt{d_k}$)}: position $i$ scores how well its query $\bq_i$ matches the key $\bk_j$ of every position $j$, rescaled by $1/\sqrt{d_k}$ to keep scores $O(1)$
+\vfill
+\item \textbf{Forbid peeking ahead (causal mask $M$)}: setting $M_{ij} = -\infty$ for $j > i$ forces $e^{-\infty} = 0$, so position $i$ only sees itself and earlier tokens $1, \ldots, i$
+\vfill
+\item \textbf{Normalise into weights ($P(X)$)}: applying $\softmax_1$ across row $i$ converts the unmasked scores into nonnegative weights summing to $1$.
+Contrary to a fixed Markov transition matrix, $P(X)$ is recomputed from the current state $X$ itself (\textbf{self}-attention)
+\vfill
+\item \textbf{Form a context-weighted average ($\A(X) = P(X)V$)}: row $i$ of $\A(X)$ blends the past value vectors $\bv_1, \ldots, \bv_i$ using row $i$ of $P(X)$, pulling the most relevant prior context directly into position $i$
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{Parallel low-rank subspaces (multi-head operators)}
 A single matrix $P(X)$ gives one convex weight distribution per row, yet position $i$ may depend simultaneously on a subject, a prior symbol and a delimiter
 \vfill
@@ -1406,7 +1517,24 @@ with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and $W_O^{(h)} \in \M_{d_
 \vfill
 Forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ takes $O(n^2 d)$ operations and $O(n^2)$ memory (quadratic in $n$)
 \vfill
-Next, \code{CODE/L01-attention-markov-demo.py} illustrates this lower-triangular matrix on a \boldimportant{synthetic} planar-rotation example
+Next, \code{CODE/L01-attention-markov-demo.\{py,R,jl\}} illustrate this lower-triangular matrix on a \boldimportant{synthetic} planar-rotation example
+\end{frame}
+
+
+\begin{frame}{How to read the synthetic self-attention matrix $P(X)$}
+The next figure plots $P(X) \in \M_{7,7}$ for the synthetic $7$-symbol sequence ``\code{If} $\R_0 > 1$ \code{then} $I(t)$ \code{grows}'' (embedding dimension $d = 8$, query/key dimension $d_k = 6$), with threshold symbols and implication connectors placed in two subspaces plus $SO(2)$ positional rotations
+\vfill
+\begin{itemize}
+\item \textbf{Read horizontally, row by row}: row $i$ is the current token being updated, column $j$ is the source token and every row sums to $1$ (darker tiles indicate larger weights)
+\vfill
+\item \textbf{Strict upper triangle is $0$}: every cell with $j > i$ is identically $0$ due to the causal mask $M$ (so row $1$, \code{If}, places weight $1.00$ on itself), whereas \code{0.00} at $(7, 4)$ is a rounded strictly positive entry ($0.0018$)
+\vfill
+\item \textbf{Concrete example (row $5$, \code{then})}: reading across row $5$ gives the convex combination
+\[
+\big[\A(X)\big]_{5,:} \approx 0.25\,\bv_1^T + 0.15\,\bv_2^T + 0.14\,\bv_3^T + 0.09\,\bv_4^T + 0.37\,\bv_5^T
+\]
+Notice the $0.25$ look-back weight from \code{5: then} to \code{1: If} (shared implication subspace) despite three intervening symbols
+\end{itemize}
 \end{frame}
 
 
@@ -1515,19 +1643,105 @@ Turning that base predictor into a conversational assistant adds two much cheape
 \end{frame}
 
 
+\begin{frame}{What does ``autoregressive'' mean mathematically?}
+The term \defword{autoregressive} (\emph{auto}: self; \emph{regression}: prediction from covariates) originates in discrete-time stochastic modelling, where a series is regressed on its own past values (Yule, 1927; Walker, 1931)
+\vfill
+\begin{definition}[Linear autoregressive process $\mathrm{AR}(p)$]
+\label{def:ar-p}
+A real-valued discrete-time process $(Y_k)_{k \in \IZ}$ is an \defword{autoregressive process of order $p$} if
+\[
+Y_k = c + \sum_{j=1}^p \phi_j Y_{k-j} + \varepsilon_k
+\]
+where $c, \phi_1, \ldots, \phi_p \in \IR$ are fixed parameters and $(\varepsilon_k)$ is zero-mean white noise
+\end{definition}
+\vfill
+In words, the conditional law of $Y_k$ given its history $(Y_{k-1}, \ldots, Y_{k-p})$ is determined by a fixed parametric rule plus a fresh random draw $\varepsilon_k$
+\end{frame}
+
+
+\begin{frame}{From linear $\mathrm{AR}(p)$ to autoregressive sequence models}
+To model discrete sequences $(T_1, \ldots, T_n) \in \{1, \ldots, V\}^n$, we replace the linear combination on $\IR$ and additive noise $\varepsilon_k$ by a nonlinear parametric map into the simplex $\mathring{\Delta}_{V-1}$ (Bengio et al., 2003)
+\vfill
+\begin{importantdefinition}[Autoregressive sequence model]
+\label{def:ar-model}
+A parametric family of distributions on $\{1, \ldots, V\}^n$ is \defword{autoregressive} if it factors through the chain rule as
+\[
+p_\theta(t_1, \ldots, t_n) = \prod_{k=1}^n p_\theta\big(t_k \,\big|\, t_1, \ldots, t_{k-1}\big)
+\]
+where a \textbf{single} parameter vector $\theta \in \IR^P$ defines the conditional law $p_\theta(\cdot \mid t_1, \ldots, t_{k-1}) \in \mathring{\Delta}_{V-1}$ for every step $k$
+\end{importantdefinition}
+\vfill
+In a Transformer LLM, $p_\theta(\cdot \mid t_1, \ldots, t_{k-1}) = \softmax_T(W_{\text{out}} \bx_{k-1}^{(L)})$: each newly sampled token $t_k$ is fed back into the prefix to generate $t_{k+1}$
+\end{frame}
+
+
+\begin{frame}{Autoregressive models vs Markov models}
+Formally, $\mathrm{AR}(p)$ is $p$th-order Markov on $\IR$ and an LLM with window $N_{\max}$ is a Markov chain of order $N_{\max}$ on $\{1, \ldots, V\}$.
+Yet they differ sharply from the finite-order Markov chains (Markov, 1913; trans. 2006) and operators used earlier
+\vfill
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Feature & Classical $m$th-order Markov chain & Autoregressive Transformer (\defref{def:ar-model}) \\
+\midrule
+Memory & Fixed small lag $m$ (forgets $t_{k-m-1}$) & Full prefix $t_1, \ldots, t_{k-1}$ ($k \le N_{\max}$) \\
+Parameters & Table $P \in \M_{V^m, V}$ ($O(V^{m+1})$) & Shared smooth map $f_\theta$, fixed $\theta \in \IR^P$ \\
+Unseen prefix & Zero or ad hoc smoothing & Generalises via geometry in $\IR^d$ \\
+Transition law & Fixed matrix $P$ across steps & Nonlinear law $p_\theta(\cdot \mid t_1, \ldots, t_{k-1})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+Note also the role of $P(X)$ in \defref{def:self-attention}: $P(X) \in \M_{nn}$ mixes token vectors \textbf{inside} one layer for a fixed prefix, whereas the autoregressive process samples a new symbol $T_k$ at each step $k$
+\end{frame}
+
+
+\begin{frame}{Why use autoregressive models for LLMs?}
+Why shift from low-order Markov chains to autoregressive Transformers?
+\vfill
+\begin{enumerate}
+\item \textbf{No short-memory truncation}: by the chain rule, every token can condition on the full prefix (so a definition at line~12 can govern line~90)
+\vfill
+\item \textbf{Tractable, parallel training}: negative log-likelihood splits additively as
+\[
+-\ln p_\theta(t_1, \ldots, t_n) = -\sum_{k=1}^n \ln p_\theta\big(t_k \,\big|\, t_1, \ldots, t_{k-1}\big)
+\]
+With the causal mask $M$, all $n$ terms are evaluated in one parallel forward pass, avoiding intractable normalising constants
+\vfill
+\item \textbf{Open-ended generation}: feeding each sampled symbol $t_k$ back into the prefix generates texts of any length until $t_{\text{EOS}}$
+\end{enumerate}
+\vfill
+\textbf{Trade-off}: generation is strictly sequential (Lecture~02) and early mistakes feed back into all subsequent steps
+\end{frame}
+
+
 \begin{frame}{Autoregressive generation and temperature asymptotics}
-At forward evaluation time (\emph{inference} in ML parlance), parameters $\theta$ are frozen and generation iterates over $k = m+1, m+2, \ldots$
+At forward evaluation time (\emph{inference} in ML parlance), given a prompt $(t_1, \ldots, t_m)$ and frozen parameters $\theta$, generation iterates over $k = m+1, m+2, \ldots$
 \begin{enumerate}
 \item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$
 \item Optionally zero out tail indices outside the smallest set $S_p$ with $\sum_{j \in S_p} p_j^{(k)} \ge p$ and renormalise (\emph{nucleus truncation}; Holtzman et al., 2020)
 \item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the sequence and stop at the end-of-sequence symbol $t_{\text{EOS}}$
 \end{enumerate}
 \vfill
-Assuming a unique maximum coordinate $z_{j^\star}$ (illustrated next on synthetic scores over $5$ candidate symbols), the extreme limits in $T > 0$ are
+Assuming a unique maximum coordinate $z_{j^\star}$, the extreme limits in $T > 0$ are
 \begin{align*}
 \lim_{T \to 0^+} \softmax_T(\bz) &= \be_{j^\star} \quad (\text{deterministic step-wise mode}) \\
 \lim_{T \to \infty} \softmax_T(\bz) &= (1/V)\,\11_V \quad (\text{maximum-entropy uniform distribution})
 \end{align*}
+\end{frame}
+
+
+\begin{frame}{Effect of temperature $T$ on a synthetic score vector}
+In the next figure, we plot the Boltzmann--Gibbs distribution $\bp(\bz) = \softmax_T(\bz)$ for the \boldimportant{synthetic} vector $\bz = (2.6, 1.7, 1.1, 0.2, -1)^T$ over five candidate symbols ($I(t)$, $S(t)$, $R_0$, $\beta$ and \code{noise})
+\vfill
+\begin{itemize}
+\item Three panels compare $T = 0.15$ (Shannon entropy $H = 0.02\text{ nats}$), $T = 0.75$ ($H = 0.94\text{ nats}$) and $T = 2.50$ ($H = 1.50\text{ nats}$)
+\item At $T = 0.15$, all plotted probability mass concentrates on the highest-scoring token $I(t)$ ($p_1 = 1.00$), approaching the deterministic $\be_{j^\star}$ limit
+\item Raising $T$ flattens the distribution across lower-scoring symbols: at $T = 2.50$, $I(t)$ drops to $0.35$ while the spurious token \code{noise} gains $8\%$ mass ($0.08$)
+\end{itemize}
 \end{frame}
 
 
@@ -1564,19 +1778,19 @@ Although our focus in Lectures 02--04 is autoregressive language models, two clo
 
 
 \begin{frame}[yellow]{Companion offline scripts for Lecture 01 in \code{CODE/}}
-All numerical experiments and figures in this lecture are generated offline by four heavily commented scripts inside \code{CODE/}
+All numerical experiments in this lecture have R, Julia and Python versions inside \code{CODE/}, while figures are plotted in R (\code{plot-L01-figures.R})
 \vfill
 \begin{center}
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.18}
 \footnotesize
-\begin{tabular}{llp{0.47\textwidth}}
+\begin{tabular}{lp{0.50\textwidth}}
 \toprule
-File in \code{CODE/} & Language & Mathematical experiment \\
+File in \code{CODE/} & Mathematical experiment \\
 \midrule
-\code{functions-and-definitions.R} & R & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, explicit reverse-mode automatic differentiation and Boltzmann--Gibbs map \\
-\code{L01-mlp-piecewise-demo.R} & R & Fits $m = 4$ and $m = 18$ $\max(0, z)$ splines on $K = [0, 42]$ and tests extrapolation on $[0, 80]$ \\
-\code{L01-tokenisation-demo.py} & Python & Gage (1994) byte-pair merges and subword counts across English, French, Amharic, LaTeX and numbers \\
-\code{L01-attention-markov-demo.py} & Python & Pure \code{NumPy} construction of $SO(2)$ rotations and lower-triangular row-stochastic $P(X)$ \\
+\code{functions-and-definitions.\{R,jl,py\}} & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, reverse-mode AD and Boltzmann--Gibbs map \\
+\code{L01-mlp-piecewise-demo.\{R,jl,py\}} & Fits $m = 4$ and $m = 18$ $\max(0, z)$ splines on $K = [0, 42]$ and tests extrapolation on $[0, 80]$ \\
+\code{L01-tokenisation-demo.\{R,jl,py\}} & Gage (1994) byte-pair merges and subword counts across English, French, Amharic, LaTeX and numbers \\
+\code{L01-attention-markov-demo.\{R,jl,py\}} & Construction of $SO(2)$ rotations and lower-triangular row-stochastic $P(X)$ \\
 \bottomrule
 \end{tabular}
 \end{center}

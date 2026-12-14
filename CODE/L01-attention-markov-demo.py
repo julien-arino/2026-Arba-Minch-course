@@ -98,7 +98,7 @@ def main():
     P = row_boltzmann_gibbs(scores + causal_mask)
 
     # Verify exact row-stochastic and lower-triangular properties
-    assert np.all(P >= -1e-15), "Entries of P must be non-negative."
+    assert np.all(P >= -1e-15), "Entries of P must be nonnegative."
     assert np.allclose(np.triu(P, k=1), 0.0), "Strict upper triangle must vanish."
     assert np.allclose(P @ np.ones(n_seq), np.ones(n_seq)), "Each row must sum to 1."
 

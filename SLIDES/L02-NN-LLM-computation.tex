@@ -114,7 +114,8 @@ Whenever I refer to running models on \boldimportant{a laptop} from here on, I m
 \item \boldimportant{Storage and network}: a standard SSD and intermittent or absent internet access
 \end{itemize}
 \vfill
-All local workflows in this repository are sized for this baseline. Where having $16\text{ GB}$ of RAM opens up larger models, I will note that explicitly
+All local workflows in this repository are sized for this baseline.
+Where having $16\text{ GB}$ of RAM opens up larger models, I note that explicitly
 \end{frame}
 
 
@@ -158,7 +159,7 @@ Rounding weights onto a coarse $4$-bit grid ($16$ levels per block, called \emph
 
 
 \begin{frame}{From mathematical maps to physical memory}
-In Lecture~1, an autoregressive language model was formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parametrised by $\btheta \in \IR^P$
+In Lecture~1, an autoregressive language model is formulated as a composition of affine projections, causal row-stochastic matrices and forward Euler residual steps parametrised by $\btheta \in \IR^P$
 \vfill
 To run that map on a laptop, two physical quantities govern everything
 \begin{enumerate}
@@ -192,7 +193,18 @@ On an $8\text{ GB}$ machine ($M_{\text{OS}} \approx 2.2\text{ GB}$)
 \begin{itemize}
 \item A $3\text{B}$ model in $4$-bit format needs $\approx 1.6 + 0.3 + 2.2 = 4.2\text{ GB}$, leaving nearly $4\text{ GB}$ free for ODE solvers and data frames
 \item A $7\text{B}$--$8\text{B}$ model reaches $6.6$--$7.2\text{ GB}$ (very tight headroom), while a $14\text{B}$ model ($10.9\text{ GB}$) exceeds $8\text{ GB}$ and triggers disk swapping
-\item Keeping the context window \code{num\_ctx} bounded ($2048$ or $4096$) keeps $M_{\text{prefix}}(t)$ small (plotted analytically next across $P$)
+\item Keeping the context window \code{num\_ctx} bounded ($2048$ or $4096$) keeps $M_{\text{prefix}}(t)$ small
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Visualising the analytical 8 GB RAM budget}
+In the next figure, we plot the stacked analytical RAM requirement $M_{\text{total}}(P, t)$ for $4$-bit \code{Q4\_K\_M} models across seven parameter counts $P \in \{0.5\text{B}, 1.5\text{B}, 3\text{B}, 4\text{B}, 7\text{B}, 8\text{B}, 14\text{B}\}$
+\vfill
+\begin{itemize}
+\item Dark slate blocks mark the $2.2\text{ GB}$ OS overhead, blue bands show the prefix cache (\emph{KV-cache}) and green bars add the $4$-bit model weights
+\item An orange dashed line marks the $8\text{ GB}$ physical RAM ceiling, with total required memory rising from $2.6\text{ GB}$ ($0.5\text{B}$) to $10.9\text{ GB}$ ($14\text{B}$)
+\item Up to $3\text{B}$--$4\text{B}$ ($4.2$--$4.8\text{ GB}$), ample headroom remains for numerical solvers, whereas $7\text{B}$--$8\text{B}$ ($6.6$--$7.2\text{ GB}$) approaches capacity and $14\text{B}$ overflows to swap
 \end{itemize}
 \end{frame}
 
@@ -279,7 +291,7 @@ In machine-learning parlance, this factored update is called \emph{LoRA} (low-ra
 
 
 \begin{frame}{Numerical illustration: synthetic low-rank trade-off}
-To visualise Eckart--Young--Mirsky, \code{CODE/L02-local-model-benchmark.py} builds a \boldimportant{synthetic} $512 \times 512$ update matrix $\Delta W = U \Sigma V^T$ with random orthogonal $U, V$ and prescribed decaying singular values $\sigma_k = k^{-1.35}$ ($k = 1, \dots, 512$)
+To visualise Eckart--Young--Mirsky, \code{CODE/L02-local-model-benchmark.\{py,R,jl\}} build a \boldimportant{synthetic} $512 \times 512$ update matrix $\Delta W = U \Sigma V^T$ with random orthogonal $U, V$ and prescribed decaying singular values $\sigma_k = k^{-1.35}$ ($k = 1, \dots, 512$)
 \vfill
 Against truncation rank $r \in \{1, 2, 4, 8, 16, 32, 64, 128\}$, the next figure plots two percentages on the same axis
 \begin{itemize}
@@ -414,7 +426,7 @@ Note the CPU bandwidth trade-off: a $14\text{B}$ model ($\approx 9\text{ GB}$) f
 
 \begin{frame}{Empirical CPU benchmark on a 2-core, 7.8 GB RAM machine}
 
-To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} measures real \code{Ollama} execution on a modest $2$-core, $7.8\text{ GB}$ RAM Linux VM with no GPU
+To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.\{py,R,jl\}} measure real \code{Ollama} execution on a modest $2$-core, $7.8\text{ GB}$ RAM Linux VM with no GPU
 \vfill
 \begin{center}
 \scriptsize
@@ -433,6 +445,17 @@ To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.py} mea
 \end{center}
 \vfill
 Notice how sequential output generation speed (called \emph{decode} rate) scales inversely with \code{GGUF} weight size $M_{\text{weights}}$, matching our RAM-bandwidth bound $v_{\max} \approx B_{\text{RAM}} / M_{\text{weights}}$
+\end{frame}
+
+
+\begin{frame}{Visualising measured CPU throughput}
+In the next figure, we plot the benchmarked CPU throughput from \code{CODE/L02-local-model-benchmark.\{py,R,jl\}} across four \code{Q4\_K\_M} models on a $2$-core, $7.8\text{ GB}$ RAM Linux machine
+\vfill
+\begin{itemize}
+\item Blue bars show parallel prompt prefill (\emph{matrix--matrix}) and amber bars show sequential autoregressive generation (\emph{matrix--vector}) in subwords per second
+\item Parallel prompt evaluation reaches $86.1\text{ tok/s}$ on \code{qwen2.5:0.5b} ($397\text{ MB}$), $43.5\text{ tok/s}$ at $1.5\text{B}$ and $20.9$--$22.6\text{ tok/s}$ at $3\text{B}$
+\item Autoregressive generation falls inversely with $M_{\text{weights}}$ from $22.9\text{ tok/s}$ ($0.5\text{B}$) and $10.6\text{ tok/s}$ ($1.5\text{B}$) down to $6.3$--$6.4\text{ tok/s}$ ($3\text{B}$)
+\end{itemize}
 \end{frame}
 
 
@@ -531,7 +554,7 @@ In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering
 
 
 \begin{frame}{Deterministic SHA-256 disk caching for offline reproducibility}
-Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/functions-and-definitions.py})
+Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/functions-and-definitions.\{py,R,jl\}})
 \vfill
 \begin{enumerate}
 \item Serialise the complete request tuple $(\text{provider}, \text{model}, \text{system}, \text{prompt}, \tau, \text{schema})$ into canonical key-sorted UTF-8 JSON
@@ -590,7 +613,7 @@ Ask an unconstrained $1.5\text{B}$ or $3\text{B}$ model an open-ended epidemiolo
 
 
 \begin{frame}{Fixing the workflow around the model without retraining it}
-Instead of hoping a larger neural network will stop guessing, we wrap three deterministic software guardrails around the frozen model
+Instead of hoping a larger neural network stops guessing, we wrap three deterministic software guardrails around the frozen model
 \vfill
 \begin{itemize}
 \item \boldimportant{Force a strict template} (\emph{structured output}): forbid any vocabulary symbol that violates your required JSON column names and data types during sampling
@@ -603,7 +626,7 @@ Instead of hoping a larger neural network will stop guessing, we wrap three dete
 
 
 \begin{frame}{Three mathematical scaffolding techniques for small models}
-A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose will frequently misformat tables, invent citations or botch arithmetic
+A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose frequently misformats tables, invents citations or botches arithmetic
 \vfill
 Three clean mathematical wrappers eliminate most of those failures without changing a single model weight
 \begin{enumerate}
@@ -657,7 +680,7 @@ For example, \code{"confirmed\_cases": 352, "pf\_cases": 249, "pv\_cases": 113} 
 249 + 113 = 362 \neq 352
 \]
 \vfill
-Therefore, schema-masked extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we will build in Lecture~3)
+Therefore, schema-masked extraction must always be paired with deterministic conservation and range checks in R, Python or Julia (as we build in Lecture~3)
 \end{frame}
 
 
@@ -709,7 +732,7 @@ Plain flat arrays on disk (\code{.npy}, \code{.rds} or CSV) are transparent, por
 
 
 \begin{frame}{Grounded retrieval over curated Ethiopian sources}
-The next figure scores five epidemiological questions against six real-source summaries in \code{DATA/ethiopia-literature-passages.json} using \code{nomic-embed-text} (Nussbaum et al., 2024)
+In the next figure, we plot unit-sphere inner products scoring four epidemiological questions against six real-source summaries in \code{DATA/ethiopia-literature-passages.json} using \code{nomic-embed-text} (Nussbaum et al., 2024)
 \vfill
 \begin{itemize}
 \item \boldimportant{Published and agency sources}: Dana et al.\ (2026), Abate et al.\ (2025), Tomas et al.\ (2022), Demoze et al.\ (2025), WHO (2024) cholera Situation Report~15 and World Bank (2025) demography
@@ -772,7 +795,7 @@ Because all three languages speak JSON over loopback, you keep your existing R o
 
 
 \begin{frame}[fragile]{Calling local \code{Ollama} from Python with schema masking}
-Excerpt from \code{CODE/functions-and-definitions.py} and \code{CODE/L02-local-model-benchmark.py}
+Excerpt from \code{CODE/functions-and-definitions.\{py,R,jl\}}, \code{CODE/L02-local-model-benchmark.\{py,R,jl\}} and \code{CODE/L02-ollama-client.\{py,R,jl\}}
 \begin{lstlisting}[style=PythonStyle]
 # HTTP POST payload sent to http://127.0.0.1:11434/api/chat
 body = {
@@ -834,7 +857,7 @@ parsed_json = JSON3.read(String(JSON3.read(String(resp.body)).message.content))
 
 
 \begin{frame}[fragile]{Unit-sphere inner-product retrieval in 12 lines of Python}
-Excerpt from \code{CODE/functions-and-definitions.py} and \code{CODE/L02-minimal-local-rag.py}
+Excerpt from \code{CODE/functions-and-definitions.\{py,R,jl\}} and \code{CODE/L02-minimal-local-rag.\{py,R,jl\}}
 \begin{lstlisting}[style=PythonStyle]
 # Encode M Ethiopian literature passages and normalise rows onto S^{d-1}
 raw_mat = np.asarray(record["embeddings"], dtype=np.float64)
@@ -873,7 +896,7 @@ Local \code{Ollama} & \code{http://127.0.0.1:11434/v1/chat/completions} & (none)
 \end{tabular}}
 \end{center}
 \vfill
-Switching providers changes only three strings: the URL, the API key environment variable and the model name (see \code{CODE/L02-free-api-clients.py})
+Switching providers changes only three strings: the URL, the API key environment variable and the model name (see \code{CODE/L02-free-api-clients.\{py,R,jl\}})
 \end{frame}
 
 
@@ -898,7 +921,7 @@ For Google AI Studio, replace only \code{url}, \code{GEMINI\_API\_KEY} and \code
 
 
 \begin{frame}[fragile]{Calling GroqCloud or Gemini from R (\code{httr2})}
-The exact same endpoint works directly from R with no Python bridge
+The exact same endpoint works directly from R with no Python bridge (see \code{CODE/L02-free-api-clients.R})
 \begin{lstlisting}[style=RStyle]
 library(httr2)
 
@@ -918,6 +941,25 @@ Never hardcode API keys in scripts; store them in \code{\textasciitilde/.Renviro
 \end{frame}
 
 
+\begin{frame}[fragile]{Calling GroqCloud or Gemini from Julia (\code{HTTP.jl})}
+Excerpt from \code{CODE/L02-free-api-clients.jl} using \code{HTTP.jl} and \code{JSON3.jl}
+\begin{lstlisting}[style=JuliaStyle]
+using HTTP, JSON3
+
+url = "https://api.groq.com/openai/v1/chat/completions"
+headers = ["Content-Type" => "application/json",
+           "Authorization" => "Bearer $(ENV["GROQ_API_KEY"])"]
+msg = Dict("role" => "user", "content" => "State R0 for an SIR ODE.")
+payload = Dict("model" => "llama-3.3-70b-versatile",
+               "messages" => [msg], "temperature" => 0.0)
+resp = HTTP.post(url, headers, JSON3.write(payload))
+reply = JSON3.read(String(resp.body)).choices[1].message.content
+\end{lstlisting}
+\vfill
+Never hardcode API keys in scripts; export them in your shell environment or an untracked \code{.env} file
+\end{frame}
+
+
 \begin{frame}{Summary of Lecture 2 and companion scripts}
 \begin{itemize}
 \item \boldimportant{4-bit block compression} fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$
@@ -931,13 +973,12 @@ Never hardcode API keys in scripts; store them in \code{\textasciitilde/.Renviro
 \hline
 \textbf{Script in \code{CODE/}} & \textbf{Computational concept} \\
 \hline
-\code{CODE/functions-and-definitions.py} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere text vectors \\
-\code{CODE/L02-local-model-benchmark.py} & Block discretisation, $8\text{ GB}$ RAM budget, SVD and CPU speed \\
-\code{CODE/L02-minimal-local-rag.py} & Unit-sphere retrieval on Ethiopian malaria/cholera corpus \\
-\code{CODE/L02-ollama-client.R} & R (\code{httr2}) grammar-constrained local client + ratio check \\
-\code{CODE/L02-ollama-client.jl} & Julia (\code{HTTP.jl}) grammar-constrained local client \\
-\code{CODE/L02-free-api-clients.py} & Direct \code{requests} HTTP client: GroqCloud, Gemini and OpenRouter \\
-\code{CODE/plot-L02-benchmarks.R} & Generates all Lecture~2 figures in \code{FIGS/} \\
+\code{functions-and-definitions.\{py,R,jl\}} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere vectors \\
+\code{L02-local-model-benchmark.\{py,R,jl\}} & Block discretisation, $8\text{ GB}$ RAM budget, SVD and CPU speed \\
+\code{L02-minimal-local-rag.\{py,R,jl\}} & Unit-sphere retrieval on Ethiopian malaria/cholera corpus \\
+\code{L02-ollama-client.\{py,R,jl\}} & Grammar-constrained local clients + ratio check \\
+\code{L02-free-api-clients.\{py,R,jl\}} & Direct HTTP clients: GroqCloud, Gemini and OpenRouter \\
+\code{plot-L02-benchmarks.R} & Generates all Lecture~2 figures in \code{FIGS/} \\
 \hline
 \end{tabular}
 \end{center}

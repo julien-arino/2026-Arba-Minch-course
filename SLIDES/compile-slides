@@ -16,7 +16,7 @@ for f in L0[1-9]-*.tex Linf-*.tex
 do
   rm -f "$f"
 done
-rm -f all-slides.pdf
+# rm -f all-slides.pdf
 for f in ../FIGS/L0[1-9]-*-[0-9].pdf ../FIGS/Linf-*-[0-9].pdf
 do
   rm -f "$f"
@@ -52,7 +52,7 @@ done
 # Clean up auxiliary files
 find . -maxdepth 1 \( -name "*.aux" -o -name "*-concordance.tex" -o -name "*.fdb_latexmk" -o -name "*.fls" -o -name "*.idx" -o -name "*.ilg" -o -name "*.ind" -o -name "*.log" -o -name "*.nav" -o -name "*.out" -o -name "*.snm" -o -name "*.synctex.gz" -o -name "*.thmcount" -o -name "*.toc" -o -name "*.vrb" \) -delete
 
-# Concatenate all lecture PDFs into all-slides.pdf and compact it
-chmod +x "$(dirname "$0")/compact-slides"
-pdftk L0[1-9]-*.pdf Linf-*.pdf cat output all-slides.pdf
-"$(dirname "$0")/compact-slides" all-slides.pdf
+# Concatenate all lecture PDFs into all-slides.pdf and compact it (disabled for this course)
+# chmod +x "$(dirname "$0")/compact-slides"
+# pdftk L0[1-9]-*.pdf Linf-*.pdf cat output all-slides.pdf
+# "$(dirname "$0")/compact-slides" all-slides.pdf

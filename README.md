@@ -15,7 +15,6 @@ In January 2020, I published a paper titled *Mathematical epidemiology in a data
 - **Lecture 3 (`SLIDES/L03-case-studies-1.Rnw` / `.pdf`)**: Some case studies (part 1)
 - **Lecture 4 (`SLIDES/L04-case-studies-2.Rnw` / `.pdf`)**: Some case studies (part 2)
 - **Lecture L$\infty$ (`SLIDES/Linf-dos-and-donts.Rnw` / `.pdf`)**: Do's and don'ts of using genAI in research
-- **Combined slide deck**: `SLIDES/all-slides.pdf`
 - **Course bibliography**: [SLIDES/course-bibliography.pdf](SLIDES/course-bibliography.pdf) (source: [SLIDES/course-bibliography.tex](SLIDES/course-bibliography.tex), BibTeX: [SLIDES/course-bibliography.bib](SLIDES/course-bibliography.bib))
 
 ## Offline execution on small laptops
@@ -32,31 +31,31 @@ ollama pull qwen2.5-coder:3b
 
 ## Companion scripts in `CODE/`
 
-- **Shared definitions**:
-  - `CODE/functions-and-definitions.R`: centralised parameters, Okabe-Ito `ggplot2` theme, SIR integrator and explicit two-layer reverse-mode MLP trainer
-  - `CODE/functions-and-definitions.jl`: conservative worker allocation (`setup_workers`), baseline parameters, RK4 integrator and exact Doob-Gillespie CTMC simulator
-  - `CODE/functions-and-definitions.py`: centralised parameters (`get_base_p`), SHA-256 content-addressed disk cache, local `Ollama` client with JSON Schema masking, unit-sphere embeddings and cached Crossref/DataCite/arXiv BibTeX helpers
+Every analytical, LLM-interfacing and bibliographic verification script in `CODE/` is provided in R, Julia and Python with centralised baseline parameters (`get_base_p()`) and byte-identical SHA-256 disk caching in `OUTPUT/cache/`. Plotting scripts remain in R (`plot-*.R`) using `ggplot2`.
+
+- **Shared definitions (`CODE/functions-and-definitions.{R,jl,py}`)**: centralised baseline parameters (`get_base_p()`), RK4 and SIR/CTMC solvers, two-layer MLP and Levenberg--Marquardt / Nelder--Mead helpers, byte-identical canonical JSON SHA-256 disk cache, `Ollama` chat and embedding clients with JSON Schema masking, OpenAI-compatible HTTP clients (`Groq`, `Gemini`, `OpenRouter`, `Ollama`), unit-sphere embeddings, Crossref/DataCite/arXiv BibTeX helpers, Okabe-Ito `ggplot2` theme (R) and conservative worker allocation (`setup_workers` in Julia)
 - **Lecture 1**:
-  - `CODE/L01-mlp-piecewise-demo.R`: constructive piecewise-linear SIR spline and reverse-mode gradient verification
-  - `CODE/L01-tokenisation-demo.py`: byte-pair subword comparison across English, French, Amharic Fidäl and ODE notation
-  - `CODE/L01-attention-markov-demo.py`: pure `NumPy` causal row-stochastic attention and Boltzmann-Gibbs temperature asymptotics
+  - `CODE/L01-mlp-piecewise-demo.{R,jl,py}`: constructive piecewise-linear SIR spline and reverse-mode gradient verification
+  - `CODE/L01-tokenisation-demo.{R,jl,py}`: byte-pair subword comparison across English, French, Amharic Fidäl and ODE notation
+  - `CODE/L01-attention-markov-demo.{R,jl,py}`: causal row-stochastic attention and Boltzmann-Gibbs temperature asymptotics
   - `CODE/plot-L01-figures.R`: builds Lecture 1 figures
 - **Lecture 2**:
-  - `CODE/L02-local-model-benchmark.py`: blockwise scalar discretisation, 8 GB RAM memory budget, rank-$r$ perturbations and CPU throughput benchmarks
-  - `CODE/L02-minimal-local-rag.py`: unit-sphere inner-product passage retrieval over Ethiopian malaria and cholera literature
-  - `CODE/L02-ollama-client.R` and `CODE/L02-ollama-client.jl`: identical schema-constrained local HTTP clients in R and Julia
+  - `CODE/L02-local-model-benchmark.{R,jl,py}`: blockwise scalar discretisation, 8 GB RAM memory budget, rank-$r$ perturbations and CPU throughput benchmarks
+  - `CODE/L02-minimal-local-rag.{R,jl,py}`: unit-sphere inner-product passage retrieval over Ethiopian malaria and cholera literature
+  - `CODE/L02-ollama-client.{R,jl,py}`: identical schema-constrained local HTTP clients and conservation checks in R, Julia and Python
+  - `CODE/L02-free-api-clients.{R,jl,py}`: zero-SDK HTTP clients for GroqCloud, Google AI Studio (Gemini), OpenRouter and local `Ollama`
   - `CODE/plot-L02-benchmarks.R`: builds Lecture 2 figures
 - **Lecture 3**:
-  - `CODE/L03-bulletin-extraction.py`: Arba Minch weekly PHEM malaria bulletin extraction and conservation-law audit
-  - `CODE/L03-local-rag-parameters.py`: zero-shot fabrication audit versus grounded parameter table with annual-to-daily unit conversion
-  - `CODE/L03-promed-ethiopia-malaria.py`: ProMED-mail Ethiopia malaria post extraction and deduplication audit
-  - `CODE/L03-symbolic-r0.py` and `CODE/L03-symbolic-r0.jl`: `SymPy` and Julia verification of `SVIWR` cholera with oral vaccination
+  - `CODE/L03-bulletin-extraction.{R,jl,py}`: Arba Minch weekly PHEM malaria bulletin extraction and conservation-law audit
+  - `CODE/L03-local-rag-parameters.{R,jl,py}`: zero-shot fabrication audit versus grounded parameter table with annual-to-daily unit conversion
+  - `CODE/L03-promed-ethiopia-malaria.{R,jl,py}`: ProMED-mail Ethiopia malaria post extraction and deduplication audit
+  - `CODE/L03-symbolic-r0.{R,jl,py}`: symbolic and numerical next-generation verification of `SVIWR` cholera with oral vaccination
   - `CODE/plot-L03-surveillance.R`: builds Lecture 3 figures
 - **Lecture 4**:
-  - `CODE/run-L04-ctmc-check.jl`: 250-realisation Gillespie CTMC verification against deterministic RK4 SIR
-  - `CODE/L04-incidence-fitting-audit.R`: synthetic-data recovery audit exposing the prevalence-versus-incidence calibration trap
-  - `CODE/run-L04-sirs-forcing-cpu.py`: CPU-fitted non-autonomous `SIRS` ODE identifying multivariate Gamo Zone transmission `beta(z(t))` via a 43-parameter two-layer ansatz
-  - `CODE/run-L04-rift-valley-metapop.jl`: 5-patch Southern Rift Valley metapopulation simulation and column-conservation check
+  - `CODE/run-L04-ctmc-check.{R,jl,py}`: 250-realisation Gillespie CTMC verification against deterministic RK4 SIR
+  - `CODE/L04-incidence-fitting-audit.{R,jl,py}`: synthetic-data recovery audit exposing the prevalence-versus-incidence calibration trap
+  - `CODE/run-L04-sirs-forcing-cpu.{R,jl,py}`: CPU-fitted non-autonomous `SIRS` ODE identifying multivariate Gamo Zone transmission `beta(z(t))` via a 43-parameter two-layer ansatz
+  - `CODE/run-L04-rift-valley-metapop.{R,jl,py}`: 5-patch Southern Rift Valley metapopulation simulation and column-conservation check
   - `CODE/plot-L04-forcing.R` and `CODE/plot-L04-metapop.R`: build Lecture 4 figures
 - **Lecture L$\infty$**:
-  - `CODE/Linf-validate-bibliography.py`: deterministic `.bib` auditor against Crossref, DataCite, arXiv and Semantic Scholar (with SHA-256 offline cache, synthetic hallucination trap tests and clickable-DOI LaTeX report emission)
+  - `CODE/Linf-validate-bibliography.{R,jl,py}`: deterministic `.bib` auditor against Crossref, DataCite, arXiv and Semantic Scholar (with SHA-256 offline cache, synthetic hallucination trap tests and clickable-DOI LaTeX report emission)

@@ -8,7 +8,7 @@
 repo_root <- if (dir.exists("OUTPUT")) "." else ".."
 source(file.path(repo_root, "CODE/functions-and-definitions.R"))
 
-# 1. Four-panel comparison of coordinate-wise scalar non-linearities sigma(z)
+# 1. Four-panel comparison of coordinate-wise scalar nonlinearities sigma(z)
 build_plot_L01_activations <- function(use_title = TRUE) {
   z <- seq(-4, 4, length.out = 500)
   panel_levels <- c(
@@ -32,7 +32,7 @@ build_plot_L01_activations <- function(use_title = TRUE) {
     facet_wrap(~panel, ncol = 2, scales = "free_y", labeller = label_parsed) +
     scale_colour_manual(values = unname(course_cols[c("skyblue", "vermilion", "green", "purple")])) +
     labs(
-      title = "Common coordinate-wise non-linearities applied entrywise to affine images",
+      title = "Common coordinate-wise nonlinearities applied entrywise to affine images",
       x = expression(bold(paste("Affine pre-image coordinate ", italic(z)))),
       y = expression(bold(sigma(italic(z))))
     ) +

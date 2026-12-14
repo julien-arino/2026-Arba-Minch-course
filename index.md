@@ -12,7 +12,6 @@ In January 2020, I published a paper titled [*Mathematical epidemiology in a dat
 {% endfor %}
 </ul>
 
-- [**All slides in a single PDF**]({{ '/SLIDES/all-slides.pdf' | relative_url }})
 - [**Course bibliography**]({{ '/SLIDES/course-bibliography.pdf' | relative_url }}) (with clickable DOIs and open-access links; [BibTeX source]({{ '/SLIDES/course-bibliography.bib' | relative_url }}))
 
 ### Companion code and offline execution

@@ -16,7 +16,9 @@ include(joinpath(@__DIR__, "functions-and-definitions.jl"))
 
 # Allocate workers conservatively while keeping >= 2 cores free on small laptops
 setup_workers(; large_ratio = 3 / 7, min_free_core = 2)
-@everywhere include(joinpath(@__DIR__, "functions-and-definitions.jl"))
+if nprocs() > 1
+    @everywhere workers() include(joinpath(@__DIR__, "functions-and-definitions.jl"))
+end
 
 function sir_ode_with_cum!(du, u, p, _t)
     S, I, R, _C = u
