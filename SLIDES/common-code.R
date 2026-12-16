@@ -46,6 +46,58 @@ rmd_chunks_to_r_temp <- function(file = NULL) {
   )
 }
 
+# Fetch live Google Scholar citation count for a paper from an author profile
+# at knit time, falling back gracefully when offline or rate-limited.
+get_gscholar_citations <- function(user_id, title_pattern,
+                                   fallback_count = NA_integer_,
+                                   fallback_date = "") {
+  count <- NA_integer_
+  date_str <- fallback_date
+  if (requireNamespace("curl", quietly = TRUE) &&
+      requireNamespace("xml2", quietly = TRUE) &&
+      requireNamespace("rvest", quietly = TRUE)) {
+    url <- sprintf(
+      "https://scholar.google.com/citations?user=%s&hl=en&pagesize=20",
+      user_id
+    )
+    h <- curl::new_handle(
+      timeout = 8,
+      useragent = "Mozilla/5.0"
+    )
+    res <- tryCatch(curl::curl_fetch_memory(url, handle = h), error = function(e) NULL)
+    if (!is.null(res) && res$status_code == 200L) {
+      doc <- tryCatch(xml2::read_html(res$content), error = function(e) NULL)
+      if (!is.null(doc)) {
+        rows <- rvest::html_elements(doc, "tr.gsc_a_tr")
+        titles <- rvest::html_text2(rvest::html_element(rows, "a.gsc_a_at"))
+        cites <- rvest::html_text2(rvest::html_element(rows, "a.gsc_a_ac"))
+        idx <- grep(title_pattern, titles, ignore.case = TRUE)
+        if (length(idx) > 0L) {
+          parsed <- suppressWarnings(as.integer(gsub("[^0-9]", "", cites[idx[1]])))
+          if (!is.na(parsed) && parsed > 0L) {
+            count <- parsed
+            today <- Sys.Date()
+            date_str <- sprintf(
+              "%d %s %s",
+              as.integer(format(today, "%d")),
+              month.name[as.integer(format(today, "%m"))],
+              format(today, "%Y")
+            )
+          }
+        }
+      }
+    }
+  }
+  if (is.na(count)) {
+    count <- fallback_count
+  }
+  list(
+    count = count,
+    formatted = if (is.na(count)) "N/A" else format(count, big.mark = ",", trim = TRUE, scientific = FALSE),
+    date = date_str
+  )
+}
+
 ###
 ### CODE
 ###
