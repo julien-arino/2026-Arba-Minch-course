@@ -1,15 +1,15 @@
 post_id,event_id,date_iso,promed_list,scope,region,metric_type,cases_text,reported_cases,reported_deaths,time_window,source_cited,is_duplicate,numbers_grounded,cfr_plausible,audit_note
-1,E01,2022-11-02,PRO/EDR,national,National,cumulative_ytd,1 251 910,1251910,,2 months,Science,False,False,True,ungrounded cases=1251910
-2,E02,2023-06-19,PRO/EAFR,regional,Afar,weekly_incidence,3153,3153,,1 week,Outbreak News Today,False,True,True,OK
-3,E03,2023-07-06,PRO/EDR,national,National,cumulative_ytd,"1,251,910",1251910,,"Jan. 1-June 25, 2023",Crisis24,False,True,True,OK
-4,E04,2023-10-01,PRO/EDR,regional,Oromia,multi_month_tally,36,36,36,2 months,Daily Times,False,True,False,implausible CFR (36/36)
-5,E04,2023-10-02,PRO/MENA,regional,Oromia,multi_month_tally,36,36,36,2 months,Anadolu Agency,True,True,False,cross-list duplicate of E04; implausible CFR (36/36)
-6,E05,2024-09-03,PRO/MENA,national,National,cumulative_ytd,4.7 million,4700000,918,Jan-Aug 2024,Addis Standard,False,True,True,OK
-7,E05,2024-09-04,PRO/EDR,national,National,cumulative_ytd,4.7 million,4700000,918,Jan-Aug 2024,Addis Standard,True,True,True,cross-list duplicate of E05
-8,E06,2024-10-24,PRO/EAFR,regional,Amhara,weekly_incidence,51 650,51650,,1 week,Addis Standard,False,True,True,OK
-9,E06,2024-10-25,PRO/EDR,regional,Amhara,weekly_incidence,51 650,51650,,1 week,Addis Standard,True,True,True,cross-list duplicate of E06
-10,E07,2024-11-02,PRO/EDR,national,National,weekly_incidence,7.3 million,7300000,1157,1 week,World Health Organization (WHO),False,True,True,OK
-11,E08,2024-11-19,PRO/EAFR,regional,Tigray,weekly_incidence,17 000,17000,13,2 weeks,Addis Standard,False,True,True,OK
-12,E08,2024-11-20,PRO/EDR,regional,Tigray,weekly_incidence,17 000,17000,13,2 weeks,Addis Standard,True,True,True,cross-list duplicate of E08
-13,E09,2024-12-26,PRO/EAFR,national,National,cumulative_ytd,8.4 million,8400000,,Jan-Aug 2024,Xinhua,False,True,True,OK
-14,E09,2024-12-27,PRO/EDR,national,National,cumulative_ytd,8.4 million,8400000,,Jan-Aug 2024,Xinhua,True,True,True,cross-list duplicate of E09
+1,E01,2022-11-02,PRO/EDR,national,National,cumulative_ytd,1 251 910,1251910,,2 months,Science,FALSE,FALSE,TRUE,ungrounded cases=1251910
+2,E02,2023-06-19,PRO/EAFR,regional,Afar,weekly_incidence,3153,3153,,1 week,Outbreak News Today,FALSE,TRUE,TRUE,OK
+3,E03,2023-07-06,PRO/EDR,national,National,cumulative_ytd,"1,251,910",1251910,,"Jan. 1-June 25, 2023",Crisis24,FALSE,TRUE,TRUE,OK
+4,E04,2023-10-01,PRO/EDR,regional,Oromia,multi_month_tally,36,36,36,2 months,Daily Times,FALSE,TRUE,FALSE,implausible CFR (36/36)
+5,E04,2023-10-02,PRO/MENA,regional,Oromia,multi_month_tally,36,36,36,2 months,Anadolu Agency,TRUE,TRUE,FALSE,cross-list duplicate of E04; implausible CFR (36/36)
+6,E05,2024-09-03,PRO/MENA,national,National,cumulative_ytd,4.7 million,4700000,918,Jan-Aug 2024,Addis Standard,FALSE,TRUE,TRUE,OK
+7,E05,2024-09-04,PRO/EDR,national,National,cumulative_ytd,4.7 million,4700000,918,Jan-Aug 2024,Addis Standard,TRUE,TRUE,TRUE,cross-list duplicate of E05
+8,E06,2024-10-24,PRO/EAFR,regional,Amhara,weekly_incidence,51 650,51650,,1 week,Addis Standard,FALSE,TRUE,TRUE,OK
+9,E06,2024-10-25,PRO/EDR,regional,Amhara,weekly_incidence,51 650,51650,,1 week,Addis Standard,TRUE,TRUE,TRUE,cross-list duplicate of E06
+10,E07,2024-11-02,PRO/EDR,national,National,weekly_incidence,7.3 million,7300000,1157,1 week,World Health Organization (WHO),FALSE,TRUE,TRUE,OK
+11,E08,2024-11-19,PRO/EAFR,regional,Tigray,weekly_incidence,17 000,17000,13,2 weeks,Addis Standard,FALSE,TRUE,TRUE,OK
+12,E08,2024-11-20,PRO/EDR,regional,Tigray,weekly_incidence,17 000,17000,13,2 weeks,Addis Standard,TRUE,TRUE,TRUE,cross-list duplicate of E08
+13,E09,2024-12-26,PRO/EAFR,national,National,cumulative_ytd,8.4 million,8400000,,Jan-Aug 2024,Xinhua,FALSE,TRUE,TRUE,OK
+14,E09,2024-12-27,PRO/EDR,national,National,cumulative_ytd,8.4 million,8400000,,Jan-Aug 2024,Xinhua,TRUE,TRUE,TRUE,cross-list duplicate of E09

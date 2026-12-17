@@ -3,7 +3,7 @@
   "zeroshot_ungrounded_response": "I cannot verify the requested information.",
   "ground_truth_pmc12797795": {
     "confirmed_cases": 5181,
-    "pf_pct": 71.0,
+    "pf_pct": 71,
     "doi": "10.1186/s12936-025-05714-x",
     "arba_minch_population": 192043
   }

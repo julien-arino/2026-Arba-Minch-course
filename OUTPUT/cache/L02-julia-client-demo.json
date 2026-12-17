@@ -1,4 +1,4 @@
 {
-    "content": "{\n  \"population\": 192043,\n  \"elevation_m\": 1285,\n  \"city\": \"Arba Minch Town\"\n}",
-    "model": "qwen2.5:1.5b"
+    "model": "qwen2.5:1.5b",
+    "content": "{\n  \"city\": \"Arba Minch Town\",\n  \"population\": 192043,\n  \"elevation_m\": 1285\n}"
 }
