@@ -1,0 +1,4 @@
+{
+  "model": "qwen2.5:1.5b",
+  "content": "{\"fn\":\"compute_sir_r0\",\"beta\":0.4,\"gamma\":0.1}"
+}

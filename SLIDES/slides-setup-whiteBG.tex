@@ -5,6 +5,7 @@
 \usecolortheme{orchid}
 %% Listings
 \usepackage{listings}
+\usepackage{upquote}
 \definecolor{mygreen}{rgb}{0,0.6,0}
 \definecolor{mygray}{rgb}{0.5,0.5,0.5}
 \definecolor{mymauve}{rgb}{0.58,0,0.82}
@@ -30,6 +31,7 @@
   stringstyle=\color{mygold},     % string literal style
   keepspaces=true,
   columns=fullflexible,
+  upquote=true,
   tabsize=4,
 }
 % Could also do (in lstset)
@@ -154,7 +156,9 @@
     showstringspaces=false,
     showtabs=false,                  
     tabsize=2,
+    otherkeywords={},
     escapeinside={},
+    upquote=true,
     language=Julia % Use the newly defined Julia language
 }
 
@@ -176,6 +180,7 @@
     tabsize=4,
     otherkeywords={},
     escapeinside={},
+    upquote=true,
     language=Python
 }
 
@@ -196,7 +201,60 @@
     tabsize=2,
     otherkeywords={},
     escapeinside={},
+    upquote=true,
     language=R
+}
+
+\lstdefinestyle{ShellStyle}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\scriptsize,
+    commentstyle=\color{codegreen},
+    keywordstyle={},
+    stringstyle={},
+    otherkeywords={},
+    breakatwhitespace=false,
+    breaklines=true,
+    keepspaces=true,
+    columns=fullflexible,
+    upquote=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    framerule=0.4pt,
+    rulecolor=\color{othercolour!45},
+    xleftmargin=3pt,
+    xrightmargin=3pt,
+    aboveskip=4pt,
+    belowskip=4pt,
+    escapeinside={},
+    language={},
+    morecomment=[l]{\#}
+}
+
+\lstdefinestyle{OutputStyle}{
+    backgroundcolor=\color{importantcolour!07},
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle={},
+    stringstyle={},
+    otherkeywords={},
+    breakatwhitespace=true,
+    breaklines=true,
+    keepspaces=true,
+    columns=fullflexible,
+    upquote=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    framerule=0.4pt,
+    rulecolor=\color{importantcolour!45},
+    xleftmargin=3pt,
+    xrightmargin=3pt,
+    aboveskip=3pt,
+    belowskip=3pt,
+    escapeinside={},
+    language={}
 }
 
 \lstset{style=JuliaStyle}

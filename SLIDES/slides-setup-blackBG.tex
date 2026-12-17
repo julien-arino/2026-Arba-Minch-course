@@ -3,6 +3,7 @@
 
 %% Listings
 \usepackage{listings}
+\usepackage{upquote}
 \definecolor{mygreen}{rgb}{0,0.6,0}
 \definecolor{mygray}{rgb}{0.5,0.5,0.5}
 \definecolor{mymauve}{rgb}{0.58,0,0.82}
@@ -25,7 +26,36 @@
   stringstyle=\color{mygold},     % string literal style
   keepspaces=true,
   columns=fullflexible,
+  upquote=true,
   tabsize=4,
+}
+\lstdefinestyle{ShellStyle}{
+  backgroundcolor=\color{black!90},
+  basicstyle=\ttfamily\scriptsize,
+  commentstyle=\color{lgreen},
+  keepspaces=true,
+  columns=fullflexible,
+  upquote=true,
+  showspaces=false,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{othercolour!60},
+  escapeinside={},
+  language={},
+  morecomment=[l]{\#}
+}
+\lstdefinestyle{OutputStyle}{
+  backgroundcolor=\color{black!85},
+  basicstyle=\ttfamily\scriptsize,
+  keepspaces=true,
+  columns=fullflexible,
+  upquote=true,
+  showspaces=false,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{importantcolour!60},
+  escapeinside={},
+  language={}
 }
 % Could also do (in lstset)
 % basicstyle==\fontfamily{pcr}\footnotesize

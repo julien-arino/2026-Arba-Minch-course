@@ -344,6 +344,46 @@ Running a compressed language model locally requires no Python deep-learning fra
 \end{frame}
 
 
+\begin{frame}{How local scripts talk to \code{Ollama} without internet}
+Every local script in this course sends an HTTP \code{POST} request to \code{http://127.0.0.1:11434/api/chat}.
+Does \code{http://} mean Wi-Fi is required?
+\vfill
+\boldimportant{No}: \code{127.0.0.1} (also written \code{localhost}) is the operating system's \defword{internal loopback address}, a memory pipe strictly inside your own laptop that works in aeroplane mode
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex]
+  \node[draw, rounded corners, thick, fill=othercolour!12, minimum width=3.9cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (sci) at (0, 0) {Terminal or script\\(\code{curl}, R, Julia, Python)};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=4.2cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (oll) at (8.8, 0) {Local \code{Ollama} server\\(\code{llama.cpp} + \code{GGUF} in RAM)};
+  \draw[->, very thick, UMbrown] ([yshift=0.22cm]sci.east) -- node[above, font=\scriptsize] {JSON prompt (\code{127.0.0.1:11434})} ([yshift=0.22cm]oll.west);
+  \draw[->, very thick, importantcolour] ([yshift=-0.22cm]oll.west) -- node[below, font=\scriptsize] {JSON reply (zero network traffic)} ([yshift=-0.22cm]sci.east);
+\end{tikzpicture}
+\end{center}
+\vfill
+Because all tools speak JSON over loopback, you keep your existing R, Julia or Python modelling pipeline unchanged
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: querying local \code{Ollama} from the command line}
+Copy and paste either command below into a terminal (works completely offline once \code{qwen2.5:1.5b} is pulled)
+\begin{lstlisting}[style=ShellStyle]
+# 1. Direct one-shot CLI query
+ollama run qwen2.5:1.5b \
+  "State R0 for dI/dt = beta*S*I/N - gamma*I in one line."
+
+# 2. Raw HTTP POST to the local loopback endpoint (temperature = 0)
+curl -s http://127.0.0.1:11434/api/chat \
+  -d '{"model":"qwen2.5:1.5b","stream":false,"options":{"temperature":0},
+       "messages":[{"role":"user",
+                    "content":"State R0 for dI/dt = beta*S*I/N - gamma*I in one line."}]}' \
+  | jq -r '.message.content'
+\end{lstlisting}
+Returned output
+\begin{lstlisting}[style=OutputStyle]
+For dI/dt = beta*S*I/N - gamma*I, the basic reproduction number is R0 = beta / gamma.
+\end{lstlisting}
+\end{frame}
+
+
 \begin{frame}{Practical small model tiers for 8 GB RAM (2026)}
 \begin{center}
 \scriptsize
@@ -525,6 +565,75 @@ In settings with high packet loss or $50$--$200\text{ kbps}$ mobile tethering
 \end{frame}
 
 
+\begin{frame}{One HTTP pattern for remote APIs and local \code{Ollama}}
+GroqCloud, Google AI Studio (Gemini), GitHub Models, OpenRouter and local \code{Ollama} all accept the \boldimportant{same OpenAI-compatible JSON payload}
+\vfill
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\hline
+\textbf{Provider} & \textbf{Endpoint URL} & \textbf{Env key / example model} \\
+\hline
+Local \code{Ollama} & \code{http://127.0.0.1:11434/v1/chat/completions} & (none) / \code{qwen2.5:1.5b} \\[2pt]
+\textbf{GroqCloud} & \code{https://api.groq.com/openai/v1/chat/completions} & \code{GROQ\_API\_KEY} / \code{llama-3.3-70b-versatile} \\[2pt]
+\textbf{Google AI Studio} & \code{https://generativelanguage.googleapis.com} & \code{GEMINI\_API\_KEY} / \code{gemini-2.5-flash} \\
+ & \code{/v1beta/openai/chat/completions} & \\[2pt]
+\textbf{GitHub Models} & \code{https://models.inference.ai.azure.com/chat/completions} & \code{GITHUB\_TOKEN} / \code{gpt-4o-mini} \\[2pt]
+\textbf{OpenRouter} & \code{https://openrouter.ai/api/v1/chat/completions} & \code{OPENROUTER\_API\_KEY} / \code{...llama-3.3-70b-instruct:free} \\
+\hline
+\end{tabular}}
+\end{center}
+\vfill
+Switching providers changes only three strings: URL, environment variable and model name (\code{CODE/L02-free-api-clients.\{R,jl,py\}})
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: querying a remote 70B model in R (\code{httr2})}
+Excerpt from \code{CODE/L02-free-api-clients.R} (Julia and Python versions sit alongside it in \code{CODE/})
+\begin{lstlisting}[style=RStyle]
+library(httr2)
+
+resp <- request("https://api.groq.com/openai/v1/chat/completions") %>%
+  req_auth_bearer_token(Sys.getenv("GROQ_API_KEY")) %>%
+  req_body_json(list(
+    model = "llama-3.3-70b-versatile",
+    messages = list(list(
+      role = "user",
+      content = "Give R0 for an SEIR ODE with natural mortality mu in one line."
+    )),
+    temperature = 0
+  )) %>%
+  req_perform()
+
+cat(resp_body_json(resp)$choices[[1]]$message$content, "\n")
+\end{lstlisting}
+\vfill
+Store keys in \code{\textasciitilde/.Renviron} or an untracked \code{.env} file; for Gemini or GitHub Models, swap only URL, key name and \code{model}
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: running the remote query from the command line}
+Copy and paste either the R client call or raw \code{curl} command below (swap \code{groq} for \code{gemini}, \code{github}, \code{openrouter} or offline \code{ollama})
+\begin{lstlisting}[style=ShellStyle]
+Rscript CODE/L02-free-api-clients.R --provider groq \
+  --prompt "Give R0 for an SEIR ODE with natural mortality mu in one line."
+
+curl -s https://api.groq.com/openai/v1/chat/completions \
+  -H "Content-Type: application/json" -H "Authorization: Bearer $GROQ_API_KEY" \
+  -d '{"model":"llama-3.3-70b-versatile","temperature":0,
+       "messages":[{"role":"user",
+         "content":"Give R0 for an SEIR ODE with natural mortality mu in one line."}]}' \
+  | jq -r '.choices[0].message.content'
+\end{lstlisting}
+Returned output
+\begin{lstlisting}[style=OutputStyle]
+R0 = (sigma / (sigma + mu)) * (beta / (gamma + mu)), where sigma is the E -> I progression rate.
+\end{lstlisting}
+\end{frame}
+
+
 \begin{frame}{Deterministic SHA-256 disk caching for offline reproducibility}
 Every script in \code{CODE/} wraps model calls inside a deterministic content-addressed cache (\code{load\_or\_compute\_cached} in \code{CODE/functions-and-definitions.\{py,R,jl\}})
 \vfill
@@ -644,6 +753,48 @@ In practice, \code{Ollama} tracks $\V_{\S}(\bw_{k-1})$ automatically via a small
 \end{frame}
 
 
+\begin{frame}[fragile]{Example: schema-masked query in Julia (local \code{Ollama})}
+Excerpt from \code{CODE/L02-ollama-client.jl} (R and Python versions sit in \code{CODE/L02-ollama-client.\{R,py\}})
+\begin{lstlisting}[style=JuliaStyle]
+using HTTP, JSON3
+
+schema = Dict("type" => "object", "required" => ["city", "elevation_m", "population"],
+    "properties" => Dict("city" => Dict("type" => "string"),
+        "elevation_m" => Dict("type" => "integer"),
+        "population" => Dict("type" => "integer")))
+prompt = "Extract JSON: 'Arba Minch Town sits at 1,285 m elevation with population 192,043.'"
+payload = Dict("model" => "qwen2.5:1.5b", "format" => schema, "stream" => false,
+    "messages" => [Dict("role" => "user", "content" => prompt)],
+    "options" => Dict("temperature" => 0.0, "seed" => 2026))
+resp = HTTP.post("http://127.0.0.1:11434/api/chat",
+    ["Content-Type" => "application/json"], JSON3.write(payload))
+parsed = JSON3.read(String(JSON3.read(String(resp.body)).message.content))
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: running schema-masked extraction from the CLI}
+Copy and paste either the Julia script or raw loopback \code{curl} query below
+\begin{lstlisting}[style=ShellStyle]
+julia CODE/L02-ollama-client.jl
+
+curl -s http://127.0.0.1:11434/api/chat \
+  -d '{"model":"qwen2.5:1.5b","stream":false,"options":{"temperature":0},
+       "messages":[{"role":"user",
+         "content":"Arba Minch Town: 1,285 m elevation, N = 192,043."}],
+       "format":{"type":"object","required":["city","elevation_m","population"],
+                 "properties":{"city":{"type":"string"},"elevation_m":{"type":"integer"},
+                   "population":{"type":"integer"}}}}' \
+  | jq -r '.message.content'
+\end{lstlisting}
+Returned JSON and deterministic verification
+\begin{lstlisting}[style=OutputStyle]
+{"city":"Arba Minch Town","elevation_m":1285,"population":192043}
+Verified Julia client extraction for Arba Minch Town: elevation = 1285 m, N = 192043
+\end{lstlisting}
+\end{frame}
+
+
 \begin{frame}{Syntax validity does not imply semantic truth}
 Schema masking guarantees that the output parses cleanly into an R \code{data.frame} or Python typed data structure, \emph{not} that the numbers inside are epidemiologically consistent
 \vfill
@@ -718,6 +869,64 @@ print(build_plot_L02_rag_heatmap(use_title = TRUE))
 \maxFrameImage{\Sexpr{knitr::fig_chunk("rag-heatmap", "pdf")}}
 
 
+\begin{frame}[fragile]{Unit-sphere inner-product retrieval in Python}
+Excerpt from \code{CODE/L02-minimal-local-rag.py} (R and Julia versions sit in \code{CODE/L02-minimal-local-rag.\{R,jl\}})
+\begin{lstlisting}[style=PythonStyle]
+# Encode M = 6 Ethiopian passages with nomic-embed-text and normalise onto S^767
+raw_mat = np.asarray(record["embeddings"], dtype=np.float64)
+U_corpus = raw_mat / np.linalg.norm(raw_mat, axis=1, keepdims=True)
+
+# Encode query q onto S^767 and evaluate inner products s = U_corpus @ q_unit
+q_unit = q_vec / np.linalg.norm(q_vec)
+scores = U_corpus @ q_unit
+top_indices = np.argsort(-scores)[:2]
+\end{lstlisting}
+\vfill
+No external vector-database server is needed: the entire $6 \times 768$ corpus matrix occupies $36\text{ KB}$ and verifies $\|\bhat{u}_i\|_2 = 1$ explicitly
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: unit-sphere query with local \code{Ollama} (Python)}
+Copy and paste either the Python RAG command or raw \code{curl} embedding call below (runs $100\%$ offline)
+\begin{lstlisting}[style=ShellStyle]
+python3 CODE/L02-minimal-local-rag.py --provider ollama \
+  --query "Dominant Anopheles vector near Arba Minch, daily mortality and EIP?"
+
+curl -s http://127.0.0.1:11434/api/embed \
+  -d '{"model":"nomic-embed-text","input":["Anopheles arabiensis mortality Arba Minch"]}' \
+  | jq '{dim: (.embeddings[0] | length), head: .embeddings[0][0:3]}'
+\end{lstlisting}
+Returned unit-sphere scores and grounded local answer
+\begin{lstlisting}[style=OutputStyle]
+  Top-1 on S^767: score = 0.8359 | GamoEntomology-ChanoMille2022
+  Top-2 on S^767: score = 0.7402 | PMC12797795-Dana2026
+Answer (ollama / llama3.2:3b): According to [GamoEntomology-ChanoMille2022], the dominant
+Anopheles vector near Arba Minch is Anopheles arabiensis, with daily mortality mu_M between
+0.09 and 0.13 per day and extrinsic incubation period tau_M of 10 to 12 days (P. falciparum).
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Example: local retrieval paired with a remote query (R)}
+Unit-sphere search runs locally on \code{DATA/ethiopia-literature-passages.json}; only the top-$2$ public passages ($\approx 2\text{ KB}$) go to GroqCloud or Gemini
+\begin{lstlisting}[style=ShellStyle]
+Rscript CODE/L02-minimal-local-rag.R --provider groq \
+  --query "Aquatic decay delta_W and recovery gamma_C for cholera in Ethiopia?"
+
+# Swap --provider groq for --provider gemini, --provider github or offline --provider ollama
+Rscript CODE/L02-minimal-local-rag.R --provider gemini --query-id Q4
+\end{lstlisting}
+Returned unit-sphere scores and remote 70B answer
+\begin{lstlisting}[style=OutputStyle]
+  Top-1 on S^767: score = 0.8520 | WHO-AFRO-Cholera2024-ETH
+  Top-2 on S^767: score = 0.6786 | WorldBank-ETH-Demography2024
+Answer (groq / llama-3.3-70b-versatile): From [WHO-AFRO-Cholera2024-ETH], free-living Vibrio
+cholerae decay at delta_W = 0.20 to 0.50 per day and symptomatic cases recover at gamma_C =
+0.14 to 0.25 per day.
+\end{lstlisting}
+\end{frame}
+
+
 \begin{frame}{What delegated evaluation looks like in a modelling script}
 Suppose a collaborator types: \emph{``Compute $\R_0$ for an SIR model with $\beta = 0.4\text{ day}^{-1}$ and $\gamma = 0.1\text{ day}^{-1}$''}
 \vfill
@@ -725,7 +934,7 @@ Rather than letting the LLM attempt arithmetic in prose, your script runs a thre
 \begin{enumerate}
 \item Your script shows the model the names and input types of tested functions you already wrote (e.g., \code{compute\_sir\_r0(beta, gamma)})
 \item Using grammar masking, the model emits \textbf{only} the structured call \code{\{"fn": "compute\_sir\_r0", "beta": 0.4, "gamma": 0.1\}}
-\item Your R, Python or Julia code executes \code{0.4 / 0.1 = 4.0} deterministically and returns the exact value
+\item Your R, Julia or Python code executes \code{0.4 / 0.1 = 4.0} deterministically and returns the exact value
 \end{enumerate}
 \vfill
 The language model translates messy prose into typed function arguments; your scientific software performs every calculation
@@ -739,205 +948,36 @@ Instead, use \defword{delegated deterministic evaluation} (\emph{tool calling} o
 \begin{enumerate}
 \item Provide the language model with the formal argument schema of a deterministic routine, such as \code{compute\_sir\_r0(beta, gamma)} or \code{solve\_siwr\_ode(params)}
 \item Use schema-masked JSON output so the model emits only the structured parameter tuple
-\item Execute the actual symbolic algebra or numerical integration in Python (\code{SymPy}/\code{SciPy}), R (\code{deSolve}) or Julia (\code{Symbolics.jl}) and return the verified result
+\item Execute the actual symbolic algebra or numerical integration in R (\code{deSolve}), Julia (\code{Symbolics.jl}) or Python (\code{SymPy}/\code{SciPy}) and return the verified result
 \end{enumerate}
 \end{frame}
 
 
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsection{Calling a local model from Python, R and Julia}
-
-\begin{frame}{How R, Python or Julia talks to a local model without internet}
-In the next three slides, each script sends an HTTP \code{POST} request to \code{http://127.0.0.1:11434/api/chat}. Does \code{http://} mean Wi-Fi is required?
-\vfill
-\boldimportant{No}: \code{127.0.0.1} (also written \code{localhost}) is the operating system's \defword{internal loopback address}, a memory pipe strictly inside your own laptop that works in aeroplane mode
-\vfill
-\begin{center}
-\begin{tikzpicture}[scale=0.88, every node/.style={transform shape}, >=Latex]
-  \node[draw, rounded corners, thick, fill=othercolour!12, minimum width=3.9cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (sci) at (0, 0) {Scientific script\\(R, Python or Julia)};
-  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=4.2cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries] (oll) at (8.8, 0) {Local \code{Ollama} server\\(\code{llama.cpp} + \code{GGUF} in RAM)};
-  \draw[->, very thick, UMbrown] ([yshift=0.22cm]sci.east) -- node[above, font=\scriptsize] {JSON prompt (\code{127.0.0.1:11434})} ([yshift=0.22cm]oll.west);
-  \draw[->, very thick, importantcolour] ([yshift=-0.22cm]oll.west) -- node[below, font=\scriptsize] {Schema-checked JSON reply} ([yshift=-0.22cm]sci.east);
-\end{tikzpicture}
-\end{center}
-\vfill
-Because all three languages speak JSON over loopback, you keep your existing R or Julia modelling pipeline unchanged
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling local \code{Ollama} from Python with schema masking}
-Excerpt from \code{CODE/functions-and-definitions.\{py,R,jl\}}, \code{CODE/L02-local-model-benchmark.\{py,R,jl\}} and \code{CODE/L02-ollama-client.\{py,R,jl\}}
-\begin{lstlisting}[style=PythonStyle]
-# HTTP POST payload sent to http://127.0.0.1:11434/api/chat
-body = {
-    "model": "qwen2.5:1.5b",
-    "messages": [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": prompt_json},
-    ],
-    "format": epi_schema,   # Schema mask on Delta^{V-1}
-    "stream": False,
-    "options": {"temperature": 0.0, "seed": 2026, "num_ctx": 2048},
-}
-resp = requests.post(f"{OLLAMA_BASE_URL}/api/chat", json=body, timeout=300)
-parsed_record = json.loads(resp.json()["message"]["content"])
-\end{lstlisting}
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling the exact same local endpoint from R}
-Excerpt from \code{CODE/L02-ollama-client.R} using \code{httr2} and \code{jsonlite}
-\begin{lstlisting}[style=RStyle]
-# Identical JSON dictionary posted from R to localhost:11434/api/chat
-body_list <- list(
-  model = "qwen2.5:1.5b",
-  messages = list(
-    list(role = "system", content = system_prompt),
-    list(role = "user", content = demo_prompt)
-  ),
-  format = kebele_schema,
-  stream = FALSE,
-  options = list(temperature = 0, seed = 2026L, num_ctx = 2048L)
-)
-resp <- request("http://127.0.0.1:11434/api/chat") %>%
-  req_body_json(body_list, auto_unbox = TRUE) %>%
-  req_perform()
-extracted <- fromJSON(resp_body_json(resp)$message$content)
-\end{lstlisting}
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling the exact same local endpoint from Julia}
-Excerpt from \code{CODE/L02-ollama-client.jl} using \code{HTTP.jl} and \code{JSON3.jl}
+\begin{frame}[fragile]{Example: delegated $\R_0$ evaluation from the CLI (Julia)}
+Excerpt and CLI calls for \code{CODE/L02-delegated-r0-demo.jl} (R and Python versions sit in \code{CODE/L02-delegated-r0-demo.\{R,py\}})
 \begin{lstlisting}[style=JuliaStyle]
-payload = Dict(
-    "model" => "qwen2.5:1.5b",
-    "messages" => [
-        Dict("role" => "system", "content" => system_prompt),
-        Dict("role" => "user", "content" => prompt_text),
-    ],
-    "format" => schema,
-    "stream" => false,
-    "options" => Dict("temperature" => 0.0, "seed" => 2026, "num_ctx" => 2048),
-)
-resp = HTTP.post("http://127.0.0.1:11434/api/chat",
-                 ["Content-Type" => "application/json"], JSON3.write(payload))
-parsed_json = JSON3.read(String(JSON3.read(String(resp.body)).message.content))
+compute_sir_r0(beta::Real, gamma::Real) = Float64(beta) / Float64(gamma)
+parsed = JSON3.read(raw_json)   # schema-masked JSON from local Ollama or remote API
+r0_val = compute_sir_r0(parsed.beta, parsed.gamma)
 \end{lstlisting}
-\end{frame}
-
-
-\begin{frame}[fragile]{Unit-sphere inner-product retrieval in 12 lines of Python}
-Excerpt from \code{CODE/functions-and-definitions.\{py,R,jl\}} and \code{CODE/L02-minimal-local-rag.\{py,R,jl\}}
-\begin{lstlisting}[style=PythonStyle]
-# Encode M Ethiopian literature passages and normalise rows onto S^{d-1}
-raw_mat = np.asarray(record["embeddings"], dtype=np.float64)
-U_corpus = raw_mat / np.linalg.norm(raw_mat, axis=1, keepdims=True)
-
-# Encode query q onto S^{d-1} and evaluate inner products s = U_corpus @ q_unit
-q_unit = q_vec / np.linalg.norm(q_vec)
-scores = U_corpus @ q_unit
-top_indices = np.argsort(-scores)[:2]
+\begin{lstlisting}[style=ShellStyle]
+julia CODE/L02-delegated-r0-demo.jl --provider ollama \
+  --prompt "Compute R0 for an SIR model with beta = 0.4 per day and gamma = 0.1 per day."
+julia CODE/L02-delegated-r0-demo.jl --provider gemini \
+  --prompt "Compute R0 for an SIR model with beta = 0.4 per day and gamma = 0.1 per day."
 \end{lstlisting}
-\vfill
-No external database server is needed: the entire $6 \times 768$ corpus matrix is $36\text{ KB}$ and verifies $\|\bhat{u}_i\|_2 = 1$ explicitly
-\end{frame}
-
-
-\begin{frame}{One HTTP pattern for GroqCloud, Gemini and OpenRouter}
-GroqCloud, Google AI Studio (Gemini), OpenRouter and even local \code{Ollama} all accept the \boldimportant{same OpenAI-compatible JSON payload}
-\vfill
-\begin{center}
-\resizebox{\textwidth}{!}{%
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lll}
-\hline
-\textbf{Provider} & \textbf{Endpoint URL} & \textbf{Env key / example model} \\
-\hline
-Local \code{Ollama} & \code{http://127.0.0.1:11434/v1/chat/completions} & (none) \\
- & & \code{qwen2.5:1.5b} \\[2pt]
-\textbf{GroqCloud} & \code{https://api.groq.com/openai/v1/chat/completions} & \code{GROQ\_API\_KEY} \\
- & & \code{llama-3.3-70b-versatile} \\[2pt]
-\textbf{Google AI Studio} & \code{https://generativelanguage.googleapis.com} & \code{GEMINI\_API\_KEY} \\
- & \code{/v1beta/openai/chat/completions} & \code{gemini-2.5-flash} \\[2pt]
-\textbf{OpenRouter} & \code{https://openrouter.ai/api/v1/chat/completions} & \code{OPENROUTER\_API\_KEY} \\
- & & \code{meta-llama/llama-3.3-70b-instruct:free} \\
-\hline
-\end{tabular}}
-\end{center}
-\vfill
-Switching providers changes only three strings: the URL, the API key environment variable and the model name (see \code{CODE/L02-free-api-clients.\{py,R,jl\}})
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling GroqCloud or Gemini from Python}
-Excerpt from \code{CODE/L02-free-api-clients.py} (needs only \code{requests}, no provider packages)
-\begin{lstlisting}[style=PythonStyle]
-import os, requests
-
-url = "https://api.groq.com/openai/v1/chat/completions"
-headers = {"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}
-payload = {
-    "model": "llama-3.3-70b-versatile",
-    "messages": [{"role": "user", "content": "State R0 for an SIR ODE."}],
-    "temperature": 0.0,
-}
-resp = requests.post(url, headers=headers, json=payload, timeout=60)
-reply = resp.json()["choices"][0]["message"]["content"]
+Returned JSON call and deterministic Julia result
+\begin{lstlisting}[style=OutputStyle]
+Structured call (ollama / qwen2.5:1.5b): {"fn":"compute_sir_r0","beta":0.4,"gamma":0.1}
+Deterministic Julia evaluation: compute_sir_r0(beta=0.4, gamma=0.1) = 4.0
 \end{lstlisting}
-\vfill
-For Google AI Studio, replace only \code{url}, \code{GEMINI\_API\_KEY} and \code{"model": "gemini-2.5-flash"}
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling GroqCloud or Gemini from R (\code{httr2})}
-The exact same endpoint works directly from R with no Python bridge (see \code{CODE/L02-free-api-clients.R})
-\begin{lstlisting}[style=RStyle]
-library(httr2)
-
-resp <- request("https://api.groq.com/openai/v1/chat/completions") %>%
-  req_auth_bearer_token(Sys.getenv("GROQ_API_KEY")) %>%
-  req_body_json(list(
-    model = "llama-3.3-70b-versatile",
-    messages = list(list(role = "user", content = "State R0 for an SIR ODE.")),
-    temperature = 0
-  )) %>%
-  req_perform()
-
-reply <- resp_body_json(resp)$choices[[1]]$message$content
-\end{lstlisting}
-\vfill
-Never hardcode API keys in scripts; store them in \code{\textasciitilde/.Renviron} or an untracked \code{.env} file
-\end{frame}
-
-
-\begin{frame}[fragile]{Calling GroqCloud or Gemini from Julia (\code{HTTP.jl})}
-Excerpt from \code{CODE/L02-free-api-clients.jl} using \code{HTTP.jl} and \code{JSON3.jl}
-\begin{lstlisting}[style=JuliaStyle]
-using HTTP, JSON3
-
-url = "https://api.groq.com/openai/v1/chat/completions"
-headers = ["Content-Type" => "application/json",
-           "Authorization" => "Bearer $(ENV["GROQ_API_KEY"])"]
-msg = Dict("role" => "user", "content" => "State R0 for an SIR ODE.")
-payload = Dict("model" => "llama-3.3-70b-versatile",
-               "messages" => [msg], "temperature" => 0.0)
-resp = HTTP.post(url, headers, JSON3.write(payload))
-reply = JSON3.read(String(resp.body)).choices[1].message.content
-\end{lstlisting}
-\vfill
-Never hardcode API keys in scripts; export them in your shell environment or an untracked \code{.env} file
 \end{frame}
 
 
 \begin{frame}{Summary of Lecture 2 and companion scripts}
 \begin{itemize}
 \item \boldimportant{4-bit block compression} fits $1.5\text{B}$--$3\text{B}$ models inside $8\text{ GB}$ of RAM, with generation speed bounded by $B_{\text{RAM}} / M_{\text{weights}}$
-\item \boldimportant{SHA-256 disk caching}, \boldimportant{schema-masked JSON} and \boldimportant{unit-sphere inner products} turn small local models and free-tier APIs into reproducible offline tools
+\item \boldimportant{SHA-256 disk caching}, \boldimportant{schema-masked JSON}, \boldimportant{unit-sphere inner products} and \boldimportant{delegated evaluation} turn local models and free-tier APIs into reproducible modelling tools
 \end{itemize}
 \vfill
 \begin{center}
@@ -945,13 +985,14 @@ Never hardcode API keys in scripts; export them in your shell environment or an 
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{ll}
 \hline
-\textbf{Script in \code{CODE/}} & \textbf{Computational concept} \\
+\textbf{Script in \code{CODE/} (all in R, Julia, Python)} & \textbf{Computational concept and live CLI flags} \\
 \hline
-\code{functions-and-definitions.\{py,R,jl\}} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere vectors \\
-\code{L02-local-model-benchmark.\{py,R,jl\}} & Block discretisation, $8\text{ GB}$ RAM budget, SVD and CPU speed \\
-\code{L02-minimal-local-rag.\{py,R,jl\}} & Unit-sphere retrieval on Ethiopian malaria/cholera corpus \\
-\code{L02-ollama-client.\{py,R,jl\}} & Grammar-constrained local clients + ratio check \\
-\code{L02-free-api-clients.\{py,R,jl\}} & Direct HTTP clients: GroqCloud, Gemini and OpenRouter \\
+\code{functions-and-definitions.\{R,jl,py\}} & SHA-256 disk cache, \code{Ollama} chat and unit-sphere vectors \\
+\code{L02-local-model-benchmark.\{R,jl,py\}} & Block discretisation, $8\text{ GB}$ RAM budget, SVD and CPU speed \\
+\code{L02-free-api-clients.\{R,jl,py\}} & Remote/local queries (\code{-{}-provider}, \code{-{}-prompt}) \\
+\code{L02-ollama-client.\{R,jl,py\}} & Schema-masked local JSON extraction + conservation check \\
+\code{L02-minimal-local-rag.\{R,jl,py\}} & Unit-sphere RAG (\code{-{}-provider}, \code{-{}-query-id}, \code{-{}-query}) \\
+\code{L02-delegated-r0-demo.\{R,jl,py\}} & Delegated $\R_0$ tool call (\code{-{}-provider}, \code{-{}-prompt}) \\
 \code{plot-L02-benchmarks.R} & Generates all Lecture~2 figures in \code{FIGS/} \\
 \hline
 \end{tabular}

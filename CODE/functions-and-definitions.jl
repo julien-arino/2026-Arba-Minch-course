@@ -565,6 +565,11 @@ const OPENAI_COMPAT_PROVIDERS = Dict{String, NamedTuple{(:url, :env_key, :model)
         env_key = "GEMINI_API_KEY",
         model = "gemini-2.5-flash",
     ),
+    "github" => (
+        url = "https://models.inference.ai.azure.com/chat/completions",
+        env_key = "GITHUB_TOKEN",
+        model = "gpt-4o-mini",
+    ),
     "openrouter" => (
         url = "https://openrouter.ai/api/v1/chat/completions",
         env_key = "OPENROUTER_API_KEY",
@@ -578,6 +583,7 @@ function call_openai_compat_chat(
     system::AbstractString = "You are a concise mathematical epidemiologist.",
     temperature::Real = 0.0,
     timeout_sec::Int = 60,
+    json_mode::Bool = false,
 )
     haskey(OPENAI_COMPAT_PROVIDERS, provider) ||
         error("Unknown provider '$(provider)'. Expected one of $(collect(keys(OPENAI_COMPAT_PROVIDERS))).")
@@ -602,6 +608,9 @@ function call_openai_compat_chat(
         ],
         "temperature" => Float64(temperature),
     )
+    if json_mode
+        payload["response_format"] = Dict("type" => "json_object")
+    end
 
     resp = http.post(cfg.url, headers, json3.write(payload); request_timeout = timeout_sec, retry = false)
     parsed = json3.read(String(resp.body))

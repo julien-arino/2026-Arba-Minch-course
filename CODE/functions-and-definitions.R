@@ -677,6 +677,11 @@ OPENAI_COMPAT_PROVIDERS <- list(
     env_key = "GEMINI_API_KEY",
     model = "gemini-2.5-flash"
   ),
+  github = list(
+    url = "https://models.inference.ai.azure.com/chat/completions",
+    env_key = "GITHUB_TOKEN",
+    model = "gpt-4o-mini"
+  ),
   openrouter = list(
     url = "https://openrouter.ai/api/v1/chat/completions",
     env_key = "OPENROUTER_API_KEY",
@@ -689,7 +694,8 @@ call_openai_compat_chat <- function(
   prompt,
   system = "You are a concise mathematical epidemiologist.",
   temperature = 0.0,
-  timeout_sec = 60.0
+  timeout_sec = 60.0,
+  json_mode = FALSE
 ) {
   if (!(provider %in% names(OPENAI_COMPAT_PROVIDERS))) {
     stop("Unknown provider '", provider, "'. Expected one of: ", paste(names(OPENAI_COMPAT_PROVIDERS), collapse = ", "))
@@ -715,6 +721,9 @@ call_openai_compat_chat <- function(
     ),
     temperature = as.numeric(temperature)
   )
+  if (isTRUE(json_mode)) {
+    payload$response_format <- list(type = "json_object")
+  }
   req <- httr2::req_body_json(req, payload, auto_unbox = TRUE)
   req <- httr2::req_timeout(req, timeout_sec)
   resp <- httr2::req_perform(req)

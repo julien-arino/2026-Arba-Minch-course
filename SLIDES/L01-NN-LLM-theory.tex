@@ -1038,7 +1038,7 @@ In the next figure, we plot $I(t)$ (solid) from a \boldimportant{synthetic} SIR 
 \[
 f_m(t) = c_0 + c_1 t + \sum_{j=1}^m w_j \max(0, t - k_j)
 \]
-Fixed knots make $f_m$ linear in $(c_0, c_1, w_1, \ldots, w_m)$, fitted by ridge least squares (penalty $\lambda = 10^{-6}$) in \code{CODE/L01-mlp-piecewise-demo.\{R,jl,py\}}
+Fixed knots make $f_m$ linear in $(c_0, c_1, w_1, \ldots, w_m)$, fitted by ridge least squares ($\lambda = 10^{-6}$: penalty) in \code{CODE/L01-mlp-piecewise-demo.\{R,jl,py\}}
 \vfill
 \item \textbf{Accuracy vs extrapolation}: on $K$, $\sup_K |I - f_m|$ drops from $251$ ($m = 4$, dashed blue) to $17.5$ ($m = 18$, orange); past $k_m$, every hinge stays active, so $f_m$ extrapolates linearly and crosses $I = 0$ (by days $48.5$ and $51$)
 \end{enumerate}
@@ -1321,7 +1321,7 @@ Yet notice the trap that governs this entire course: \textbf{the model only opti
 To build such a predictor out of matrices and vectors, we need two ingredients
 \vfill
 \begin{enumerate}
-\item \textbf{From strings to vectors}: how do we cut arbitrary text (English, French, Amharic Fid\"al, LaTeX equations, decimal numbers) into a finite dictionary of pieces and map each piece into a real vector space $\IR^d$ (chosen embedding dimension $d$)?
+\item \textbf{From strings to vectors}: how do we cut arbitrary text (English, French, Amharic Fid\"al, LaTeX equations, decimal numbers) into a finite dictionary of pieces and map each piece into a real vector space $\IR^d$ ($d$: chosen embedding dimension)?
 \vfill
 \item \textbf{From whole documents to single steps}: how do we express the joint probability of a long text as a product of step-by-step next-piece probabilities without an astronomical lookup table?
 \end{enumerate}
@@ -1335,7 +1335,7 @@ To build such a predictor out of matrices and vectors, we need two ingredients
 \begin{frame}{Representing text as indices over a finite alphabet}
 A neural network only multiplies real matrices; how do we feed prose, equations or computer code into it?
 \vfill
-Let $\Sigma = \{s_1, \ldots, s_V\}$ be a finite \defword{alphabet} (vocabulary) of size $V = |\Sigma| \in [3.2 \times 10^4, \, 2.0 \times 10^5]$, including text pieces and a few control symbols (such as end-of-sequence $t_{\text{EOS}}$ and chat turn markers)
+Let $\Sigma = \{s_1, \ldots, s_V\}$ be a finite \defword{alphabet} (vocabulary) of size $V = |\Sigma|$ (typically, $V \in [3.2 \times 10^4, \, 2.0 \times 10^5]$), including text pieces and a few control symbols such as end-of-sequence $t_{\text{EOS}}$ and chat turn markers
 \vfill
 An invertible parser maps any UTF-8 string into a finite sequence of $n$ integer indices
 \[
@@ -1447,24 +1447,40 @@ In the next figure, we plot raw Unicode character counts alongside encoded subwo
 \maxFrameImage{../FIGS/L01-tokenisation-1.pdf}
 
 
-\begin{frame}{Mapping discrete symbols into $\IR^d$}
-With vocabulary size $V = |\Sigma|$ and embedding dimension $d \ll V$ (for instance $d = 2{,}048$, $V = 150{,}000$), let $\be_t \in \IR^V$ denote the $t$th \defword{canonical basis vector} (\emph{one-hot vector} in ML parlance) and $E \in \M_{dV}$ a learnable parameter matrix
+\begin{frame}{Why embed discrete tokens into $\IR^d$ with $d \ll V$?}
+Tokenisation gives each token $s_t \in \Sigma$ ($V = |\Sigma|$) an arbitrary dictionary ID $t \in \{1, \ldots, V\}$ (\code{malaria} and \code{matrix} may sit at $14{,}823$ and $14{,}824$), so arithmetic on raw IDs has no meaning
 \vfill
+We map each token to a learned feature vector in $\IR^d$ (the \defword{embedding space}, of \defword{embedding dimension} $d \ll V$; typically, $d \in [768, \, 4{,}096]$ vs $V \approx 1.5 \times 10^5$)
 \begin{itemize}
-\item Multiplying $E \be_t \in \IR^d$ extracts column $t$ of $E$ (a \emph{token embedding} in NLP parlance)
+\item \textbf{Learned, not hand-labelled axes}: no axis is pre-assigned a human meaning; coordinates are learned from corpus co-occurrences so tokens used in similar contexts point in nearby directions
 \vfill
-\item Stacking an $n$-token sequence $(t_1, \ldots, t_n)$ as transposed rows $(E\be_{t_i})^T$ yields the initial sequence matrix $X^{(0)} \in \M_{nd}$
+\item \textbf{Why $d \ll V$ (parameter sharing)}: compressing $V \approx 1.5 \times 10^5$ tokens into $d \sim 10^3$ shared coordinates lets downstream matrices act on $d$ features, transferring patterns from \code{malaria} to \code{cholera} or \code{dengue}
 \vfill
-\item Contrary to \defref{def:mlp-matrix} where the $n$ rows of $X$ were independent samples, the $n$ rows of $X^{(0)}$ are the \textbf{ordered token positions of a single text}
+\item \textbf{Why $d \gg 1$ (multiple aspects)}: $\IR^1$ gives only one ordering, whereas $d \sim 10^3$ lets \code{vector} align with \code{mosquito} along epidemiological directions and with \code{matrix} along algebraic ones
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Mapping tokens into $\IR^d$ via canonical basis vectors}
+Algebraically, looking up a token's vector in $\IR^d$ is written as matrix multiplication using the canonical basis of $\IR^V$
 \vfill
-\item Purely row-wise maps still treat $X^{(0)}$ as an unordered set of rows and cannot yet distinguish ``$S$ infects $I$'' from ``$I$ infects $S$''
+Represent token index $t \in \{1, \ldots, V\}$ by the $t$th \defword{canonical basis vector} $\be_t \in \IR^V$ (\emph{one-hot vector} in ML parlance) and collect all $V$ token vectors as the columns of a learnable parameter matrix $E \in \M_{dV}$
+\begin{itemize}
+\item Multiplying $E \be_t \in \IR^d$ extracts column $t$ of $E$, giving token $t$'s vector in $\IR^d$ (\defword{token embedding} in NLP parlance)
+\vfill
+\item For an $n$-token sequence $(t_1, \ldots, t_n)$, stacking the row vectors $(E\be_{t_i})^T$ forms the initial sequence matrix
+\[
+X^{(0)} = \begin{pmatrix} E\be_{t_1} & \cdots & E\be_{t_n} \end{pmatrix}^T \in \M_{nd}
+\]
+\vfill
+\item Contrary to \defref{def:mlp-matrix} where the $n$ rows of $X$ were independent samples, the $n$ rows of $X^{(0)}$ are the \textbf{ordered token positions of a single text} (though purely row-wise maps still ignore row order)
 \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Example: canonical basis vectors and their limitations}
 \begin{columns}[c]
-\begin{column}{0.47\textwidth}
+\begin{column}{0.42\textwidth}
 \begin{center}
 \begin{tikzpicture}[scale=0.86, every node/.style={transform shape}]
   \matrix [matrix of nodes, nodes in empty cells, draw, thick, column sep=0mm, row sep=0mm,
@@ -1480,26 +1496,26 @@ With vocabulary size $V = |\Sigma|$ and embedding dimension $d \ll V$ (for insta
 \end{tikzpicture}
 \end{center}
 \end{column}
-\begin{column}{0.53\textwidth}
+\begin{column}{0.58\textwidth}
 \begin{itemize}
-\item The set $\{\be_1, \ldots, \be_V\}$ is the canonical orthonormal basis of $\IR^V$ (vocabulary size $V$)
+\item $\{\be_1, \ldots, \be_V\}$ is the canonical orthonormal basis of $\IR^V$ (sparse vectors: $V - 1$ zeros)
 \vfill
 \item For any two distinct tokens $s_j \neq s_k$
 \[
 \be_j^T \be_k = 0 \qquad \|\be_j - \be_k\|_2 = \sqrt{2}
 \]
 \vfill
-\item Canonical basis vectors treat every pair of distinct tokens as equally unrelated: \code{malaria} is as far from \code{cholera} as from \code{matrix}
+\item Distinct tokens are equally far apart: \code{malaria} is as far from \code{cholera} as from \code{matrix}
 \vfill
-\item Multiplying by $E \in \M_{dV}$ maps tokens into a dense space $\IR^d$ (embedding dimension $d \ll V$) where related tokens point in similar directions
+\item Multiplying by $E \in \M_{dV}$ performs a learned linear dimensionality reduction to a lower-dimensional space $\IR^d$, with $d \ll V$ called the embedding dimension (producing non-sparse vectors, a \emph{dense embedding} in ML parlance)
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
 
 
-\begin{frame}{Example: dense embeddings $E \be_t$ in $\IR^2$}
-Consider a \boldimportant{synthetic} vocabulary $\Sigma = \{\code{S}, \code{I}, \code{infects}, \code{malaria}, \code{cholera}\}$ (size $V = 5$) mapped into embedding space $\IR^2$ (embedding dimension $d = 2$) by
+\begin{frame}{Example: token embeddings $E \be_t$ in $\IR^2$}
+Consider a \boldimportant{synthetic} vocabulary $\Sigma = \{\code{S}, \code{I}, \code{infects}, \code{malaria}, \code{cholera}\}$ ($V = 5$: vocabulary size) mapped into embedding space $\IR^2$ by
 \vfill
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
@@ -1551,7 +1567,7 @@ Contrary to $\be_t \in \IR^5$, compartments (\code{S}, \code{I}) now cluster nea
 \begin{frame}{Example: stacking $X^{(0)}$ and why word order is lost}
 Using the same \boldimportant{synthetic} embedding matrix $E \in \M_{2,5}$ ($d = 2$, $V = 5$), encode ``\code{S infects I}'' as $(1, 3, 2)$ and ``\code{I infects S}'' as $(2, 3, 1)$
 \vfill
-Stacking $(E \be_{t_k})^T$ as rows produces two sequence matrices in $\M_{3,2}$ (sequence length $n = 3$, embedding dimension $d = 2$)
+Stacking $(E \be_{t_k})^T$ as rows produces two sequence matrices in $\M_{3,2}$ ($n = 3$: sequence length, $d = 2$: embedding dimension)
 {\small\setlength{\arraycolsep}{4pt}
 \[
 X^{(0)}_{\text{``}S\text{ infects }I\text{''}} =
@@ -1576,7 +1592,7 @@ X^{(0)}_{\text{``}I\text{ infects }S\text{''}} =
 \]}
 \vfill
 \begin{itemize}
-\item The two matrices contain the exact same rows in a different order: $X^{(0)}_{\text{``}I\text{ infects }S\text{''}} = \Pi\,X^{(0)}_{\text{``}S\text{ infects }I\text{''}}$ where $\Pi$ swaps rows $1$ and $3$
+\item The two matrices contain the same rows in a different order: $X^{(0)}_{\text{``}I\text{ infects }S\text{''}} = \Pi\,X^{(0)}_{\text{``}S\text{ infects }I\text{''}}$ where $\Pi$ swaps rows $1$ and $3$
 \vfill
 \item Any operation acting independently on each row (or combining rows without position tags) cannot tell the two statements apart; we therefore encode position next
 \end{itemize}
@@ -1584,7 +1600,7 @@ X^{(0)}_{\text{``}I\text{ infects }S\text{''}} =
 
 
 \begin{frame}{Injecting sequence order into token representations}
-How do language models break the row-permutation symmetry of $X^{(0)} \in \M_{nd}$ ($n$ token positions, embedding dimension $d$)?
+How do language models break the row-permutation symmetry of $X^{(0)} \in \M_{nd}$ ($n$: token positions, $d$: embedding dimension)?
 \vfill
 Two complementary mechanisms appear across modern architectures
 \begin{enumerate}
@@ -1594,7 +1610,7 @@ Two complementary mechanisms appear across modern architectures
 \]
 Swapping positions $1$ and $3$ now gives $E\be_2 + \bp_1 \neq E\be_2 + \bp_3$, so ``\code{S infects I}'' and ``\code{I infects S}'' yield distinct row sets
 \vfill
-\item \textbf{Relative $SO(2)$ rotations at comparison time} (Su et al., 2024, ``RoPE''): instead of shifting $X^{(0)}$ by absolute index $m$, rotate token vectors when comparing position $m$ with position $j$ so inner products depend directly on the relative lag $j - m$ (derived in \secref{sec:transformers})
+\item \textbf{Relative $SO(2)$ rotations at comparison time} (Su et al., 2024, ``RoPE''): instead of shifting $X^{(0)}$ by absolute index $m$, rotate token vectors when comparing position $m$ with position $j$ so inner products depend directly on the relative lag $j - m$
 \end{enumerate}
 \end{frame}
 
@@ -1604,7 +1620,7 @@ Swapping positions $1$ and $3$ now gives $E\be_2 + \bp_1 \neq E\be_2 + \bp_3$, s
 \SSsubsection{Factorising sequence probabilities -- Markov vs autoregressive}
 
 \begin{frame}{From numerical sequences to probability over text}
-We have now solved the first hurdle: any text string becomes an $n$-token index sequence $(t_1, \ldots, t_n) \in \{1, \ldots, V\}^n$ (vocabulary size $V$) and, via $E \in \M_{dV}$ (embedding dimension $d$) plus positional encoding, an ordered matrix $X^{(0)} \in \M_{nd}$
+We have now solved the first hurdle: any text string becomes an $n$-token index sequence $(t_1, \ldots, t_n) \in \{1, \ldots, V\}^n$ ($V$: vocabulary size) and, via $E \in \M_{dV}$ ($d$: embedding dimension) plus positional encoding, an ordered matrix $X^{(0)} \in \M_{nd}$
 \vfill
 Turn now to the second hurdle: how do we formulate ``predicting the next piece'' as a probability model over whole texts?
 \begin{itemize}
@@ -1618,7 +1634,7 @@ Turn now to the second hurdle: how do we formulate ``predicting the next piece''
 
 
 \begin{frame}{Factorising document probabilities and the Markov bottleneck}
-By the definition of conditional probability, the joint law of any $n$-token sequence $(T_1, \ldots, T_n) \in \{1, \ldots, V\}^n$ (vocabulary size $V$) factors exactly as
+By the definition of conditional probability, the joint law of any $n$-token sequence $(T_1, \ldots, T_n) \in \{1, \ldots, V\}^n$ ($V$: vocabulary size) factors exactly as
 \[
 \IP(T_1 = t_1, \ldots, T_n = t_n) = \prod_{k=1}^n \IP\big(T_k = t_k \,\big|\, T_1 = t_1, \ldots, T_{k-1} = t_{k-1}\big)
 \]
@@ -1649,7 +1665,7 @@ The exact probability chain rule factors its joint probability into four one-ste
 \]}
 \vfill
 \begin{itemize}
-\item \textbf{Lag-$1$ ($m = 1$, bigram) Markov truncation}: replaces the fourth factor by $\IP(\code{daily} \mid \code{I})$, discarding \code{S} and \code{infects} completely
+\item \textbf{Lag-$1$ Markov truncation}: replaces the fourth factor by $\IP(\code{daily} \mid \code{I})$, discarding \code{S} and \code{infects} completely
 \vfill
 \item \textbf{Why short memory fails in modelling}: in \code{"When daily rate beta = 0.4, transmission is ..."}, predicting \code{fast} vs \code{slow} after \code{is} depends on both \code{daily} ($7$ tokens earlier) and \code{0.4} ($3$ tokens earlier), which any $m \le 2$ Markov chain has already forgotten
 \end{itemize}
@@ -1673,7 +1689,7 @@ At every step $k$, the conditional law of $Y_k$ given its history $(Y_{k-1}, \ld
 
 
 \begin{frame}{From linear $\mathrm{AR}(p)$ to autoregressive sequence models}
-To model discrete $n$-token sequences $(T_1, \ldots, T_n) \in \{1, \ldots, V\}^n$ (vocabulary size $V$), we replace the linear sum on $\IR$ and additive noise $\varepsilon_k$ by a nonlinear parametric map into the open simplex $\mathring{\Delta}_{V-1}$ (Bengio et al., 2003)
+To model discrete $n$-token sequences $(T_1, \ldots, T_n) \in \{1, \ldots, V\}^n$ ($V$: vocabulary size), we replace the linear sum on $\IR$ and additive noise $\varepsilon_k$ by a nonlinear parametric map into the open simplex $\mathring{\Delta}_{V-1}$ (Bengio et al., 2003)
 \vfill
 \begin{importantdefinition}[Autoregressive sequence model]
 \label{def:ar-model}
@@ -1691,7 +1707,7 @@ Here $p_\theta(t_k \mid t_1, \ldots, t_{k-1}) = \IP_\theta(T_k = t_k \mid T_1 = 
 \begin{frame}{From transition tables to a parametrised next-token map}
 How does a neural network evaluate $p_\theta(\cdot \mid t_1, \ldots, t_{k-1})$ without storing $V^m(V - 1)$ table entries?
 \vfill
-Embed the $(k-1)$-token prefix into $X^{(0)} \in \M_{(k-1)d}$ (embedding dimension $d$) and map $X^{(0)}$ to a probability vector on the open simplex
+Embed the $(k-1)$-token prefix into $X^{(0)} \in \M_{(k-1)d}$ ($d$: embedding dimension) and map $X^{(0)}$ to a probability vector on the open simplex
 \[
 \bp^{(k)} = f_\theta\big(X^{(0)}\big) \in \mathring{\Delta}_{V-1} = \left\{ \bp \in \IR_{>0}^V : \sum_{j=1}^V p_j = 1 \right\}
 \qquad p_j^{(k)} = p_\theta(j \mid t_1, \ldots, t_{k-1})
@@ -1706,7 +1722,7 @@ for any prefix length $k - 1 \le N_{\max}$ (where $N_{\max}$ is the maximum cont
 
 
 \begin{frame}{Autoregressive sequence models vs Markov chains}
-Formally, $\mathrm{AR}(p)$ is $p$th-order Markov on $\IR$ and an LLM with context window $N_{\max}$ is Markov of order $N_{\max}$ on $\{1, \ldots, V\}$ (vocabulary size $V$).
+Formally, $\mathrm{AR}(p)$ is $p$th-order Markov on $\IR$ and an LLM with context window $N_{\max}$ is Markov of order $N_{\max}$ on $\{1, \ldots, V\}$ ($V$: vocabulary size).
 Yet they differ sharply from classical small-lag Markov chains (Markov, 1913; trans.\ 2006)
 \vfill
 \begin{center}
@@ -1719,7 +1735,7 @@ Feature & Classical $m$th-order Markov chain & Autoregressive neural model (\def
 \midrule
 Memory & Fixed small lag $m$ (forgets $t_{k-m-1}$) & Full prefix $t_1, \ldots, t_{k-1}$ ($k - 1 \le N_{\max}$) \\
 Parameters & Table $M_{\text{Markov}} \in \M_{V^m, V}$ ($O(V^{m+1})$) & Shared smooth map $f_\theta$, fixed $\theta \in \IR^P$ \\
-Unseen prefix & Zero or ad hoc smoothing & Generalises in $\IR^d$ (embedding dim.\ $d$) \\
+Unseen prefix & Zero or ad hoc smoothing & Generalises in $\IR^d$ ($d$: embedding dim.) \\
 Transition law & Fixed matrix $M_{\text{Markov}}$ across steps & Nonlinear law $p_\theta(\cdot \mid t_1, \ldots, t_{k-1})$ \\
 \bottomrule
 \end{tabular}
@@ -1741,7 +1757,7 @@ One architectural question leads directly into \secref{sec:transformers}: \textb
 \SSsubsection{Motivation -- Why context matters across long texts}
 
 \begin{frame}{Why a standard neural network cannot read a whole document}
-Recall how a surveillance report or mathematical paper becomes numerical input: tokenisation splits the text into $n$ tokens (the sequence length) and the embedding matrix $E \in \M_{dV}$ (embedding dimension $d$, vocabulary size $V$) maps each token to $\bx_i = E \be_{t_i} \in \IR^d$, yielding $n$ vectors $\bx_1, \ldots, \bx_n \in \IR^d$
+Recall how a surveillance report or mathematical paper becomes numerical input: tokenisation splits the text into $n$ tokens (the sequence length) and the embedding matrix $E \in \M_{dV}$ ($d$: embedding dimension, $V$: vocabulary size) maps each token to $\bx_i = E \be_{t_i} \in \IR^d$, yielding $n$ vectors $\bx_1, \ldots, \bx_n \in \IR^d$
 \vfill
 Why can we not simply concatenate those $n$ vectors into one vector in $\IR^{nd}$ and feed it into a \secref{sec:nn} feedforward network?
 \begin{enumerate}
@@ -1760,16 +1776,16 @@ Consider two nearly identical English sentences
 \item \emph{``The mosquito bit the child near the river because \textbf{it} slept without a bed net''} (\textbf{it} refers to the child)
 \end{itemize}
 \vfill
-The exact same long-range coupling appears in mathematical modelling code: when an R script writes \code{beta * S * I / N} on line~90, knowing whether \code{beta} is a daily or annual rate requires looking back to line~12 where \code{beta} was defined
+The same long-range coupling appears in mathematical modelling code: when an R script writes \code{beta * S * I / N} on line~90, knowing whether \code{beta} is a daily or annual rate requires looking back to line~12 where \code{beta} was defined
 \end{frame}
 
 
 \begin{frame}{From sequential memory bottlenecks to the 2017 Transformer}
 \begin{itemize}
-\item \textbf{Before 2017 (recurrent networks)}: models read text strictly one word after another ($i = 1, \ldots, n$, sequence length $n$), squashing the entire history into a single vector $\bh_i \in \IR^d$ (dimension $d$).
+\item \textbf{Before 2017 (recurrent networks)}: models read text strictly one word after another ($i = 1, \ldots, n$; $n$: sequence length), squashing the entire history into a single vector $\bh_i \in \IR^d$ ($d$: dimension).
 Early details faded over long paragraphs and word-by-word reading could not run in parallel on modern hardware
 \vfill
-\item \textbf{The 2017 shift (\emph{Attention Is All You Need}, Vaswani et al.\textmd{; 306,871 Google Scholar citations as of 16 December 2026})}: discard sequential squashing completely.
+\item \textbf{The 2017 shift (\emph{Attention Is All You Need}, Vaswani et al.\textmd{; 306,871 Google Scholar citations as of 17 December 2026})}: discard sequential squashing completely.
 Let every position $i$ look directly back at \textbf{all} earlier positions $1, \ldots, i$ at once and form a \textbf{context-dependent weighted average} of their vectors
 \end{itemize}
 \vfill
@@ -1780,7 +1796,7 @@ That architecture is the \defword{Transformer} (Vaswani et al., 2017; the ``T'' 
 \begin{frame}{What is a Transformer, really?}
 \begin{importantdefinition}[Transformer]
 \label{def:transformer-overview}
-A \defword{Transformer} is a matrix-to-matrix neural network updating the $n \times d$ sequence matrix $X^{(0)} \in \M_{nd}$ ($n$ token rows, embedding dimension $d$) through $L$ layers of the same shape
+A \defword{Transformer} is a matrix-to-matrix neural network updating the $n \times d$ sequence matrix $X^{(0)} \in \M_{nd}$ ($n$: token rows, $d$: embedding dimension) through $L$ layers of the same shape
 \[
 X^{(0)} \longmapsto X^{(1)} \longmapsto \cdots \longmapsto X^{(L)} \in \M_{nd}
 \]
@@ -1792,7 +1808,7 @@ transforming isolated token rows into context-dependent vectors by alternating t
 \vfill
 \item \textbf{Row-wise MLP (features)}: apply the same small feedforward network independently to each row $\bx_i \in \IR^d$, transforming its $d$ coordinates
 \vfill
-\item \textbf{Variable length, fixed weights}: parameters depend on $d$, not $n$; after $L$ layers, row $n$ of $X^{(L)}$ yields the next-token probabilities in $\mathring{\Delta}_{V-1}$ (vocabulary size $V$)
+\item \textbf{Variable length, fixed weights}: parameters depend on $d$, not $n$; after $L$ layers, row $n$ of $X^{(L)}$ yields the next-token probabilities in $\mathring{\Delta}_{V-1}$ ($V$: vocabulary size)
 \end{itemize}
 \end{frame}
 
@@ -1819,27 +1835,8 @@ Setting $c = -\max_r z_r$ keeps all exponents $\le 0$ and prevents floating-poin
 \end{frame}
 
 
-\begin{frame}{Example: Boltzmann--Gibbs map and shift invariance}
-Evaluate $\softmax_T(\bz)$ at temperature $T = 1$ on $m = 3$ candidates with \boldimportant{synthetic} scores $\bz = (1, 0, -1)^T \in \IR^3$
-\[
-\softmax_1(\bz) = \frac{1}{e^1 + e^0 + e^{-1}}
-\begin{pmatrix} e^1 \\ e^0 \\ e^{-1} \end{pmatrix}
-\approx \frac{1}{4.086}
-\begin{pmatrix} 2.718 \\ 1.000 \\ 0.368 \end{pmatrix}
-\approx \begin{pmatrix} 0.67 \\ 0.24 \\ 0.09 \end{pmatrix} \in \mathring{\Delta}_2
-\]
-\vfill
-Now shift every coordinate by $+1000$: $\tilde{\bz} = \bz + 1000\,\11_3 = (1001, 1000, 999)^T$
-\begin{itemize}
-\item Naive evaluation fails in 64-bit floating point because $e^{1001}$ overflows ($e^{710} = \infty$)
-\vfill
-\item Subtracting $\max_r \tilde{z}_r = 1001$ gives $\tilde{\bz} - 1001\,\11_3 = (0, -1, -2)^T$ and recovers the identical probabilities $(1, 0.368, 0.135)^T / 1.503 \approx (0.67, 0.24, 0.09)^T$ safely
-\end{itemize}
-\end{frame}
-
-
 \begin{frame}{Why raw inner products $X X^T$ are not enough}
-Given the $n$-token state matrix $X \in \M_{nd}$ (row $i$ is $\bx_i^T \in \IR^d$, embedding dimension $d$), why not measure pairwise relevance directly via the Gram matrix $X X^T \in \M_{nn}$?
+Given the $n$-token state matrix $X \in \M_{nd}$ (row $i$ is $\bx_i^T \in \IR^d$; $d$: embedding dimension), why not measure pairwise relevance directly via the Gram matrix $X X^T \in \M_{nn}$?
 \vfill
 \begin{itemize}
 \item \textbf{Symmetry trap}: $[X X^T]_{ij} = \bx_i^T \bx_j = \bx_j^T \bx_i$ is symmetric and typically peaks at $j = i$ ($\|\bx_i\|_2^2$).
@@ -1853,7 +1850,7 @@ Transformers therefore project each row $\bx_i \in \IR^d$ into three distinct ve
 
 
 \begin{frame}{Bilinear pairwise comparisons (queries, keys and values)}
-From the $n$-token state matrix $X \in \M_{nd}$ (embedding dimension $d$), apply three learnable linear maps $W_Q, W_K \in \M_{d, d_k}$ and $W_V \in \M_{d, d_v}$ (query/key dimension $d_k$, value dimension $d_v$; Vaswani et al., 2017)
+From the $n$-token state matrix $X \in \M_{nd}$ ($d$: embedding dimension), apply three learnable linear maps $W_Q, W_K \in \M_{d, d_k}$ and $W_V \in \M_{d, d_v}$ ($d_k$: query/key dimension, $d_v$: value dimension; Vaswani et al., 2017)
 \[
 Q = X W_Q \in \M_{n, d_k} \qquad
 K = X W_K \in \M_{n, d_k} \qquad
@@ -1869,103 +1866,104 @@ which is a \textbf{non-symmetric bilinear form} measuring how strongly query pos
 \end{frame}
 
 
-\begin{frame}{Why rescale inner products by $1/\sqrt{d_k}$?}
-Suppose the coordinates of a query vector $\bq$ and key vector $\bk \in \IR^{d_k}$ (query/key dimension $d_k$) are independent random variables with mean $0$ and variance $1$
-\vfill
-Then by linearity of expectation and independence, the inner product $\bq^T \bk = \sum_{r=1}^{d_k} q_r k_r$ satisfies
-\[
-\IE\big[\bq^T \bk\big] = \sum_{r=1}^{d_k} \IE[q_r]\,\IE[k_r] = 0 \qquad
-\Var\big(\bq^T \bk\big) = \sum_{r=1}^{d_k} \Var(q_r k_r) = d_k
-\]
-\vfill
-When $d_k = 128$, the standard deviation of $\bq^T \bk$ is $\sqrt{128} \approx 11.3$: feeding numbers of magnitude $\pm 20$ into $\softmax_1$ pushes one entry to $\approx 1$ and all others to $\approx 0$, killing gradients $\partial \softmax / \partial \bz$. Dividing by $\sqrt{d_k}$ restores unit variance regardless of dimension $d_k$
-\end{frame}
-
-
-\begin{frame}{Encoding order and relative lag via $SO(2)$ rotations}
-In text or code, the grammatical link between query position $m$ and key position $j$ in an $n$-token sequence depends on their \defword{relative lag} $j - m$, not on whether the sentence starts at position $1$ or position $500$
-\vfill
-Modern open-weight LLMs apply an orthogonal block-diagonal $SO(2)^{d_k/2}$ rotation $R_m$ at position $m \in \{1, \ldots, n\}$ to each query $\bq_m$ and key $\bk_j \in \IR^{d_k}$ (even query/key dimension $d_k$; Su et al., 2024, ``RoPE''), with $2 \times 2$ blocks and fixed frequencies $\omega_r > 0$ ($r = 1, \ldots, d_k/2$)
-\[
-R_{m, r} = \begin{pmatrix} \cos(m\omega_r) & -\sin(m\omega_r) \\ \sin(m\omega_r) & \cos(m\omega_r) \end{pmatrix} \qquad
-\big(R_m \bq_m\big)^T \big(R_j \bk_j\big) = \bq_m^T R_{j - m} \bk_j
-\]
-\vfill
-Because $R_m^T R_j = R_{j - m}$, replacing $\bq_m, \bk_j$ by their rotated versions makes $[Q K^T]_{mj}$ depend directly on the relative lag $j - m$
-\end{frame}
-
-
-\begin{frame}{Example: $SO(2)$ rotations distinguish word order}
-Reuse the \boldimportant{synthetic} vectors $\bq = E\be_1 = (0.9, 0.2)^T$ (\code{S}) and $\bk = E\be_2 = (0.8, 0.5)^T$ (\code{I}) with dimension $d_k = 2$ and frequency $\omega_1 = \pi/4$ ($45^\circ$ per position); without rotation, $\bq^T \bk = \bk^T \bq = 0.82$
-\vfill
-\begin{columns}[c]
-\begin{column}{0.56\textwidth}
-``\code{S infects I}'' (\code{S} at $m=1$, \code{I} at $j=3$, lag $+2$, angle $+\pi/2$)
-{\small\setlength{\arraycolsep}{3pt}
-\[
-(R_1 \bq)^T (R_3 \bk) = \bq^T R_{+2} \bk = \bq^T\!\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\!\bk = -0.29
-\]}
-\vfill
-``\code{I infects S}'' (\code{S} at $m=3$, \code{I} at $j=1$, lag $-2$, angle $-\pi/2$)
-{\small\setlength{\arraycolsep}{3pt}
-\[
-(R_3 \bq)^T (R_1 \bk) = \bq^T R_{-2} \bk = \bq^T\!\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\!\bk = +0.29
-\]}
-\vfill
-Shifting ``\code{S infects I}'' to positions $501, 502, 503$ keeps lag $503 - 501 = +2$, so $(R_{501}\bq)^T (R_{503}\bk) = \bq^T R_{+2} \bk = -0.29$
-\end{column}
-\begin{column}{0.44\textwidth}
-\begin{center}
-\begin{tikzpicture}[scale=1.55, >=Latex,
-  dot/.style={circle, inner sep=1.4pt},
-  lbl/.style={font=\scriptsize}]
-  % Top panel: S infects I (lag +2)
-  \node[font=\scriptsize\bfseries] at (0,1.22) {``\code{S infects I}'' (lag $+2$, obtuse)};
-  \draw[->, thin, gray!70] (-1.08,0) -- (0.98,0);
-  \draw[->, thin, gray!70] (0,-0.08) -- (0,1.04);
-  \draw[->, thick, xorBlue] (0,0) -- (0.495,0.778);
-  \node[dot, fill=xorBlue] at (0.495,0.778) {};
-  \node[lbl, right, xshift=1pt, text=xorBlue] at (0.495,0.778) {$R_1\bq$ (\code{S})};
-  \draw[->, thick, importantcolour] (0,0) -- (-0.919,0.212);
-  \node[dot, fill=importantcolour] at (-0.919,0.212) {};
-  \node[lbl, above, yshift=2pt, text=importantcolour] at (-0.919,0.212) {$R_3\bk$ (\code{I})};
-  \draw[thin, black!75] (57.5:0.32) arc (57.5:167.0:0.32);
-  \node[font=\tiny, black!80] at (124:0.55) {$109.5^\circ$};
-  % Bottom panel: I infects S (lag -2)
-  \begin{scope}[yshift=-1.68cm]
-    \node[font=\scriptsize\bfseries] at (0,1.22) {``\code{I infects S}'' (lag $-2$, acute)};
-    \draw[->, thin, gray!70] (-1.08,0) -- (0.98,0);
-    \draw[->, thin, gray!70] (0,-0.08) -- (0,1.04);
-    \draw[->, thick, importantcolour] (0,0) -- (0.212,0.919);
-    \node[dot, fill=importantcolour] at (0.212,0.919) {};
-    \node[lbl, right, xshift=1pt, text=importantcolour] at (0.212,0.919) {$R_1\bk$ (\code{I})};
-    \draw[->, thick, xorBlue] (0,0) -- (-0.778,0.495);
-    \node[dot, fill=xorBlue] at (-0.778,0.495) {};
-    \node[lbl, above, yshift=2pt, text=xorBlue] at (-0.778,0.495) {$R_3\bq$ (\code{S})};
-    \draw[thin, black!75] (77.0:0.32) arc (77.0:147.5:0.32);
-    \node[font=\tiny, black!80] at (118:0.55) {$70.5^\circ$};
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-\end{column}
-\end{columns}
-\end{frame}
+% \begin{frame}{Why rescale inner products by $1/\sqrt{d_k}$?}
+% Suppose the coordinates of a query vector $\bq$ and key vector $\bk \in \IR^{d_k}$ ($d_k$: query/key dimension) are independent random variables with mean $0$ and variance $1$
+% \vfill
+% Then by linearity of expectation and independence, the inner product $\bq^T \bk = \sum_{r=1}^{d_k} q_r k_r$ satisfies
+% \[
+% \IE\big[\bq^T \bk\big] = \sum_{r=1}^{d_k} \IE[q_r]\,\IE[k_r] = 0 \qquad
+% \Var\big(\bq^T \bk\big) = \sum_{r=1}^{d_k} \Var(q_r k_r) = d_k
+% \]
+% \vfill
+% When $d_k = 128$, the standard deviation of $\bq^T \bk$ is $\sqrt{128} \approx 11.3$: feeding numbers of magnitude $\pm 20$ into $\softmax_1$ pushes one entry to $\approx 1$ and all others to $\approx 0$, killing gradients $\partial \softmax / \partial \bz$. Dividing by $\sqrt{d_k}$ restores unit variance regardless of dimension $d_k$
+% \end{frame}
+%
+%
+% \begin{frame}{Encoding order and relative lag via $SO(2)$ rotations}
+% In text or code, the grammatical link between query position $m$ and key position $j$ in an $n$-token sequence depends on their \defword{relative lag} $j - m$, not on whether the sentence starts at position $1$ or position $500$
+% \vfill
+% Modern open-weight LLMs apply an orthogonal block-diagonal $SO(2)^{d_k/2}$ rotation $R_m$ at position $m \in \{1, \ldots, n\}$ to each query $\bq_m$ and key $\bk_j \in \IR^{d_k}$ ($d_k$: even query/key dimension; Su et al., 2024, ``RoPE''), with $2 \times 2$ blocks and fixed frequencies $\omega_r > 0$ ($r = 1, \ldots, d_k/2$)
+% \[
+% R_{m, r} = \begin{pmatrix} \cos(m\omega_r) & -\sin(m\omega_r) \\ \sin(m\omega_r) & \cos(m\omega_r) \end{pmatrix} \qquad
+% \big(R_m \bq_m\big)^T \big(R_j \bk_j\big) = \bq_m^T R_{j - m} \bk_j
+% \]
+% \vfill
+% Because $R_m^T R_j = R_{j - m}$, replacing $\bq_m, \bk_j$ by their rotated versions makes $[Q K^T]_{mj}$ depend directly on the relative lag $j - m$
+% \end{frame}
+%
+%
+% \begin{frame}{Example: $SO(2)$ rotations distinguish word order}
+% Reuse the \boldimportant{synthetic} vectors $\bq = E\be_1 = (0.9, 0.2)^T$ (\code{S}) and $\bk = E\be_2 = (0.8, 0.5)^T$ (\code{I}) with dimension $d_k = 2$ and frequency $\omega_1 = \pi/4$ ($45^\circ$ per position); without rotation, $\bq^T \bk = \bk^T \bq = 0.82$
+% \vfill
+% \begin{columns}[c]
+% \begin{column}{0.56\textwidth}
+% ``\code{S infects I}'' (\code{S} at $m=1$, \code{I} at $j=3$, lag $+2$, angle $+\pi/2$)
+% {\small\setlength{\arraycolsep}{3pt}
+% \[
+% (R_1 \bq)^T (R_3 \bk) = \bq^T R_{+2} \bk = \bq^T\!\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\!\bk = -0.29
+% \]}
+% \vfill
+% ``\code{I infects S}'' (\code{S} at $m=3$, \code{I} at $j=1$, lag $-2$, angle $-\pi/2$)
+% {\small\setlength{\arraycolsep}{3pt}
+% \[
+% (R_3 \bq)^T (R_1 \bk) = \bq^T R_{-2} \bk = \bq^T\!\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\!\bk = +0.29
+% \]}
+% \vfill
+% Shifting ``\code{S infects I}'' to positions $501, 502, 503$ keeps lag $503 - 501 = +2$, so $(R_{501}\bq)^T (R_{503}\bk) = \bq^T R_{+2} \bk = -0.29$
+% \end{column}
+% \begin{column}{0.44\textwidth}
+% \begin{center}
+% \begin{tikzpicture}[scale=1.55, >=Latex,
+%   dot/.style={circle, inner sep=1.4pt},
+%   lbl/.style={font=\scriptsize}]
+%   % Top panel: S infects I (lag +2)
+%   \node[font=\scriptsize\bfseries] at (0,1.22) {``\code{S infects I}'' (lag $+2$, obtuse)};
+%   \draw[->, thin, gray!70] (-1.08,0) -- (0.98,0);
+%   \draw[->, thin, gray!70] (0,-0.08) -- (0,1.04);
+%   \draw[->, thick, xorBlue] (0,0) -- (0.495,0.778);
+%   \node[dot, fill=xorBlue] at (0.495,0.778) {};
+%   \node[lbl, right, xshift=1pt, text=xorBlue] at (0.495,0.778) {$R_1\bq$ (\code{S})};
+%   \draw[->, thick, importantcolour] (0,0) -- (-0.919,0.212);
+%   \node[dot, fill=importantcolour] at (-0.919,0.212) {};
+%   \node[lbl, above, yshift=2pt, text=importantcolour] at (-0.919,0.212) {$R_3\bk$ (\code{I})};
+%   \draw[thin, black!75] (57.5:0.32) arc (57.5:167.0:0.32);
+%   \node[font=\tiny, black!80] at (124:0.55) {$109.5^\circ$};
+%   % Bottom panel: I infects S (lag -2)
+%   \begin{scope}[yshift=-1.68cm]
+%     \node[font=\scriptsize\bfseries] at (0,1.22) {``\code{I infects S}'' (lag $-2$, acute)};
+%     \draw[->, thin, gray!70] (-1.08,0) -- (0.98,0);
+%     \draw[->, thin, gray!70] (0,-0.08) -- (0,1.04);
+%     \draw[->, thick, importantcolour] (0,0) -- (0.212,0.919);
+%     \node[dot, fill=importantcolour] at (0.212,0.919) {};
+%     \node[lbl, right, xshift=1pt, text=importantcolour] at (0.212,0.919) {$R_1\bk$ (\code{I})};
+%     \draw[->, thick, xorBlue] (0,0) -- (-0.778,0.495);
+%     \node[dot, fill=xorBlue] at (-0.778,0.495) {};
+%     \node[lbl, above, yshift=2pt, text=xorBlue] at (-0.778,0.495) {$R_3\bq$ (\code{S})};
+%     \draw[thin, black!75] (77.0:0.32) arc (77.0:147.5:0.32);
+%     \node[font=\tiny, black!80] at (118:0.55) {$70.5^\circ$};
+%   \end{scope}
+% \end{tikzpicture}
+% \end{center}
+% \end{column}
+% \end{columns}
+% \end{frame}
 
 
 \begin{frame}{Causal self-attention as a state-dependent row-stochastic operator}
 \begin{importantdefinition}[Causal self-attention operator (Vaswani et al., 2017)]
 \label{def:self-attention}
-For an $n$-token sequence with query/key dimension $d_k$ and value dimension $d_v$, define the causal mask $M \in (\IR \cup \{-\infty\})^{n \times n}$ by $M_{ij} = 0$ if $j \le i$ and $M_{ij} = -\infty$ if $j > i$ (with $e^{-\infty} = 0$). Applying $\softmax_1$ independently to each row yields
+For an $n$-token sequence ($d_k$: query/key dimension, $d_v$: value dimension), define the causal mask by $M_{ij} = 0$ if $j \le i$ and $M_{ij} = -\infty$ if $j > i$ ($e^{-\infty} = 0$).
+Applying $\softmax_1$ row by row yields
 \[
 P(X) = \softmax_{\text{row}}\!\left(\frac{Q K^T}{\sqrt{d_k}} + M\right) \in \M_{nn} \qquad
 \A(X) = P(X)\,V_{\text{val}} \in \M_{n, d_v}
 \]
 \end{importantdefinition}
 \vfill
-Look at the matrix structure of $P(X)$
 \begin{itemize}
 \item $P_{ij}(X) \ge 0$ everywhere, $P_{ij}(X) = 0$ for all $j > i$ (\textbf{lower triangular}) and $\sum_{j=1}^i P_{ij}(X) = 1$ (\textbf{row-stochastic}: $P(X)\11_n = \11_n$)
-\item Row $i$ of $\A(X)$ is $\sum_{j=1}^i P_{ij}(X)\,\bv_j^T$, a \textbf{convex combination} of past value vectors whose weights depend dynamically on the current state $X$
+\item Row $i$ of $\A(X)$ is $\sum_{j=1}^i P_{ij}(X)\,\bv_j^T$, a \textbf{convex combination} of past value vectors whose weights depend dynamically on $X$
+\item Forming $P(X) \in \M_{nn}$ costs $O(n^2)$ time and memory ($n$: sequence length), explaining the $(107/15)^2 \approx 51\times$ Amharic penalty in \secref{sec:llm}
 \end{itemize}
 \end{frame}
 
@@ -1974,9 +1972,9 @@ Look at the matrix structure of $P(X)$
 In words, \defref{def:self-attention} updates each of the $n$ sequence positions $i \in \{1, \ldots, n\}$ as follows
 \vfill
 \begin{itemize}
-\item \textbf{Compare with the past ($Q K^T / \sqrt{d_k}$)}: position $i$ scores how well its query $\bq_i$ matches the key $\bk_j$ of every position $j$, rescaled by $1/\sqrt{d_k}$ (query/key dimension $d_k$) to keep scores $O(1)$
+\item \textbf{Compare with the past ($Q K^T / \sqrt{d_k}$)}: position $i$ scores how well its query $\bq_i$ matches the key $\bk_j$ of every position $j$, rescaled by $1/\sqrt{d_k}$ ($d_k$: query/key dimension) to keep scores $O(1)$
 \vfill
-\item \textbf{Forbid peeking ahead (causal mask $M$)}: setting $M_{ij} = -\infty$ for $j > i$ forces $e^{-\infty} = 0$, so position $i$ only sees itself and earlier tokens $1, \ldots, i$
+\item \textbf{Forbid peeking ahead ($M$: causal mask)}: setting $M_{ij} = -\infty$ for $j > i$ forces $e^{-\infty} = 0$, so position $i$ only sees itself and earlier tokens $1, \ldots, i$
 \vfill
 \item \textbf{Normalise into weights ($P(X)$)}: $\softmax_1$ across row $i$ turns unmasked scores into nonnegative weights summing to $1$.
 Contrary to a fixed Markov matrix $M_{\text{Markov}}$ on $\{1, \ldots, V\}$, $P(X) \in \M_{nn}$ is recomputed from $X$ itself (\textbf{self}-attention) to mix the $n$ prefix positions
@@ -1986,67 +1984,67 @@ Contrary to a fixed Markov matrix $M_{\text{Markov}}$ on $\{1, \ldots, V\}$, $P(
 \end{frame}
 
 
-\begin{frame}{Example: causal self-attention (1/2), scores and mask}
-Consider ``\code{S infects I}'' ($n = 3$ tokens, query/key dimension $d_k = 2$) with \boldimportant{synthetic} matrices
-{\small\setlength{\arraycolsep}{4pt}
-\[
-Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 2 & 1 \end{pmatrix} \qquad
-K = \begin{pmatrix} 2 & 0 \\ 1 & 1 \\ 0 & 1 \end{pmatrix} \implies
-Q K^T = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 1 & 1 \\ 4 & 3 & 1 \end{pmatrix}
-\]}
-\vfill
-Rescale by $1/\sqrt{d_k} = 1/\sqrt{2}$, add the causal mask $M$ and apply $\softmax_1$ across each row
-{\small\setlength{\arraycolsep}{4pt}
-\[
-\frac{Q K^T}{\sqrt{2}} + M =
-\begin{pmatrix}
-\sqrt{2} & -\infty & -\infty \\
-0 & 1/\sqrt{2} & -\infty \\
-2\sqrt{2} & 3/\sqrt{2} & 1/\sqrt{2}
-\end{pmatrix}
-\implies
-P(X) \approx
-\begin{pmatrix}
-1.00 & 0 & 0 \\
-0.33 & 0.67 & 0 \\
-0.62 & 0.31 & 0.07
-\end{pmatrix}
-\]}
-\vfill
-Observe that $Q K^T$ is non-symmetric, the upper triangle of $P(X)$ is zero ($e^{-\infty} = 0$) and every row of $P(X)$ sums to $1$
-\end{frame}
-
-
-\begin{frame}{Example: causal self-attention (2/2), weighted values}
-Now form $\A(X) = P(X)V_{\text{val}}$ ($n = 3$ tokens) with a \boldimportant{synthetic} value matrix $V_{\text{val}} \in \M_{3,2}$ (value dimension $d_v = 2$, where only row~$1$, \code{S}, carries a nonzero first coordinate)
-{\small\setlength{\arraycolsep}{3pt}
-\[
-P(X) \approx
-\begin{pmatrix}
-1.00 & 0 & 0 \\
-0.33 & 0.67 & 0 \\
-0.62 & 0.31 & 0.07
-\end{pmatrix} \quad
-V_{\text{val}} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 2 \end{pmatrix}
-\implies
-\A(X) \approx
-\begin{pmatrix}
-1.00 & 0.00 \\
-0.33 & 0.67 \\
-0.62 & 0.45
-\end{pmatrix}
-\]}
-\vfill
-\begin{itemize}
-\item \textbf{Row 1 (\code{S})}: sees only itself ($1.00\,\bv_1^T = (1, 0)$) because positions $2$ and $3$ are masked out
-\vfill
-\item \textbf{Row 3 (\code{I})}: evaluates $0.62(1, 0) + 0.31(0, 1) + 0.07(0, 2) = (0.62, 0.45)$, pulling \code{S}'s first-coordinate feature ($0.62$) directly into position~$3$
-\end{itemize}
-\end{frame}
+% \begin{frame}{Example: causal self-attention (1/2), scores and mask}
+% Consider ``\code{S infects I}'' ($n = 3$: sequence length, $d_k = 2$: query/key dimension) with \boldimportant{synthetic} matrices
+% {\small\setlength{\arraycolsep}{4pt}
+% \[
+% Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 2 & 1 \end{pmatrix} \qquad
+% K = \begin{pmatrix} 2 & 0 \\ 1 & 1 \\ 0 & 1 \end{pmatrix} \implies
+% Q K^T = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 1 & 1 \\ 4 & 3 & 1 \end{pmatrix}
+% \]}
+% \vfill
+% Rescale by $1/\sqrt{d_k} = 1/\sqrt{2}$, add the causal mask $M$ and apply $\softmax_1$ across each row
+% {\small\setlength{\arraycolsep}{4pt}
+% \[
+% \frac{Q K^T}{\sqrt{2}} + M =
+% \begin{pmatrix}
+% \sqrt{2} & -\infty & -\infty \\
+% 0 & 1/\sqrt{2} & -\infty \\
+% 2\sqrt{2} & 3/\sqrt{2} & 1/\sqrt{2}
+% \end{pmatrix}
+% \implies
+% P(X) \approx
+% \begin{pmatrix}
+% 1.00 & 0 & 0 \\
+% 0.33 & 0.67 & 0 \\
+% 0.62 & 0.31 & 0.07
+% \end{pmatrix}
+% \]}
+% \vfill
+% Observe that $Q K^T$ is non-symmetric, the upper triangle of $P(X)$ is zero ($e^{-\infty} = 0$) and every row of $P(X)$ sums to $1$
+% \end{frame}
+%
+%
+% \begin{frame}{Example: causal self-attention (2/2), weighted values}
+% Now form $\A(X) = P(X)V_{\text{val}}$ ($n = 3$: sequence length) with a \boldimportant{synthetic} value matrix $V_{\text{val}} \in \M_{3,2}$ ($d_v = 2$: value dimension, where only row~$1$, \code{S}, carries a nonzero first coordinate)
+% {\small\setlength{\arraycolsep}{3pt}
+% \[
+% P(X) \approx
+% \begin{pmatrix}
+% 1.00 & 0 & 0 \\
+% 0.33 & 0.67 & 0 \\
+% 0.62 & 0.31 & 0.07
+% \end{pmatrix} \quad
+% V_{\text{val}} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 2 \end{pmatrix}
+% \implies
+% \A(X) \approx
+% \begin{pmatrix}
+% 1.00 & 0.00 \\
+% 0.33 & 0.67 \\
+% 0.62 & 0.45
+% \end{pmatrix}
+% \]}
+% \vfill
+% \begin{itemize}
+% \item \textbf{Row 1 (\code{S})}: sees only itself ($1.00\,\bv_1^T = (1, 0)$) because positions $2$ and $3$ are masked out
+% \vfill
+% \item \textbf{Row 3 (\code{I})}: evaluates $0.62(1, 0) + 0.31(0, 1) + 0.07(0, 2) = (0.62, 0.45)$, pulling \code{S}'s first-coordinate feature ($0.62$) directly into position~$3$
+% \end{itemize}
+% \end{frame}
 
 
 \begin{frame}{How to read the synthetic self-attention matrix $P(X)$}
-In the next figure, we plot $P(X) \in \M_{7,7}$ for the \boldimportant{synthetic} $7$-symbol sequence ``\code{If} $\R_0 > 1$ \code{then} $I(t)$ \code{grows}'' (embedding dimension $d = 8$, query/key dimension $d_k = 6$), placing threshold and implication symbols in two rotated subspaces
+In the next figure, we plot $P(X) \in \M_{7,7}$ for the \boldimportant{synthetic} $7$-symbol sequence ``\code{If} $\R_0 > 1$ \code{then} $I(t)$ \code{grows}'' ($d = 8$: embedding dimension, $d_k = 6$: query/key dimension), placing threshold and implication symbols in two feature subspaces
 \vfill
 \begin{itemize}
 \item \textbf{Read horizontally, row by row}: row $i$ is the current token being updated, column $j$ is the source token and every row sums to $1$ (darker tiles indicate larger weights)
@@ -2067,55 +2065,55 @@ Notice the $0.25$ look-back weight from \code{5: then} to \code{1: If} (shared i
 \maxFrameImage{../FIGS/L01-attention-matrix-1.pdf}
 
 
-\begin{frame}{Parallel low-rank subspaces (multi-head operators)}
-A single matrix $P(X)$ gives one convex weight distribution per row, yet token $i$ may depend simultaneously on a grammatical subject, a prior mathematical symbol and a code delimiter
-\vfill
-Splitting embedding dimension $d$ across $H$ parallel heads (subspaces) of dimension $d_k = d/H$, we sum $H$ independent attention operators
-\[
-\A_{\text{multi}}(X) = \sum_{h=1}^H P^{(h)}(X)\,X W_V^{(h)} W_O^{(h)} \in \M_{nd}
-\]
-with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and output projection $W_O^{(h)} \in \M_{d_k, d}$
-\vfill
-\begin{itemize}
-\item Each $W_O^{(h)}$ maps head $h$'s $d_k$-dimensional value average back into $\IR^d$ so all $H$ subspaces add together into an $n \times d$ update
-\item Forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ costs $O(n^2 d)$ time and $O(n^2)$ memory (quadratic in sequence length $n$, explaining the $(107/15)^2 \approx 51\times$ Amharic penalty from \secref{sec:llm})
-\end{itemize}
-\end{frame}
-
-
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsubsection{Full Transformer block and parallel pre-training}
-
-\begin{frame}{Inside one Transformer block: normalisation and row-wise MLP}
-Stacking $L$ blocks updates the sequence matrix $X^{(\ell)} \in \M_{nd}$ ($n$ tokens, embedding dimension $d$) for $\ell = 0, \ldots, L-1$ via
-\[
-\widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
-X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
-\]
-\vfill
-Besides multi-head row mixing $\A_{\text{multi}}^{(\ell)}$, each block applies two row-wise maps independently to every token row $\bu \in \IR^d$
-\begin{itemize}
-\item \textbf{Root-mean-square normalisation} (Zhang \& Sennrich, 2019; learnable gain $\bg \in \IR^d$, $\varepsilon > 0$): $\N(\bu) = \bg \circ \bu / \sqrt{(1/d)\|\bu\|_2^2 + \varepsilon}$, keeping vector norms bounded across deep sums
-\vfill
-\item \textbf{Row-wise feedforward network} (\defref{def:mlp-matrix} across the $n$ token rows, typically expanding $\IR^d \to \IR^{4d} \to \IR^d$ with $\GELU$, \defref{def:nonlinearities}): $\F_{\text{MLP}}(\bu) = W_2\,\GELU(W_1 \bu + \bb_1) + \bb_2$
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Residual connections as explicit forward Euler steps}
-Why does each sub-layer \textbf{add} its update to the current state ($X + G(X)$) rather than replacing $X$ by $G(X)$ as in \defref{def:mlp}?
-\[
-\widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
-X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
-\]
-\vfill
-\begin{enumerate}
-\item \textbf{Two complementary coupling axes}: $\A_{\text{multi}}^{(\ell)}$ mixes \textbf{across rows} (token positions $1, \ldots, i$), whereas $\F_{\text{MLP}}^{(\ell)}$ mixes \textbf{across columns} (the $d$ coordinates at each position)
-\vfill
-\item \textbf{Forward Euler discretisation and gradient stability}: $\bx^{(\ell+1)} = \bx^{(\ell)} + h\,G_\ell(\bx^{(\ell)})$ with step $h = 1$ (He et al., 2016; Chen et al., 2018) is an explicit Euler step of $\bx'(s) = G(s, \bx(s))$, keeping layer Jacobians $\II_d + D G_\ell$ near $\II_d$ so reverse-mode gradients do not vanish across $L = 32$ to $120$ layers
-\end{enumerate}
-\end{frame}
+% \begin{frame}{Parallel low-rank subspaces (multi-head operators)}
+% A single matrix $P(X)$ gives one convex weight distribution per row, yet token $i$ may depend simultaneously on a grammatical subject, a prior mathematical symbol and a code delimiter
+% \vfill
+% Splitting embedding dimension $d$ across $H$ parallel heads (subspaces) of dimension $d_k = d/H$, we sum $H$ independent attention operators
+% \[
+% \A_{\text{multi}}(X) = \sum_{h=1}^H P^{(h)}(X)\,X W_V^{(h)} W_O^{(h)} \in \M_{nd}
+% \]
+% with $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)} \in \M_{d, d_k}$ and output projection $W_O^{(h)} \in \M_{d_k, d}$
+% \vfill
+% \begin{itemize}
+% \item Each $W_O^{(h)}$ maps head $h$'s $d_k$-dimensional value average back into $\IR^d$ so all $H$ subspaces add together into an $n \times d$ update
+% \item Forming $H$ matrices $Q^{(h)}(K^{(h)})^T \in \M_{nn}$ costs $O(n^2 d)$ time and $O(n^2)$ memory (quadratic in sequence length $n$, explaining the $(107/15)^2 \approx 51\times$ Amharic penalty from \secref{sec:llm})
+% \end{itemize}
+% \end{frame}
+%
+%
+% %%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%
+% \SSsubsection{Full Transformer block and parallel pre-training}
+%
+% \begin{frame}{Inside one Transformer block: normalisation and row-wise MLP}
+% Stacking $L$ blocks updates the sequence matrix $X^{(\ell)} \in \M_{nd}$ ($n$: tokens, $d$: embedding dimension) for $\ell = 0, \ldots, L-1$ via
+% \[
+% \widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
+% X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
+% \]
+% \vfill
+% Besides multi-head row mixing $\A_{\text{multi}}^{(\ell)}$, each block applies two row-wise maps independently to every token row $\bu \in \IR^d$
+% \begin{itemize}
+% \item \textbf{Root-mean-square normalisation} (Zhang \& Sennrich, 2019; $\bg \in \IR^d$: learnable gain, $\varepsilon > 0$): $\N(\bu) = \bg \circ \bu / \sqrt{(1/d)\|\bu\|_2^2 + \varepsilon}$, keeping vector norms bounded across deep sums
+% \vfill
+% \item \textbf{Row-wise feedforward network} (\defref{def:mlp-matrix} across the $n$ token rows, typically expanding $\IR^d \to \IR^{4d} \to \IR^d$ with $\GELU$, \defref{def:nonlinearities}): $\F_{\text{MLP}}(\bu) = W_2\,\GELU(W_1 \bu + \bb_1) + \bb_2$
+% \end{itemize}
+% \end{frame}
+%
+%
+% \begin{frame}{Residual connections as explicit forward Euler steps}
+% Why does each sub-layer \textbf{add} its update to the current state ($X + G(X)$) rather than replacing $X$ by $G(X)$ as in \defref{def:mlp}?
+% \[
+% \widetilde{X}^{(\ell)} = X^{(\ell)} + \A_{\text{multi}}^{(\ell)}\!\big(\N_1(X^{(\ell)})\big) \qquad
+% X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\widetilde{X}^{(\ell)})\big)
+% \]
+% \vfill
+% \begin{enumerate}
+% \item \textbf{Two complementary coupling axes}: $\A_{\text{multi}}^{(\ell)}$ mixes \textbf{across rows} (token positions $1, \ldots, i$), whereas $\F_{\text{MLP}}^{(\ell)}$ mixes \textbf{across columns} (the $d$ coordinates at each position)
+% \vfill
+% \item \textbf{Forward Euler discretisation and gradient stability}: $\bx^{(\ell+1)} = \bx^{(\ell)} + h\,G_\ell(\bx^{(\ell)})$ with step $h = 1$ (He et al., 2016; Chen et al., 2018) is an explicit Euler step of $\bx'(s) = G(s, \bx(s))$, keeping layer Jacobians $\II_d + D G_\ell$ near $\II_d$ so reverse-mode gradients do not vanish across $L = 32$ to $120$ layers
+% \end{enumerate}
+% \end{frame}
 
 
 \begin{frame}{Architecture of a causal Transformer language model}
@@ -2136,28 +2134,32 @@ X^{(\ell+1)} = \widetilde{X}^{(\ell)} + \F_{\text{MLP}}^{(\ell)}\!\big(\N_2(\wid
     ([xshift=-0.22cm, yshift=-0.45cm]att.south west) rectangle
     ([xshift=0.22cm, yshift=0.45cm]mlp.north east);
   \path ([yshift=-0.45cm]att.south west) -- ([yshift=-0.45cm]mlp.south east)
-    node[midway, below=3pt, font=\scriptsize\bfseries, text=UMbrown] {Repeated Euler block $\ell = 0, \ldots, L-1$};
+    node[midway, below=3pt, font=\scriptsize\bfseries, text=UMbrown] {Repeated residual block $\ell = 0, \ldots, L-1$};
 \end{tikzpicture}
 \end{center}
 \vfill
-At the final layer $L$, multiplying row $n$ ($\bx_n^{(L)} \in \IR^d$, embedding dimension $d$) by $W_{\text{out}} \in \M_{Vd}$ (often tied to $E^T$, next slide) and applying $\softmax_T$ (temperature $T$) yields the next-token distribution $\bp^{(n+1)} \in \mathring{\Delta}_{V-1}$ over all $V$ vocabulary tokens
-\end{frame}
-
-
-\begin{frame}{Weight tying and parallel pre-training across all $n$ positions}
-Two structural details in the diagram above explain how billion-parameter Transformers train so efficiently
-\vfill
 \begin{itemize}
-\item \textbf{Geometric meaning of weight tying ($W_{\text{out}} = E^T \in \M_{Vd}$)}: coordinate $j$ of $\bz = E^T \bx_n^{(L)} \in \IR^V$ is $(E \be_j)^T \bx_n^{(L)}$, the inner product in $\IR^d$ between the final context vector $\bx_n^{(L)}$ and candidate token $j$'s embedding column $E\be_j$
+\item \textbf{Residual blocks ($\ell = 0, \ldots, L-1$)}: each block adds a causal row-mixing update $P(X)V_{\text{val}}$ across positions $1, \ldots, i$ (in practice, summing several parallel attention ``heads'') and a row-wise feedforward network $\F_{\text{MLP}}$ across the $d$ coordinates
 \vfill
-\item \textbf{Parallel pre-training vs sequential generation}: on a known $(n+1)$-token text $(t_1, \ldots, t_{n+1})$, the causal mask $M$ prevents row $k$ from seeing past $t_k$, so applying $W_{\text{out}}$ to \textbf{all $n$ rows} of $X^{(L)}$ evaluates the full cross-entropy loss (\defref{def:ar-model})
-{\small
-\[
-\L(\theta) = -\frac{1}{n}\sum_{k=1}^n \ln p_\theta\big(t_{k+1} \,\big|\, t_1, \ldots, t_k\big) = -\frac{1}{n}\sum_{k=1}^n \ln \big[\softmax_1(W_{\text{out}} \bx_k^{(L)})\big]_{t_{k+1}}
-\]}%
-in \textbf{one parallel forward pass}, whereas at generation time only row $n$ is read out to draw $t_{n+1}$
+\item \textbf{Simplex readout vs parallel training}: at layer $L$, row $n$ ($\bx_n^{(L)} \in \IR^d$; $d$: embedding dimension) gives $\bp^{(n+1)} = \softmax_T(W_{\text{out}} \bx_n^{(L)}) \in \mathring{\Delta}_{V-1}$ ($W_{\text{out}} \in \M_{Vd}$, $T$: temperature), whereas during pre-training the causal mask lets all $n$ rows be scored in one parallel pass
 \end{itemize}
 \end{frame}
+
+
+% \begin{frame}{Weight tying and parallel pre-training across all $n$ positions}
+% Two structural details in the diagram above explain how billion-parameter Transformers train so efficiently
+% \vfill
+% \begin{itemize}
+% \item \textbf{Geometric meaning of weight tying ($W_{\text{out}} = E^T \in \M_{Vd}$)}: coordinate $j$ of $\bz = E^T \bx_n^{(L)} \in \IR^V$ is $(E \be_j)^T \bx_n^{(L)}$, the inner product in $\IR^d$ between the final context vector $\bx_n^{(L)}$ and candidate token $j$'s embedding column $E\be_j$
+% \vfill
+% \item \textbf{Parallel pre-training vs sequential generation}: on a known $(n+1)$-token text $(t_1, \ldots, t_{n+1})$, the causal mask $M$ prevents row $k$ from seeing past $t_k$, so applying $W_{\text{out}}$ to \textbf{all $n$ rows} of $X^{(L)}$ evaluates the full cross-entropy loss (\defref{def:ar-model})
+% {\small
+% \[
+% \L(\theta) = -\frac{1}{n}\sum_{k=1}^n \ln p_\theta\big(t_{k+1} \,\big|\, t_1, \ldots, t_k\big) = -\frac{1}{n}\sum_{k=1}^n \ln \big[\softmax_1(W_{\text{out}} \bx_k^{(L)})\big]_{t_{k+1}}
+% \]}%
+% in \textbf{one parallel forward pass}, whereas at generation time only row $n$ is read out to draw $t_{n+1}$
+% \end{itemize}
+% \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%
@@ -2169,7 +2171,7 @@ in \textbf{one parallel forward pass}, whereas at generation time only row $n$ i
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Autoregressive generation, temperature and truncation}
+\SSsubsection{Autoregressive generation and temperature}
 
 \begin{frame}{What ``generative AI'' means beyond classification}
 Most classical machine-learning tools solve \defword{predictive} (or \emph{discriminative}) tasks: given a complicated input $\bx$, output a single label or scalar $y$ (such as blood-smear image $\mapsto$ parasite present or absent)
@@ -2186,8 +2188,8 @@ Most classical machine-learning tools solve \defword{predictive} (or \emph{discr
 \begin{frame}{Autoregressive generation and temperature asymptotics}
 At forward evaluation time (\emph{inference} in ML parlance), given an $m$-token prompt $(t_1, \ldots, t_m)$ and frozen parameters $\theta$, generation iterates sequentially over $k = m+1, m+2, \ldots$
 \begin{enumerate}
-\item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ ($V$ tokens; $\bx_{k-1}^{(L)} \in \IR^d$, dim.\ $d$) and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$
-\item Optionally zero out indices outside the smallest set $S_\tau$ with $\sum_{j \in S_\tau} p_j^{(k)} \ge \tau$ (cutoff $\tau \in (0, 1]$, \emph{top-$p$ truncation}; Holtzman et al., 2020) and renormalise
+\item Evaluate $\bz^{(k)} = W_{\text{out}} \bx_{k-1}^{(L)} \in \IR^V$ ($V$: vocabulary size; $\bx_{k-1}^{(L)} \in \IR^d$, $d$: embedding dimension) and $\bp^{(k)} = \softmax_T(\bz^{(k)}) \in \mathring{\Delta}_{V-1}$
+\item Optionally zero out indices outside the smallest set $S_\tau$ with $\sum_{j \in S_\tau} p_j^{(k)} \ge \tau$ ($\tau \in (0, 1]$: probability cutoff, \emph{top-$p$ truncation}; Holtzman et al., 2020) and renormalise
 \item Sample $t_k \sim \bp^{(k)}$, append $t_k$ to the prefix and stop at $t_{\text{EOS}} \in \Sigma$
 \end{enumerate}
 \vfill
@@ -2200,7 +2202,7 @@ Assuming a unique maximum coordinate $z_{j^\star}$, the extreme limits in temper
 
 
 \begin{frame}{Example: step-by-step autoregressive generation loop}
-Follow the \boldimportant{synthetic} $2$-token prompt $(t_1, t_2) = (\code{R0}, \code{=})$ ($m = 2$, frozen parameters $\theta$) as each sampled token is appended to the conditioning prefix
+Follow the \boldimportant{synthetic} $2$-token prompt $(t_1, t_2) = (\code{R0}, \code{=})$ ($m = 2$: prompt length, $\theta$: frozen parameters) as each sampled token is appended to the conditioning prefix
 \vfill
 \begin{center}
 \renewcommand{\arraystretch}{1.22}
@@ -2225,7 +2227,7 @@ $6$ & $(\code{R0}, \code{=}, \code{beta}, \code{/}, \code{gamma})$ & $t_{\text{E
 In the next figure, we plot the Boltzmann--Gibbs distribution $\bp(\bz) = \softmax_T(\bz)$ for the \boldimportant{synthetic} vector $\bz = (2.6, 1.7, 1.1, 0.2, -1)^T$ over five candidate symbols ($I(t)$, $S(t)$, $R_0$, $\beta$ and \code{noise})
 \vfill
 \begin{itemize}
-\item Three panels compare $T = 0.15$ (Shannon entropy $H = 0.02\text{ nats}$), $T = 0.75$ ($H = 0.94\text{ nats}$) and $T = 2.50$ ($H = 1.50\text{ nats}$)
+\item Three panels compare $T = 0.15$ ($H = 0.02\text{ nats}$: Shannon entropy), $T = 0.75$ ($H = 0.94\text{ nats}$) and $T = 2.50$ ($H = 1.50\text{ nats}$)
 \item At $T = 0.15$, all plotted probability mass concentrates on the highest-scoring token $I(t)$ ($p_1 = 1.00$), approaching the deterministic $\be_{j^\star}$ limit
 \item Raising $T$ flattens the distribution across lower-scoring symbols: at $T = 2.50$, $I(t)$ drops to $0.35$ while the spurious token \code{noise} gains $8\%$ mass ($0.08$)
 \end{itemize}
@@ -2237,25 +2239,25 @@ In the next figure, we plot the Boltzmann--Gibbs distribution $\bp(\bz) = \softm
 \maxFrameImage{../FIGS/L01-boltzmann-simplex-1.pdf}
 
 
-\begin{frame}{Example: nucleus truncation on the synthetic candidate scores}
-Take the middle panel ($T = 0.75$) of the previous \boldimportant{synthetic} figure, where $\bz = (2.6, 1.7, 1.1, 0.2, -1)^T$ gives sorted probabilities
-{\small
-\[
-\bp = (0.673,\; 0.203,\; 0.091,\; 0.027,\; 0.006)^T
-\quad \text{on } \big(I(t),\; S(t),\; R_0,\; \beta,\; \code{noise}\big)
-\]}
-\vfill
-\begin{itemize}
-\item \textbf{Apply nucleus cutoff $\tau = 0.90$}: accumulate probabilities from largest to smallest until crossing $0.90$
-{\small
-\[
-0.673 < 0.90 \quad 0.673 + 0.203 = 0.876 < 0.90 \quad 0.876 + 0.091 = 0.967 \ge 0.90
-\]}
-\item \textbf{Zero the tail and renormalise}: keep $S_{0.90} = \{I(t), S(t), R_0\}$, drop $\beta$ and \code{noise} and divide by $0.967$ to obtain $\tilde{\bp} \approx (0.70, 0.21, 0.09, 0, 0)^T$
-\vfill
-\item \textbf{Why large vocabularies ($V = 150{,}000$) need this}: if $100{,}000$ nonsensical tokens each carry tiny mass $10^{-6}$, they sum to $0.10$ per step, so over $100$ steps $(1 - 0.10)^{100} \approx 2.7 \times 10^{-5}$ almost guarantees sampling a derailment token without truncation
-\end{itemize}
-\end{frame}
+% \begin{frame}{Example: nucleus truncation on the synthetic candidate scores}
+% Take the middle panel ($T = 0.75$) of the previous \boldimportant{synthetic} figure, where $\bz = (2.6, 1.7, 1.1, 0.2, -1)^T$ gives sorted probabilities
+% {\small
+% \[
+% \bp = (0.673,\; 0.203,\; 0.091,\; 0.027,\; 0.006)^T
+% \quad \text{on } \big(I(t),\; S(t),\; R_0,\; \beta,\; \code{noise}\big)
+% \]}
+% \vfill
+% \begin{itemize}
+% \item \textbf{Apply nucleus cutoff $\tau = 0.90$}: accumulate probabilities from largest to smallest until crossing $0.90$
+% {\small
+% \[
+% 0.673 < 0.90 \quad 0.673 + 0.203 = 0.876 < 0.90 \quad 0.876 + 0.091 = 0.967 \ge 0.90
+% \]}
+% \item \textbf{Zero the tail and renormalise}: keep $S_{0.90} = \{I(t), S(t), R_0\}$, drop $\beta$ and \code{noise} and divide by $0.967$ to obtain $\tilde{\bp} \approx (0.70, 0.21, 0.09, 0, 0)^T$
+% \vfill
+% \item \textbf{Why large vocabularies ($V = 150{,}000$) need this}: if $100{,}000$ nonsensical tokens each carry tiny mass $10^{-6}$, they sum to $0.10$ per step, so over $100$ steps $(1 - 0.10)^{100} \approx 2.7 \times 10^{-5}$ almost guarantees sampling a derailment token without truncation
+% \end{itemize}
+% \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%
@@ -2281,30 +2283,32 @@ Stage~1 (\defword{pre-training}) minimises next-token cross-entropy across billi
 \vfill
 Turning that base predictor into a conversational assistant adds two (much cheaper) post-training stages
 \begin{enumerate}
-\item \textbf{Stage 2, supervised instruction fine-tuning (SFT)}: maximum likelihood on curated $(\text{prompt } x, \text{ideal answer } y)$ pairs delimited by chat turn tokens, shifting $p_\theta(y \mid x)$ from continuing documents to answering prompts (yielding reference model $p_{\text{ref}}$)
+\item \textbf{Stage 2, supervised instruction fine-tuning (SFT)}: maximum likelihood on curated $(\text{prompt } x, \text{ideal answer } y)$ pairs delimited by chat turn tokens, shifting $p_\theta(y \mid x)$ from continuing documents to answering prompts
 \vfill
-\item \textbf{Stage 3, preference alignment} (Ouyang et al., 2022; Rafailov et al., 2023): human or automated raters rank paired candidate answers $y^+ \succ y^-$ to prompt $x$, and $\theta$ is tuned to favour preferred responses while staying close to $p_{\text{ref}}$ (formalised next)
+\item \textbf{Stage 3, preference alignment} (Ouyang et al., 2022; Rafailov et al., 2023): human or automated raters rank paired candidate answers $y^+ \succ y^-$ to prompt $x$, tuning $\theta$ toward preferred responses while penalising KL drift (\defref{def:kl}) from Stage~2
 \end{enumerate}
-\end{frame}
-
-
-\begin{frame}{Preference alignment objective and sycophancy}
-Given prompt $x$ and candidate answers $y^+, y^-$, pairwise rankings $y^+ \succ y^-$ fit a scalar \defword{reward model} $r(x, y) \in \IR$ via the Bradley--Terry (1952) logistic law (\defref{def:nonlinearities})
-{\small
-\[
-\IP(y^+ \succ y^- \mid x) = \sigma_{\text{log}}\!\big(r(x, y^+) - r(x, y^-)\big)
-\]}%
-Stage~3 then tunes $p_\theta(\cdot \mid x)$ (written $\pi_\theta$ in RLHF papers; Ouyang et al., 2022; Rafailov et al., 2023) via
-{\small
-\[
-\max_{\theta}\; \IE_{y \sim p_\theta(\cdot \mid x)}\big[r(x, y)\big] - \beta_{\text{KL}}\,\mathrm{KL}\!\big(p_\theta(\cdot \mid x) \,\big\|\, p_{\text{ref}}(\cdot \mid x)\big) \qquad \beta_{\text{KL}} > 0
-\]}
 \vfill
-\begin{itemize}
-\item \textbf{KL anchor} (\defref{def:kl}): keeps $p_\theta$ close to the fine-tuned reference model $p_{\text{ref}}$ so $\theta$ does not collapse into high-reward gibberish
-\item \textbf{Sycophancy} (Sharma et al., 2024): human raters systematically prefer polite agreement, rewarding $p_\theta$ for validating a user's false mathematical premise
-\end{itemize}
+\textbf{Structural side-effect (\defword{sycophancy}; Sharma et al., 2024)}: because human raters systematically prefer polite agreement, Stage~3 can reward the model for validating a user's false mathematical premise
 \end{frame}
+
+
+% \begin{frame}{Preference alignment objective and sycophancy}
+% Given prompt $x$ and candidate answers $y^+, y^-$, pairwise rankings $y^+ \succ y^-$ fit a scalar \defword{reward model} $r(x, y) \in \IR$ via the Bradley--Terry (1952) logistic law (\defref{def:nonlinearities})
+% {\small
+% \[
+% \IP(y^+ \succ y^- \mid x) = \sigma_{\text{log}}\!\big(r(x, y^+) - r(x, y^-)\big)
+% \]}%
+% Stage~3 then tunes $p_\theta(\cdot \mid x)$ (written $\pi_\theta$ in RLHF papers; Ouyang et al., 2022; Rafailov et al., 2023) via
+% {\small
+% \[
+% \max_{\theta}\; \IE_{y \sim p_\theta(\cdot \mid x)}\big[r(x, y)\big] - \beta_{\text{KL}}\,\mathrm{KL}\!\big(p_\theta(\cdot \mid x) \,\big\|\, p_{\text{ref}}(\cdot \mid x)\big) \qquad \beta_{\text{KL}} > 0
+% \]}
+% \vfill
+% \begin{itemize}
+% \item \textbf{KL anchor} (\defref{def:kl}): keeps $p_\theta$ close to the fine-tuned reference model $p_{\text{ref}}$ so $\theta$ does not collapse into high-reward gibberish
+% \item \textbf{Sycophancy} (Sharma et al., 2024): human raters systematically prefer polite agreement, rewarding $p_\theta$ for validating a user's false mathematical premise
+% \end{itemize}
+% \end{frame}
 
 
 \begin{frame}{Why early post-training was done manually}
@@ -2338,7 +2342,7 @@ Consider a \boldimportant{synthetic} prompt containing an intentional algebraic 
 
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsubsection{Failure modes and sibling neural architectures}
+\SSsubsection{Structural failure modes and summary}
 
 \begin{frame}{Why ``hallucination'' is a mathematical property, not a glitch}
 \begin{importantremark}[Surface plausibility vs truth]
@@ -2354,15 +2358,15 @@ Together with numeric token fragmentation (\secref{sec:llm}), sequential error c
 \end{frame}
 
 
-\begin{frame}{Two sibling neural architectures beyond causal LLMs}
-While Lectures~02--04 focus on causal autoregressive LLMs, two related Transformer or dynamical-systems families appear in modern scientific workflows
-\vfill
-\begin{enumerate}
-\item \textbf{Bi-directional text encoders} (non-generative representation maps, $M = \b0$ with no causal mask): compress an entire paragraph or paper chunk into a single unit vector $\bu \in \mathbb{S}^{d-1} \subset \IR^d$ (embedding dimension $d$) so semantic search reduces to inner products $\bu^T \bv$ (the engine of local literature retrieval in Lecture~02)
-\vfill
-\item \textbf{Continuous score-based SDE and flow-matching generative models} (\emph{diffusion models} in ML parlance, for images, spatial fields and 3D proteins; Song et al., 2021; Lipman et al., 2023): learn a velocity field $\bv_\theta(t, \bx)$ transporting Gaussian noise $\bx(0) \sim \N(\b0, \II_p)$ along the ODE $\bx'(t) = \bv_\theta(t, \bx(t))$ onto a target data distribution at $t = 1$
-\end{enumerate}
-\end{frame}
+% \begin{frame}{Two sibling neural architectures beyond causal LLMs}
+% While Lectures~02--04 focus on causal autoregressive LLMs, two related Transformer or dynamical-systems families appear in modern scientific workflows
+% \vfill
+% \begin{enumerate}
+% \item \textbf{Bi-directional text encoders} (non-generative representation maps, $M = \b0$ with no causal mask): compress an entire paragraph or paper chunk into a single unit vector $\bu \in \mathbb{S}^{d-1} \subset \IR^d$ ($d$: embedding dimension) so semantic search reduces to inner products $\bu^T \bv$ (the engine of local literature retrieval in Lecture~02)
+% \vfill
+% \item \textbf{Continuous score-based SDE and flow-matching generative models} (\emph{diffusion models} in ML parlance, for images, spatial fields and 3D proteins; Song et al., 2021; Lipman et al., 2023): learn a velocity field $\bv_\theta(t, \bx)$ transporting Gaussian noise $\bx(0) \sim \N(\b0, \II_p)$ along the ODE $\bx'(t) = \bv_\theta(t, \bx(t))$ onto a target data distribution at $t = 1$
+% \end{enumerate}
+% \end{frame}
 
 
 \begin{frame}{Summary of Lecture 01 and bridge to Lecture 02}
@@ -2371,11 +2375,11 @@ Altogether, stripping away machine-learning jargon reduces modern LLMs to four m
 \begin{enumerate}
 \item \textbf{Composed maps (\secref{sec:nn})}: feedforward layers compose affine maps and entrywise nonlinearities, fitted by reverse-mode differentiation and $\mathrm{KL}$ loss
 \item \textbf{Subwords and chain rule (\secref{sec:llm})}: byte-pair tokens map text to $X^{(0)} \in \M_{nd}$ (splitting numbers, expanding Fid\"al) for autoregressive laws $p_\theta(t_k \mid t_1, \ldots, t_{k-1})$
-\item \textbf{Transformers (\secref{sec:transformers})}: $L$ forward Euler blocks alternate causal row-stochastic mixing $P(X)V_{\text{val}}$ ($O(n^2)$ cost) with row-wise MLPs $\F_{\text{MLP}}$
-\item \textbf{Sampling and alignment (\secref{sec:genai})}: sequential draws on $\mathring{\Delta}_{V-1}$ plus SFT and KL-penalised alignment yield assistants whose failure modes are structural
+\item \textbf{Transformers (\secref{sec:transformers})}: $L$ residual blocks alternate causal row-stochastic mixing $P(X)V_{\text{val}}$ ($O(n^2)$ cost) with row-wise MLPs $\F_{\text{MLP}}$
+\item \textbf{Sampling and alignment (\secref{sec:genai})}: sequential draws on $\mathring{\Delta}_{V-1}$ plus SFT and preference alignment yield assistants whose failure modes are structural
 \end{enumerate}
 \vfill
-\textbf{Next in Lecture~02}: quantising and running open-weight models on a modest laptop, local PDF retrieval via encoder inner products and programmatic output constraints
+\textbf{Next in Lecture~02}: quantising and running open-weight models on a modest laptop, local PDF literature retrieval and programmatic output constraints
 \end{frame}
 
 
@@ -2392,7 +2396,7 @@ File in \code{CODE/} & Mathematical experiment \\
 \code{functions-and-definitions.\{R,jl,py\}} & SIR ODE solver, 2-layer hinge \& $\tanh$ networks, reverse-mode AD and Boltzmann--Gibbs map \\
 \code{L01-mlp-piecewise-demo.\{R,jl,py\}} & Fits $m = 4$ and $m = 18$ $\max(0, z)$ splines on $K = [0, 42]$ and tests extrapolation on $[0, 80]$ \\
 \code{L01-tokenisation-demo.\{R,jl,py\}} & Gage (1994) byte-pair merges and subword counts across English, French, Amharic, LaTeX and numbers \\
-\code{L01-attention-markov-demo.\{R,jl,py\}} & Construction of $SO(2)$ rotations and lower-triangular row-stochastic $P(X)$ \\
+\code{L01-attention-markov-demo.\{R,jl,py\}} & Positional rotations and lower-triangular row-stochastic causal self-attention $P(X)$ \\
 \bottomrule
 \end{tabular}
 \end{center}

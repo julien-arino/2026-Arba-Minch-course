@@ -732,6 +732,11 @@ OPENAI_COMPAT_PROVIDERS: Dict[str, Dict[str, Optional[str]]] = {
         "env_key": "GEMINI_API_KEY",
         "model": "gemini-2.5-flash",
     },
+    "github": {
+        "url": "https://models.inference.ai.azure.com/chat/completions",
+        "env_key": "GITHUB_TOKEN",
+        "model": "gpt-4o-mini",
+    },
     "openrouter": {
         "url": "https://openrouter.ai/api/v1/chat/completions",
         "env_key": "OPENROUTER_API_KEY",
@@ -746,10 +751,11 @@ def call_openai_compat_chat(
     system: str = "You are a concise mathematical epidemiologist.",
     temperature: float = 0.0,
     timeout_sec: float = 60.0,
+    json_mode: bool = False,
 ) -> str:
     """
     Send one chat-completion request to an OpenAI-compatible endpoint
-    (Ollama, GroqCloud, Google AI Studio or OpenRouter) and return the reply text.
+    (Ollama, GroqCloud, Google AI Studio, GitHub Models or OpenRouter) and return the reply text.
     """
     if provider not in OPENAI_COMPAT_PROVIDERS:
         raise ValueError(f"Unknown provider '{provider}'. Expected one of {list(OPENAI_COMPAT_PROVIDERS)}.")
@@ -766,7 +772,7 @@ def call_openai_compat_chat(
             )
         headers["Authorization"] = f"Bearer {api_key}"
 
-    payload = {
+    payload: Dict[str, Any] = {
         "model": cfg["model"],
         "messages": [
             {"role": "system", "content": system},
@@ -774,6 +780,8 @@ def call_openai_compat_chat(
         ],
         "temperature": temperature,
     }
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
 
     resp = requests.post(str(cfg["url"]), headers=headers, json=payload, timeout=timeout_sec)
     resp.raise_for_status()
