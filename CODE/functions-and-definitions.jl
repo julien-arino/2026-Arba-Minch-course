@@ -55,6 +55,21 @@ function get_base_p()
         gd_step_size = 0.04,
         gd_steps = 1500,
         temperatures = [0.15, 0.75, 2.50],
+        emb_vocab = ["S", "I", "infects", "becomes", "malaria", "cholera"],
+        emb_E0 = [
+             0.05  0.16  0.11 -0.11 -0.08  0.15;
+            -0.20  0.13  0.12 -0.01 -0.08 -0.09
+        ],
+        emb_W0 = [
+            -0.10 -0.02;
+             0.00  0.02;
+             0.20  0.12;
+             0.05  0.20;
+            -0.11 -0.14;
+             0.05 -0.18
+        ],
+        emb_step_size = 0.50,
+        emb_steps = 150,
         # Reference Arba Minch catchment population (PMC11921638)
         N_arba_minch = 192_043.0,
         # Demographic turnover for Ethiopia (World Bank 2024: ~31.5 and ~6.2 per 1000/yr)
@@ -1241,3 +1256,81 @@ function lookup_registry_metadata(;
     end
 end
 
+"""
+    train_toy_embedding_gd(corpus_lines, vocab, E0, W0; step_size = 0.5, n_steps = 150)
+
+Train a two-matrix next-token embedding bottleneck (`E` in `M_{dV}`, `W` in `M_{Vd}`)
+on adjacent token pairs extracted from `corpus_lines` by explicit full-batch
+gradient descent on average negative multinomial log-likelihood.
+"""
+function train_toy_embedding_gd(
+    corpus_lines::Vector{String},
+    vocab::Vector{String},
+    E0::Matrix{Float64},
+    W0::Matrix{Float64};
+    step_size::Float64 = 0.5,
+    n_steps::Int = 150,
+)
+    token_to_id = Dict(tok => idx for (idx, tok) in enumerate(vocab))
+    pairs = Tuple{Int, Int}[]
+    for raw_line in corpus_lines
+        ln = strip(raw_line)
+        isempty(ln) && continue
+        words = split(ln)
+        ids = [token_to_id[String(w)] for w in words]
+        for k in 1:(length(ids) - 1)
+            push!(pairs, (ids[k], ids[k + 1]))
+        end
+    end
+    n_pairs = length(pairs)
+    V = length(vocab)
+    E = copy(E0)
+    W = copy(W0)
+
+    function eval_loss_and_grads(E_mat::Matrix{Float64}, W_mat::Matrix{Float64})
+        gE = zeros(Float64, size(E_mat))
+        gW = zeros(Float64, size(W_mat))
+        total_loss = 0.0
+        for (a, b) in pairs
+            c_vec = E_mat[:, a]
+            z = W_mat * c_vec
+            z_shift = exp.(z .- maximum(z))
+            p = z_shift ./ sum(z_shift)
+            total_loss -= log(p[b]) / n_pairs
+            dz = copy(p)
+            dz[b] -= 1.0
+            dz ./= n_pairs
+            gW .+= dz * c_vec'
+            gE[:, a] .+= W_mat' * dz
+        end
+        return total_loss, gE, gW
+    end
+
+    loss_history = zeros(Float64, n_steps + 1)
+    snapshots = Vector{Matrix{Float64}}(undef, n_steps + 1)
+    for step in 0:n_steps
+        loss_val, gE, gW = eval_loss_and_grads(E, W)
+        loss_history[step + 1] = loss_val
+        snapshots[step + 1] = copy(E)
+        if step < n_steps
+            E .-= step_size .* gE
+            W .-= step_size .* gW
+        end
+    end
+
+    pred_probs = zeros(Float64, V, V)
+    for a in 1:V
+        z = W * E[:, a]
+        z_shift = exp.(z .- maximum(z))
+        pred_probs[a, :] .= z_shift ./ sum(z_shift)
+    end
+
+    return (
+        E = E,
+        W = W,
+        pairs = pairs,
+        loss_history = loss_history,
+        snapshots = snapshots,
+        pred_probs = pred_probs,
+    )
+end

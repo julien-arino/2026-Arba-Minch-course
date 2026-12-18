@@ -475,9 +475,9 @@ To avoid optimistic vendor numbers, \code{CODE/L02-local-model-benchmark.\{py,R,
 \hline
 \textbf{Local model} & \textbf{Disk (MB)} & \textbf{Prompt (tok/s)} & \textbf{Output (tok/s)} & \textbf{JSON exact?} & \textbf{R \code{deSolve} valid?} \\
 \hline
-\code{qwen2.5:0.5b} & 397 & 86.1 & 22.9 & Yes & Yes \\
+\code{qwen2.5:0.5b} & 398 & 86.1 & 22.9 & Yes & Yes \\
 \code{qwen2.5:1.5b} & 986 & 43.5 & 10.6 & Yes & No \\
-\code{llama3.2:3b} & 2048 & 22.6 & 6.3 & Yes & No \\
+\code{llama3.2:3b} & 2019 & 22.6 & 6.3 & Yes & No \\
 \code{qwen2.5-coder:3b} & 1946 & 20.9 & 6.4 & Yes & Yes \\
 
 \hline
@@ -734,7 +734,7 @@ Instead of hoping a larger neural network stops guessing, we wrap three determin
 \end{frame}
 
 
-\begin{frame}{Three mathematical scaffolding techniques for small models}
+\begin{frame}{Three techniques for small models}
 A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose frequently misformats tables, invents citations or botches arithmetic
 \vfill
 Three clean mathematical wrappers eliminate most of those failures without changing a single model weight

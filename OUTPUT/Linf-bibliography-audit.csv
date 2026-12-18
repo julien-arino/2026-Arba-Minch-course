@@ -62,3 +62,6 @@ NguyenMetchanunMillar2026,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_d
 Nguyen2026Agent,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
 Sharma2024Sycophancy,inproceedings,10.48550/arXiv.2310.13548,2310.13548,DataCite,VERIFIED,1.0,True,True,,,True,pub_year=2024_after_arxiv=2023
 WaltersWilder2023,article,10.1038/s41598-023-41032-5,,Crossref,VERIFIED,1.0,True,True,True,True,True,OK
+GreenblattCotraWijk2026,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
+Larcher2026HuggingFace,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi
+OpenAI2026HuggingFace,misc,,,none,NO_DOI_WITH_URL,,,,,,True,url_present_no_doi

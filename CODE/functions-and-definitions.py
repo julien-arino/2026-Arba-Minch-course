@@ -49,6 +49,27 @@ def get_base_p() -> Dict[str, Any]:
         "gd_step_size": 0.04,
         "gd_steps": 1500,
         "temperatures": [0.15, 0.75, 2.50],
+        "emb_vocab": ["S", "I", "infects", "becomes", "malaria", "cholera"],
+        "emb_E0": np.array(
+            [
+                [0.05, 0.16, 0.11, -0.11, -0.08, 0.15],
+                [-0.20, 0.13, 0.12, -0.01, -0.08, -0.09],
+            ],
+            dtype=float,
+        ),
+        "emb_W0": np.array(
+            [
+                [-0.10, -0.02],
+                [0.00, 0.02],
+                [0.20, 0.12],
+                [0.05, 0.20],
+                [-0.11, -0.14],
+                [0.05, -0.18],
+            ],
+            dtype=float,
+        ),
+        "emb_step_size": 0.50,
+        "emb_steps": 150,
         # Reference Arba Minch catchment population (Dana et al., 2026; PMC11921638)
         "N_arba_minch": 192_043.0,
         # Demographic turnover for Ethiopia (World Bank 2024: ~31.47 and ~6.20 per 1000/yr)
@@ -1078,3 +1099,72 @@ def gillespie_sir_single(
     }
 
 
+def train_toy_embedding_gd(
+    corpus_lines: List[str],
+    vocab: List[str],
+    E0: np.ndarray,
+    W0: np.ndarray,
+    step_size: float = 0.5,
+    n_steps: int = 150,
+) -> Dict[str, Any]:
+    """
+    Train a two-matrix next-token embedding bottleneck (E in M_{dV}, W in M_{Vd})
+    on adjacent token pairs extracted from corpus_lines by explicit full-batch
+    gradient descent on average negative multinomial log-likelihood.
+    """
+    token_to_id = {tok: idx for idx, tok in enumerate(vocab)}
+    pairs: List[Tuple[int, int]] = []
+    for raw_line in corpus_lines:
+        ln = raw_line.strip()
+        if not ln:
+            continue
+        ids = [token_to_id[w] for w in ln.split()]
+        for k in range(len(ids) - 1):
+            pairs.append((ids[k], ids[k + 1]))
+
+    n_pairs = len(pairs)
+    V = len(vocab)
+    E = np.array(E0, dtype=float, copy=True)
+    W = np.array(W0, dtype=float, copy=True)
+
+    def eval_loss_and_grads(E_mat: np.ndarray, W_mat: np.ndarray) -> Tuple[float, np.ndarray, np.ndarray]:
+        gE = np.zeros_like(E_mat)
+        gW = np.zeros_like(W_mat)
+        total_loss = 0.0
+        for a, b in pairs:
+            c_vec = E_mat[:, a]
+            z = W_mat @ c_vec
+            z_shift = np.exp(z - np.max(z))
+            p = z_shift / np.sum(z_shift)
+            total_loss -= float(np.log(p[b])) / n_pairs
+            dz = p.copy()
+            dz[b] -= 1.0
+            dz /= n_pairs
+            gW += np.outer(dz, c_vec)
+            gE[:, a] += W_mat.T @ dz
+        return total_loss, gE, gW
+
+    loss_history: List[float] = []
+    snapshots: List[np.ndarray] = []
+    for step in range(n_steps + 1):
+        loss_val, gE, gW = eval_loss_and_grads(E, W)
+        loss_history.append(loss_val)
+        snapshots.append(E.copy())
+        if step < n_steps:
+            E -= step_size * gE
+            W -= step_size * gW
+
+    pred_probs = np.zeros((V, V), dtype=float)
+    for a in range(V):
+        z = W @ E[:, a]
+        z_shift = np.exp(z - np.max(z))
+        pred_probs[a, :] = z_shift / np.sum(z_shift)
+
+    return {
+        "E": E,
+        "W": W,
+        "pairs": pairs,
+        "loss_history": np.array(loss_history, dtype=float),
+        "snapshots": snapshots,
+        "pred_probs": pred_probs,
+    }

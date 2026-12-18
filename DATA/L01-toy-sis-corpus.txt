@@ -1,0 +1,16 @@
+malaria infects S
+S becomes I
+I becomes S
+cholera infects S
+malaria infects S
+S becomes I
+I becomes S
+cholera infects S
+malaria infects S
+I infects S
+S becomes I
+I becomes S
+cholera infects S
+malaria infects S
+S becomes I
+I becomes S

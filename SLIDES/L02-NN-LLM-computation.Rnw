@@ -706,7 +706,7 @@ Instead of hoping a larger neural network stops guessing, we wrap three determin
 \end{frame}
 
 
-\begin{frame}{Three mathematical scaffolding techniques for small models}
+\begin{frame}{Three techniques for small models}
 A raw $1.5\text{B}$ or $3\text{B}$ language model asked an open-ended question in prose frequently misformats tables, invents citations or botches arithmetic
 \vfill
 Three clean mathematical wrappers eliminate most of those failures without changing a single model weight

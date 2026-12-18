@@ -391,15 +391,23 @@ minimum height=2em]
    }}}}
 
 
+\providecolor{slide_bg_veil_colour}{rgb}{1,1,1}
+% Draw a full-bleed background PDF attenuated by a semi-transparent page-background veil
+% so internal alpha channels in R-generated PDFs never override slide transparency
+\newcommand{\drawBackgroundWatermark}[2][0.86]{%
+  \node[above right,inner sep=0pt] at (current page.south west)
+  {%
+      \includegraphics[height=\paperheight,width=\paperwidth]{#2}%
+  };
+  \fill[slide_bg_veil_colour,opacity=#1] (current page.south west) rectangle (current page.north east);
+}
+
 % New integrated section command: creates section and section slide
 \newcommand{\Ssection}[2]{
 \section{#1}
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#2}
-    };
+    \drawBackgroundWatermark{#2}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=section_page_list_colour}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -418,10 +426,7 @@ minimum height=2em]
 \section{#1}
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#2}
-    };
+    \drawBackgroundWatermark{#2}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=section_page_list_colour}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -440,10 +445,7 @@ minimum height=2em]
 \subsection{#1}
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#2}
-    };
+    \drawBackgroundWatermark{#2}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=subsection_page_list_colour}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -464,10 +466,7 @@ minimum height=2em]
 \subsubsection{#1}
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#2}
-    };
+    \drawBackgroundWatermark{#2}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=subsub_header_section}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -489,10 +488,7 @@ minimum height=2em]
 \newcommand{\newSectionSlide}[1]{
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-    };
+    \drawBackgroundWatermark{#1}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=section_page_list_colour}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -510,10 +506,7 @@ minimum height=2em]
 \newcommand{\newSectionWithSubsSlide}[1]{
 	\begin{frame}[noframenumbering,plain]
 		\begin{tikzpicture}[remember picture,overlay]
-			\node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-			{
-				\includegraphics[height=\paperheight,width=\paperwidth]{#1}
-			};
+			\drawBackgroundWatermark{#1}
 		\end{tikzpicture}
 		\setbeamercolor{section in toc}{fg=section_page_list_colour}
 		\setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -531,10 +524,7 @@ minimum height=2em]
 \newcommand{\newSubSectionSlide}[1]{
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-    };
+    \drawBackgroundWatermark{#1}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=subsection_page_list_colour}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -554,10 +544,7 @@ minimum height=2em]
 \newcommand{\newSubSubSectionSlide}[1]{
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-    };
+    \drawBackgroundWatermark{#1}
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=subsub_header_section}
   \setbeamerfont{section in toc}{size=\Large,series=\bfseries}
@@ -611,9 +598,7 @@ minimum height=2em]
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     % Background image
-    \node[above right,inner sep=0pt,opacity=0.1] 
-      at (current page.south west) 
-      {\includegraphics[width=\paperwidth,height=\paperheight]{#1}};
+    \drawBackgroundWatermark[0.90]{#1}
 
     % University logo
     \node[anchor=north east, inner sep=5pt, opacity=0.9] 
@@ -658,53 +643,11 @@ minimum height=2em]
   \addtocounter{page}{-1}
 \end{frame}
 }
-% The title page with figure
-% \newcommand{\titlepagewithfigure}[1]{%
-%   \begin{frame}[noframenumbering,plain]
-%     \begin{tikzpicture}[remember picture,overlay]
-%       \node[above right,inner sep=0pt,opacity=0.1] at (current page.south west)
-%       {
-%           \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-%       };
-%       \node[anchor=north east,
-%       inner sep=5pt,
-%       opacity=0.9] at (current page.north east)
-%       {
-%           \includegraphics[width=0.2\textwidth]{../FIGS/UM-logo-horizontal-CMYK.png}
-%       };
-%       \node[anchor=south, 
-%       align=justify, 
-%       text=black, 
-%       text width=1.1\textwidth,
-%       font=\footnotesize]  (land_acknowledgement)
-%       at (current page.south) 
-%       {The University of Manitoba campuses are located on original lands of Anishinaabeg, Ininew, Anisininew, Dakota and Dene peoples, and on the National Homeland of the Red River Métis.
-%       We respect the Treaties that were made on these territories, we acknowledge the harms and mistakes of the past, and we dedicate ourselves to move forward in partnership with Indigenous communities in a spirit of Reconciliation and collaboration.};  
-%       % \node[align=center, anchor=south,
-%       % above=0.5cm of land_acknowledgement,
-%       % text=black,
-%       % font=\bfseries] {\insertdate};
-%   \end{tikzpicture}
-%   \setbeamercolor{title}{fg=title_page_title_colour}
-%   \setbeamerfont{title}{size=\Large,series=\bfseries}
-%   \setbeamercolor{author}{fg=title_page_author_colour}
-%   \setbeamerfont{author}{size=\large,series=\bfseries}
-%   \setbeamercolor{institute}{fg=title_page_institute_colour}
-%   \setbeamerfont{institute}{size=\large,series=\bfseries}
-%   \setbeamercolor{date}{fg=title_page_date_colour}
-%   \setbeamerfont{date}{series=\bfseries}
-% 	\titlepage
-% \end{frame}
-% \addtocounter{page}{-1}
-% }
 
 \newcommand{\titlepagewithfigure}[1]{%
   \begin{frame}[noframenumbering,plain]
     \begin{tikzpicture}[remember picture,overlay]
-      \node[above right,inner sep=0pt,opacity=0.1] at (current page.south west)
-      {
-          \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-      };
+      \drawBackgroundWatermark[0.90]{#1}
       \node[anchor=north east,
       inner sep=5pt,
       opacity=0.9] at (current page.north east)
@@ -719,10 +662,6 @@ minimum height=2em]
       at (current page.south) 
       {The University of Manitoba campuses are located on original lands of Anishinaabeg, Ininew, Anisininew, Dakota and Dene peoples, and on the National Homeland of the Red River Métis.
       We respect the Treaties that were made on these territories, we acknowledge the harms and mistakes of the past, and we dedicate ourselves to move forward in partnership with Indigenous communities in a spirit of Reconciliation and collaboration.};  
-      % \node[align=center, anchor=south,
-      % above=0.5cm of land_acknowledgement,
-      % text=black,
-      % font=\bfseries] {\insertdate};
   \end{tikzpicture}
   \setbeamercolor{title}{fg=title_page_title_colour}
   \setbeamerfont{title}{size=\Large,series=\bfseries,family=\usefont{T1}{phv}{b}{n}}
@@ -736,36 +675,20 @@ minimum height=2em]
 \end{frame}
 \addtocounter{page}{-1}
 }
-% The outline page, with figure
-% \newcommand{\outlinepage}[1]{%
-% \begin{frame}[noframenumbering,plain]
-%   \begin{tikzpicture}[remember picture,overlay]
-%     \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-%     {
-%         \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-%     };
-%   \end{tikzpicture}
-%   \setbeamercolor{section in toc}{fg=outline_page_list_colour}
-%   \setbeamerfont{section in toc}{size=\Large,series=\bfseries,family=\sffamily}
-%   \frametitle{\textcolor{outline_page_title_colour}{\LARGE\bfseries Outline}}
-%   \tableofcontents[hideallsubsections]
-% \end{frame}
-% \addtocounter{page}{-1}
-% }
+
 % The outline page, with figure
 \newcommand{\outlinepage}[1]{%
 \begin{frame}[noframenumbering,plain]
   \begin{tikzpicture}[remember picture,overlay]
-    \node[above right,inner sep=0pt,opacity=0.2] at (current page.south west)
-    {
-        \includegraphics[height=\paperheight,width=\paperwidth]{#1}
-    };
+    \drawBackgroundWatermark{#1}
+    \node[anchor=north west,inner sep=0pt] at ([xshift=0.30cm,yshift=-0.23cm]current page.north west)
+      {\textcolor{outline_page_title_colour}{\usefont{T1}{phv}{b}{n}\LARGE Outline}};
   \end{tikzpicture}
   \setbeamercolor{section in toc}{fg=outline_page_list_colour}
   % Use Helvetica Bold only for the outline slide TOC
   \setbeamerfont{section in toc}{size=\Large,family=\usefont{T1}{phv}{b}{n}}
-  % Use Helvetica Bold for the outline title
-  \frametitle{\textcolor{outline_page_title_colour}{\usefont{T1}{phv}{b}{n}\LARGE Outline}}
+  % Reserve exact Beamer frametitle height while painting title above the background veil
+  \frametitle{\phantom{\usefont{T1}{phv}{b}{n}\LARGE Outline}}
   \tableofcontents[hideallsubsections]
 \end{frame}
 \addtocounter{page}{-1}

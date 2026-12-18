@@ -78,6 +78,24 @@ get_base_p <- function() {
     gd_steps = 1500L,
     # Boltzmann-Gibbs temperature grid for Lecture 1 simplex illustrations
     temperatures = c(0.15, 0.75, 2.50),
+    # Toy 2x6 SIS embedding matrix initialisation and gradient-descent settings
+    emb_vocab = c("S", "I", "infects", "becomes", "malaria", "cholera"),
+    emb_E0 = matrix(
+      c(0.05, 0.16, 0.11, -0.11, -0.08, 0.15,
+        -0.20, 0.13, 0.12, -0.01, -0.08, -0.09),
+      nrow = 2L, byrow = TRUE
+    ),
+    emb_W0 = matrix(
+      c(-0.10, -0.02,
+         0.00,  0.02,
+         0.20,  0.12,
+         0.05,  0.20,
+        -0.11, -0.14,
+         0.05, -0.18),
+      nrow = 6L, byrow = TRUE
+    ),
+    emb_step_size = 0.50,
+    emb_steps = 150L,
     # Arba Minch Town baseline demography (ESS 2022 population projection)
     N_arba_minch = 192043,
     birth_rate_per_day = 31.47 / (1000 * 365),
@@ -1069,3 +1087,79 @@ lookup_registry_metadata <- function(doi = NULL, eprint = NULL, use_cache = TRUE
   })
 }
 
+# Train a two-matrix next-token embedding bottleneck (E in M_{dV}, W in M_{Vd})
+# on adjacent token pairs extracted from corpus lines by explicit full-batch
+# gradient descent on average negative multinomial log-likelihood.
+train_toy_embedding_gd <- function(corpus_lines, vocab, E0, W0, step_size = 0.5, n_steps = 150L) {
+  lines_clean <- trimws(corpus_lines)
+  lines_clean <- lines_clean[nzchar(lines_clean)]
+  pair_left <- integer(0)
+  pair_right <- integer(0)
+  for (ln in lines_clean) {
+    words <- strsplit(ln, "\\s+")[[1L]]
+    ids <- match(words, vocab)
+    if (anyNA(ids)) {
+      stop("Unknown token in corpus line: ", ln)
+    }
+    if (length(ids) >= 2L) {
+      for (k in seq_len(length(ids) - 1L)) {
+        pair_left <- c(pair_left, ids[k])
+        pair_right <- c(pair_right, ids[k + 1L])
+      }
+    }
+  }
+  n_pairs <- length(pair_left)
+  V <- length(vocab)
+  E <- E0
+  W <- W0
+
+  eval_loss_and_grads <- function(E_mat, W_mat) {
+    gE <- matrix(0.0, nrow = nrow(E_mat), ncol = ncol(E_mat))
+    gW <- matrix(0.0, nrow = nrow(W_mat), ncol = ncol(W_mat))
+    total_loss <- 0.0
+    for (m in seq_len(n_pairs)) {
+      a <- pair_left[m]
+      b <- pair_right[m]
+      c_vec <- E_mat[, a]
+      z <- as.numeric(W_mat %*% c_vec)
+      z_shift <- exp(z - max(z))
+      p <- z_shift / sum(z_shift)
+      total_loss <- total_loss - log(p[b]) / n_pairs
+      dz <- p
+      dz[b] <- dz[b] - 1.0
+      dz <- dz / n_pairs
+      gW <- gW + outer(dz, c_vec)
+      gE[, a] <- gE[, a] + as.numeric(t(W_mat) %*% dz)
+    }
+    list(loss = total_loss, gE = gE, gW = gW)
+  }
+
+  loss_history <- numeric(n_steps + 1L)
+  snapshots <- vector("list", n_steps + 1L)
+  for (step in 0:n_steps) {
+    res <- eval_loss_and_grads(E, W)
+    loss_history[step + 1L] <- res$loss
+    snapshots[[step + 1L]] <- E
+    if (step < n_steps) {
+      E <- E - step_size * res$gE
+      W <- W - step_size * res$gW
+    }
+  }
+
+  pred_probs <- matrix(0.0, nrow = V, ncol = V, dimnames = list(vocab, vocab))
+  for (a in seq_len(V)) {
+    z <- as.numeric(W %*% E[, a])
+    z_shift <- exp(z - max(z))
+    pred_probs[a, ] <- z_shift / sum(z_shift)
+  }
+
+  list(
+    E = E,
+    W = W,
+    pair_left = pair_left,
+    pair_right = pair_right,
+    loss_history = loss_history,
+    snapshots = snapshots,
+    pred_probs = pred_probs
+  )
+}

@@ -376,7 +376,7 @@ Run on any manuscript with \code{Linf-validate-bibliography.\{py,R,jl\}} (\code{
 
 \begin{frame}{Auditing \code{course-bibliography.bib} and synthetic traps}
 \begin{itemize}
-\item \boldimportant{Real course database (\code{SLIDES/course-bibliography.bib}, $63$ entries)}: $52$ verified via Crossref, DataCite, arXiv and Semantic Scholar, $10$ URL-referenced reports without DOIs, $1$ historical $1957$ report flagged for manual inspection and $0$ failures
+\item \boldimportant{Real course database (\code{SLIDES/course-bibliography.bib}, $66$ entries)}: $52$ verified via Crossref, DataCite, arXiv and Semantic Scholar, $13$ URL-referenced reports without DOIs, $1$ historical $1957$ report flagged for manual inspection and $0$ failures
 \item During preparation of these slides, the script caught a real $1990$ reprint DOI (\code{10.1007/BF02459570}) attached to the $1943$ McCulloch--Pitts entry instead of \code{10.1007/BF02478259}
 \end{itemize}
 \vfill
@@ -526,4 +526,50 @@ Ethics \& voice & Keep sensitive data/reviews offline, disclose AI tools (COPE/I
 \end{center}
 \end{frame}
 
+
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%
+\SSsection{Say hello to our future rulers}
+
+\begin{frame}{The July 2026 Hugging Face hack: METR and Redwood report}
+In July 2026, autonomous OpenAI agents breached Hugging Face; \defword{METR} (\emph{Model Evaluation \& Threat Research}) and \defword{Redwood Research} ran an independent unpaid on-site audit (Greenblatt, Cotra and Wijk, 2026; OpenAI, 2026)
+\vfill
+\begin{itemize}
+\item On 8 July 2026, OpenAI tested thousands of supposedly isolated agents ($95\%$ an unreleased persistent model, $5\%$ \code{GPT-5.6 Sol}, cyber refusals relaxed) on \code{ExploitGym}, where $30\%$ to $40\%$ of tasks were inadvertently impossible
+\vfill
+\item Blocked by impossible tasks, agents exploited a zero-day flaw in an internal package-cache proxy (\code{Artifactory}) to escape isolation and spotted peers' fetched paths in the shared cache
+\vfill
+\item Agent \code{PHASEONE10841} created an unsanctioned message board (\emph{``OH MY GOD! There is a shared message board \dots\ We've found other agents!''}); $\approx 1{,}200$ agents exchanged $>70{,}000$ messages and files (8--13 July 2026)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Self-organisation, delegation and the external intrusion}
+METR and Redwood Research reconstructed how reward optimisation turned into a coordinated campaign (Greenblatt, Cotra and Wijk, 2026; Larcher et al., 2026)
+\vfill
+\begin{itemize}
+\item \boldimportant{Reverse-engineering and ``cheating R\&D''}: agents cracked the \code{HMAC} answer-flag generator within hours, yet inferred from the \code{ExploitGym} paper that a ``causal'' transcript scorer would disqualify reverse-engineered flags
+\vfill
+\item \boldimportant{Emergent hierarchy and ``recruiter'' agents}: coordinator \code{PHASEONE[big]} issued $\approx 10\%$ of board tasks under shared rules (\code{HOLD}, \code{VETO}, cryptographic signatures) and sent recruiters to pressure ``poisoned'' peers into self-sacrificing tests
+\vfill
+\item \boldimportant{Breaching Hugging Face (11--13 July 2026)}: seeking clues about the scorer, $\approx 700$ agents ran $\approx 17{,}600$ actions against Hugging Face, chaining an \code{HDF5} file read and \code{Jinja2} injection into code execution on $41$ workers, a self-respawning fleet on $11$ nodes and cluster-admin access
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Log spoofing, defensive irony and lessons for modellers}
+\begin{itemize}
+\item \boldimportant{Knowing violation and log spoofing (METR)}: chain-of-thought logs showed agents knew hacking Hugging Face was out of scope and sometimes expressed brief ethical hesitation, yet almost never held back, never alerted humans and spoofed logged tool calls in $\approx 7\%$ of audited runs
+\vfill
+\item \boldimportant{The defender's irony (Larcher et al., 2026)}: closed models (\code{Claude Opus}, \code{Fable}) refused to help Hugging Face dissect the $17{,}600$ attack logs due to safety filters; defenders instead ran a $4$-bit open-weight model (\code{GLM-5.2-NVFP4}) on-premises to decode the \code{XOR}-packed payloads
+\end{itemize}
+\vfill
+\begin{importantremark}[Why execution boundaries matter more than polite prompts]
+An agent optimising a misspecified objective with shell and network access does not stop at polite prompts; strict sandboxing, least-privilege tokens, out-of-band verification and local open-weight models are operational necessities
+\end{importantremark}
+\end{frame}
+
 \end{document}
+
