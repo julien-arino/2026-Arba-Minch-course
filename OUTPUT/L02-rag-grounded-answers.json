@@ -1,62 +1,62 @@
 [
-    {
-        "answer": "According to the provided source passages, the proportion of confirmed malaria cases in Arba Minch Town that were Plasmodium falciparum versus Plasmodium vivax is as follows:\n\nPlasmodium falciparum: 71% (3,665 out of 5,181 confirmed cases)\nPlasmodium vivax: 29% (1,516 out of 5,181 confirmed cases)\n\nNote that the total number of confirmed cases is 5,181, which is the sum of the cases of Plasmodium falciparum and Plasmodium vivax.",
-        "retrieved_sources": [
-            {
-                "score": 0.8447,
-                "doc_id": "PMC12797795-Dana2026"
-            },
-            {
-                "score": 0.7065,
-                "doc_id": "PMC11921638-Secha2025"
-            }
-        ],
-        "question": "What proportion of confirmed malaria cases in Arba Minch Town were Plasmodium falciparum versus Plasmodium vivax?",
-        "query_id": "Q1-ArbaMinch-species"
-    },
-    {
-        "answer": "According to [GamoEntomology-ChanoMille2022], the dominant Anopheles mosquito vector near Arba Minch is Anopheles arabiensis.\n\nThe daily mortality rate (mu_M) of An. arabiensis is between 0.09 and 0.13 per day, and the extrinsic sporogonic incubation period (tau_M) is between 10 to 12 days for P. falciparum.",
-        "retrieved_sources": [
-            {
-                "score": 0.8359,
-                "doc_id": "GamoEntomology-ChanoMille2022"
-            },
-            {
-                "score": 0.7402,
-                "doc_id": "PMC12797795-Dana2026"
-            }
-        ],
-        "question": "What is the dominant Anopheles mosquito vector near Arba Minch and its daily mortality and extrinsic incubation period?",
-        "query_id": "Q2-Vector-mortality"
-    },
-    {
-        "answer": "According to the provided source passages, the aquatic decay rate delta_W and human recovery rate gamma_C for Vibrio cholerae in water-borne SIWR models for Ethiopia are:\n\n- delta_W: 0.20 to 0.50 per day (in units of per day)\n- gamma_C: 0.14 to 0.25 per day (in units of per day)\n\nNote that these values are given in the same units, which are per day.",
-        "retrieved_sources": [
-            {
-                "score": 0.852,
-                "doc_id": "WHO-AFRO-Cholera2024-ETH"
-            },
-            {
-                "score": 0.6786,
-                "doc_id": "WorldBank-ETH-Demography2024"
-            }
-        ],
-        "question": "What aquatic decay rate delta_W and human recovery rate gamma_C describe Vibrio cholerae in water-borne SIWR models for Ethiopia?",
-        "query_id": "Q3-Cholera-decay"
-    },
-    {
-        "answer": "According to the World Bank Open Data & UN World Population Prospects (2024), Ethiopia's 2024 crude birth rate is 31.47 live births per 1,000 population per year.\n\nTo convert this rate to a daily per-capita ODE rate, we need to divide by 365 (days per year):\n\n31.47 live births per 1,000 population per year ÷ 365 days per year = 8.62e-5 live births per person per day\n\nNote that the physical unit is live births per person per day.",
-        "retrieved_sources": [
-            {
-                "score": 0.871,
-                "doc_id": "WorldBank-ETH-Demography2024"
-            },
-            {
-                "score": 0.6476,
-                "doc_id": "WHO-AFRO-Cholera2024-ETH"
-            }
-        ],
-        "question": "What is Ethiopia's 2024 crude birth rate and how do we convert per 1,000 per year into a daily per-capita ODE rate?",
-        "query_id": "Q4-ETH-birth-rate"
-    }
+  {
+    "query_id": "Q1-ArbaMinch-species",
+    "question": "What proportion of confirmed malaria cases in Arba Minch Town were Plasmodium falciparum versus Plasmodium vivax?",
+    "retrieved_sources": [
+      {
+        "doc_id": "PMC12797795-Dana2026",
+        "score": 0.8447
+      },
+      {
+        "doc_id": "PMC11921638-Secha2025",
+        "score": 0.7065
+      }
+    ],
+    "answer": "According to the provided source passages, the proportion of confirmed malaria cases in Arba Minch Town that were Plasmodium falciparum versus Plasmodium vivax is as follows:\n\nPlasmodium falciparum: 71% (3,665 out of 5,181 confirmed cases)\nPlasmodium vivax: 29% (1,516 out of 5,181 confirmed cases)\n\nNote that the total number of confirmed cases is 5,181, which is the sum of the cases of Plasmodium falciparum and Plasmodium vivax."
+  },
+  {
+    "query_id": "Q2-Vector-mortality",
+    "question": "What is the dominant Anopheles mosquito vector near Arba Minch and its daily mortality and extrinsic incubation period?",
+    "retrieved_sources": [
+      {
+        "doc_id": "GamoEntomology-ChanoMille2022",
+        "score": 0.8359
+      },
+      {
+        "doc_id": "PMC12797795-Dana2026",
+        "score": 0.7402
+      }
+    ],
+    "answer": "According to [GamoEntomology-ChanoMille2022], the dominant Anopheles mosquito vector near Arba Minch is Anopheles arabiensis.\n\nThe daily mortality rate (mu_M) of An. arabiensis is between 0.09 and 0.13 per day, and the extrinsic sporogonic incubation period (tau_M) is between 10 to 12 days for P. falciparum."
+  },
+  {
+    "query_id": "Q3-Cholera-decay",
+    "question": "What aquatic decay rate delta_W and human recovery rate gamma_C describe Vibrio cholerae in water-borne SIWR models for Ethiopia?",
+    "retrieved_sources": [
+      {
+        "doc_id": "WHO-AFRO-Cholera2024-ETH",
+        "score": 0.852
+      },
+      {
+        "doc_id": "WorldBank-ETH-Demography2024",
+        "score": 0.6786
+      }
+    ],
+    "answer": "According to the provided source passages, the aquatic decay rate delta_W and human recovery rate gamma_C for Vibrio cholerae in water-borne SIWR models for Ethiopia are:\n\n- delta_W: 0.20 to 0.50 per day (in units of per day)\n- gamma_C: 0.14 to 0.25 per day (in units of per day)\n\nNote that these values are given in the same units, which are per day."
+  },
+  {
+    "query_id": "Q4-ETH-birth-rate",
+    "question": "What is Ethiopia's 2024 crude birth rate and how do we convert per 1,000 per year into a daily per-capita ODE rate?",
+    "retrieved_sources": [
+      {
+        "doc_id": "WorldBank-ETH-Demography2024",
+        "score": 0.871
+      },
+      {
+        "doc_id": "WHO-AFRO-Cholera2024-ETH",
+        "score": 0.6476
+      }
+    ],
+    "answer": "According to the World Bank Open Data & UN World Population Prospects (2024), Ethiopia's 2024 crude birth rate is 31.47 live births per 1,000 population per year.\n\nTo convert this rate to a daily per-capita ODE rate, we need to divide by 365 (days per year):\n\n31.47 live births per 1,000 population per year ÷ 365 days per year = 8.62e-5 live births per person per day\n\nNote that the physical unit is live births per person per day."
+  }
 ]
